@@ -1,0 +1,773 @@
+---
+title: "Spécificités des Mesures Hyperfréquence – Leçon 1"
+lang: fr-FR
+author: "F. Daout"
+date: 01/15/2026
+date-format: long
+format:
+  revealjs: 
+    slide-number: true
+    chalkboard: 
+      boardmarkerWidth: 2
+      chalkWidth: 1
+      chalkEffect: 0.25
+    preview-links: auto
+    footer: "UFR SITEC - Master 1"
+    smaller: true
+    controls: true
+    scrollable: true
+    plugins:
+      - RevealChalkboard
+---
+# Les hyperfréquences
+
+![](figures/tour_eiffel.png){fig-align="center" height="500"}
+
+*(30 minutes - Partie 1)*
+
+## Mesures hyperfréquences = méthodes spécifiques 
+
+
+* En basse fréquence (< 1 MHz) : **tensions et courants bien définis**, composants "lumped" (R, L, C).
+* En hyperfréquence (> 300 MHz) :
+  
+  * **Les dimensions deviennent comparables à la longueur d’onde** → composants "distributed" (Stubs, lignes couplées, ...).
+  * Les notions de tension/courant locales perdent leur sens absolu.
+  * L’impédance, les réflexions, les pertes et le bruit dominent la qualité des mesures.
+
+![Filtre passe bande 2.5 GHz a lignes couplées](figures/filter.png){fig-align="center" height="300"}
+
+## Propagation et impédance caractéristique
+
+* Toute ligne de transmission a une **impédance caractéristique** $Z_0$ (généralement 50 Ω en hyperfréquence).
+* Une désadaptation d’impédance → réflexions → ondes stationnaires → erreurs de mesure.
+* Coefficient de réflexion : $\Gamma = \frac{Z_L - Z_0}{Z_L + Z_0}$
+* Rapport d’onde stationnaire (ROS ou VSWR) = $\frac{1 + |\Gamma|}{1 - |\Gamma|} = \frac{V_{max}}{V_{min}}$
+
+
+> *"La mesure précise des ondes stationnaires a été la clé de voûte du développement des systèmes hyperfréquences au XXe siècle."*  
+> — Paul I. Richards, ingénieur en micro-ondes (1914–1978)
+
+:::{.callout-note title="Technique de la ligne fendue pour déterminer le VSWR" icon="false"}
+
+> *"La ligne fendue était l’œil de l’ingénieur hyperfréquence — aujourd’hui remplacée par des algorithmes, mais jamais oubliée."*  
+> — David M. Pozar, *Microwave Engineering* (4e éd.)
+
+La **ligne fendue** (*slotted line*) est un dispositif historique fondamental en hyperfréquence, largement utilisé depuis les années 1940 jusqu’à l’avènement des analyseurs de réseaux vectoriels (VNA). Elle permettait de mesurer le **rapport d’ondes stationnaires** (**VSWR**, *Voltage Standing Wave Ratio*) et d’en déduire l’impédance de charge d’un dispositif sous test (DUT). Ce dispositif, bien que remplacé aujourd’hui par des instruments numériques, reste un excellent outil pédagogique pour comprendre les phénomènes d’ondes stationnaires et de réflexion en ligne de transmission.
+
+![Mesure du VSWR avec une ligne fendue](figures/ligne_fendue_mesure_VSWR.png){fig-align="center" height=300}
+
+> *"En mesurant la distance entre deux nœuds de tension, on accède directement à la longueur d’onde guidée — une information cruciale pour calibrer tout système hyperfréquence."*  
+> — J. C. Slater, *Microwave Electronics* (1950)
+
+:::
+
+## Pertes dans les câbles, connecteurs et composants
+
+* Les pertes augmentent avec la fréquence (∝ √f pour les conducteurs, ∝ f pour les diélectriques).
+
+* Exemples :
+  
+  * Câble SMA 1 m à 6 GHz → perte ≈ 1 à 2 dB
+  * Connecteurs usés → pertes supplémentaires + réflexions
+
+* Impact : sous-estimation de la puissance, dégradation du SNR
+
+### Exemple de cordons RF 
+
+| Référence Cordons | type | IL | VSWR (SMA) |
+|:--|:--|:--|:--|:--|
+| [PL800](https://www.rfone.cn/uploadfiles/pdf/PL800.pdf) | fixe 5m | $0.456380\sqrt{f_{MHz}}+0.000328f_{MHz}$ |  < 1.3 |
+| [UF800](https://www.rfone.cn/uploadfiles/pdf/UF800.pdf) | flexible 5m | $0.561347\sqrt{f_{MHz}}+0.000393f_{MHz}$ | < 1.3 |
+
+
+
+```{python}
+#| eval: true
+#| echo: false
+
+from numpy import linspace, sqrt
+from matplotlib.pyplot import figure, xlabel, ylabel, plot, legend, grid, title, show
+
+freq = linspace(2e9,18e9, 101)
+f = freq/1e6
+IL_fixe = 0.456380*sqrt(f)+0.000328*f
+IL_fixe *= 5./100
+IL_flex = 0.561347*sqrt(f)+0.000393*f
+IL_flex *= 5./100
+
+
+figure(figsize=(12,8))
+plot(f/1e3,IL_fixe,'r',label='PL800')
+plot(f/1e3,IL_flex,'b',label='UF800')
+
+xlabel('frequency (GHz)')
+ylabel('IL (dB)')
+legend()
+grid()
+title("Pertes d'insertion des cordons (5m)")
+show()
+```
+
+
+### Espace libre ou cordon RF - Application à une liaison wifi (2.45 GHz)
+
+```{python}
+#| echo: false
+#| eval: true
+
+from numpy import arange, pi, log10
+from matplotlib.pyplot import figure, plot, xlabel, ylabel, title, grid,show,legend
+
+#parameters
+freq = 2450e6
+c = 3e8
+dis = arange(1,300,1)
+att1 = 1.0 #dB/m
+att2 = 0.4
+
+lam = c/freq
+
+L = (lam/(4*pi*dis))**2
+LdB = -10*log10(L)
+Acable1 = att1*dis
+Acable2 = att2*dis
+
+figure(figsize=(12,8))
+plot(dis,LdB,'r',label="free space")
+plot(dis,Acable1,'b',label="cordon 1dB/m")
+plot(dis,Acable2,'m',label="cordon 0.4dB/m")
+xlabel("range (m)")
+ylabel("Loss (dB)")
+legend()
+grid()
+
+show()
+
+```
+
+
+::: {.callout-important title="Conseil pratique" icon="false"}
+
+**Toujours utiliser des câbles courts, de bonne qualité, et inspecter les connecteurs.**
+
+:::
+
+## Bruit thermique et sensibilité des instruments
+
+* Puissance (W) du bruit thermique (Johnson-Nyquist) : 
+$$
+P_n = kTB
+$$
+
+avec :
+
+* $k = 1.38 \times 10^{-23}$ J/K  
+* $T(K) = 273+ T(°)$ : température en Kelvin $T= 290$ K (température standard - 17°C)  
+* $B$  bande passante (Hz)
+
+Exemples (T=290 K -> 17°C)
+
+* À 1 Hz : $P_n \approx -174$ dBm/Hz
+* Pour un analyseur de spectre parfait avec RBW = 1 kHz → plancher de bruit ≈ -144 dBm
+* Le facteur de bruit de l’instrument dégrade encore cette limite
+
+![[Schéma montrant le plancher de bruit d’un analyseur de spectre avec différentes RBW.](https://www.rohde-schwarz.com/us/products/test-and-measurement/essentials-test-equipment/spectrum-analyzers/understanding-basic-spectrum-analyzer-operation_256005.html)](figures/noise_AS.png){fig-align="center" height="500"}
+
+
+## Réflexions, désadaptations et erreurs systématiques
+
+* Même un « bon » câble ou connecteur introduit des désadaptations.
+* Exemple : connecteur SMA mal vissé → Γ ≈ 0.1 → VSWR ≈ 1.22.
+* Ces erreurs sont **systématiques** → elles peuvent être corrigées par **calibrage**.
+ 
+![Mesure de S11 d'une charge réactive avec une calibration "response seule.](figures/VNA_ripple.png){fig-align="center" height="500"}
+   
+## Calibrage et traçabilité : fondements de la mesure fiable
+
+* **Calibrage** = correction des erreurs systématiques de l’instrument et des accessoires.
+* **Étalonnage** = comparaison avec des étalons traçables (ex : laboratoire national).
+* En hyperfréquence, le calibrage est **obligatoire** pour des mesures quantitatives (ex : paramètres S).
+* Méthodes : SOLT, TRL (abordées en leçon 2)
+
+![](figures/Calibrage.png){fig-align="center" height="500"}
+
+## Résumé – Les 4 piliers des mesures hyperfréquence
+
+
+- ✅ **Impédance contrôlée** (50 Ω partout !)
+- ✅ **Pertes minimisées** (câbles courts, qualité des connecteurs)
+- ✅ **Bruit compris et géré** (Bande équivalente de bruit, atténuation, facteur de bruit)
+- ✅ **Calibrage systématique** (pas de mesure fiable sans !)
+ 
+> "On ne mesure jamais ce que l'on croit mesurer ; **on mesure l'interaction entre l'instrument et le circuit.**"
+> « En hyperfréquence, ce que vous **ne mesurez pas** est souvent plus important que ce que vous mesurez. »
+> — Harlan Howe Jr.
+
+# Panorama des instruments de mesure en hyperfréquence
+
+*(20 minutes – Partie 2)*
+
+## Introduction – Pourquoi un « panorama » ?
+
+> *« En hyperfréquence, choisir le bon instrument, c’est déjà résoudre la moitié du problème. »*  
+> — **Joel P. Dunsmore**, *Handbook of Microwave Component Measurements*
+
+* À haute fréquence, **aucun instrument universel** ne suffit.
+* Chaque outil répond à une **question spécifique** :
+
+    * Quelle est la **puissance** émise ?
+    *  Comment se comporte le **filtre** en fréquence ?
+    * Quel est le **bruit** ajouté par l'amplificateur ?
+
+* Objectif de cette section : **identifier rapidement** les instruments clés et leurs **domaines d’application**.
+
+## Les 4 instruments fondamentaux
+
+| Instrument | Mesure principale | Domaine fréquentiel|
+|-----------|----------------|-------------------|------------------|
+| **Analyseur de spectre** (AS ou SA) | Puissance vs fréquence | 100 kHz – 110 GHz |
+| **Analyseur de réseau vectoriel** (VNA) | Paramètres $S$ (amplitude + phase) | 1 MHz – 1.5 THz |
+| **Générateur de signaux**  | Signal RF calibré | kHz - THz |
+| **Powermeter** | Puissance moyenne (dBm) | Large bande DC–40 GHz |
+| Oscilloscope à très haute bande passante  | Signal temporel | ≥ 20 GHz (mode échantillonnage) |
+| Sonde de champ / champ proche  | Distribution E/H locale | Intégrité de signal, CEM |
+
+## Analyseur de spectre (Spectrum Analyzer)
+
+* **Récepteur RF**.
+* Mesure **scalaire** : $P(f)$ uniquement (pas de phase).
+* Architecture **superhétérodyne** dominante ( structure hybride).
+* Utilisé pour :
+
+    * **Caractériser un signal** (équivalent fréquentiel à l'oscilloscope),
+    * Mesurer une **occupation spectrale**,
+    * Détecter les **harmoniques**,
+    
+
+<br>
+![](figures/AS_FSP.png){fig-align="center" height="300"}
+<br>
+*[Analyseur de spectre Rohde & Schwarz FSP3](ressources/FSP_specs_en.pdf){target=_blank}*
+
+## Analyseur de réseau vectoriel (Vector Network Analyzer – VNA)
+
+* **Générateur - récepteur RF** : mesure la "fonction de transfert"
+* Mesure **vectorielle** : amplitude **et** phase → paramètres $S$.
+* Exemples :
+    * $S_{11}$ = coefficient de réflexion → **adaptation d’impédance**,
+    * $S_{21}$ = transmission → **gain / insertion loss**.
+* Indispensable pour :
+    * Caractériser un composant, un système linéaire,
+    * Antennes,
+    * Filtres,
+    * Amplificateurs dans leur domaine de linéarité.
+
+<br>
+![](figures/VNA_ZNL.png){fig-align="center" height="300"}
+<br>
+*[VNA Rohde & Schwarz ZNL](ressources/ZNL_specs.pdf){target=_blank}*
+
+## Générateur de signaux & Powermeter
+
+### Générateur de signaux
+* Source **calibrée** de fréquence et puissance.
+* Peut être **CW** (continue) ou **modulée** (QAM, FM, …).
+* Utilisé comme **excitation** pour analyser un système RF.
+
+<br>
+![](figures/SMB1OOA.png){fig-align="center" height="150"}
+<br>
+<br>
+*[Générateur RF Rohde & Schwarz SMB100A](ressources/SMB100A_specs.pdf){target=_blank}*
+<br>
+
+### Powermeter (Wattmètre)
+- Mesure **moyenne** de la puissance (thermique ou diode).
+- Très **précis** (±0.1 dB) mais **pas fréquentiel**.
+- Idéal pour **étalonnage** ou **validation de puissance**.
+
+<br>
+![](figures/powermeter.png){fig-align="center" height="300"}
+<br>
+*[NRVS Rohde & Schwarz](ressources/Rohde-Schwarz-NRVS-Datasheet.pdf){target=_blank}*
+
+## Oscilloscope haute fréquence & Sonde de champ
+
+### Oscilloscope à très haute bande passante 
+- Bande passante ≥ 20 GHz (jusqu’à 110 GHz).
+- Mode **échantillonnage** ou **temps réel**.
+- Utilisé pour **signaux transitoires**, radar, communications ultrarapides.
+- **Prix élevé, peu utilisé.**
+
+### Sonde de champ (champ proche)
+- Cartographie locale des champs **E** et **H**.
+- Applications :
+  - Diagnostic de **fuites RF**,
+  - **Compatibilité électromagnétique** (CEM),
+  - Caractérisation de **circuits intégrés RF**.
+
+<br>
+![](figures/sonde_hameg.png){fig-align="center" height="400"}
+<br>
+*[Sondes de champ proche HZ530](ressources/sondes.pdf){target=_blank}*
+
+## Comparaison synthétique – Quand utiliser quoi ?
+
+<br>
+<br>
+<br>
+
+| Questions | Instrument recommandé |
+|--------------------|------------------------|
+| « Quelle est la fréquence dominante ? » | **Analyseur de spectre** |
+| « Mon antenne est-elle bien adaptée ? » | **VNA** ($S_{11}$) |
+| « Quelle puissance délivre mon ampli ? » | **Powermeter** (ou AS) |
+| « Mon filtre atténue-t-il à 5.8 GHz ? » | **VNA** ($S_{21}$) |
+| « D’où vient cette émission parasite ? » | **Sonde de champ** |
+
+![[Application’s frequency range](https://www.keysight.com/us/en/assets/3122-1519/technical-overviews/Set-Up-Radio-Frequency-RF-and-Microwave-Laboratory-for-Education-Purpose.pdf)](figures/Bilan_apopareil.png){fig-align="center" height="800"}
+
+## Synthèse
+<!-- figures extraites de https://www.keysight.com/us/en/assets/3122-1519/technical-overviews/Set-Up-Radio-Frequency-RF-and-Microwave-Laboratory-for-Education-Purpose.pdf -->
+
+### Générateurs RF
+
+![](figures/Synthese_generateur.png){fig-align="center" height="400"}
+
+### Analyseurs
+
+![](figures/synthese_analyser.png){fig-align="center" height="400"}
+
+### VNA
+
+![](figures/Synthese_VNA.png){fig-align="center" height="400"}
+
+# Analyseur de spectre : Principe et architecture 
+
+*(40 minutes – Partie 3)*
+
+# Objectifs de la section
+
+> *« L’analyseur de spectre est l’instrument le plus utilisé en hyperfréquence — mais aussi le plus mal compris. »*  
+> — **Keysight Technologies**, *Spectrum Analysis Basics*
+
+À l’issue de cette section, vous serez capable de :
+
+* Expliquer le **principe fondamental** d’un analyseur de spectre (AS),
+* Identifier les **architectures principales**,
+* Interpréter les **paramètres clés** : Fc, SPAN, Ref. Lev., RBW, VBW, DANL,... 
+
+
+## Qu’est-ce qu’un analyseur de spectre 
+
+* Un **analyseur de spectre** est un instrument qui **mesure la puissance d’un signal en fonction de la fréquence**.
+
+* Contrairement à un oscilloscope (domaine temporel), il opère dans le **domaine fréquentiel**. 
+
+* Il ne fournit **pas la phase** → c’est un instrument **scalaire**.
+
+![](figures/Pres_AS_1.png){fig-align="center" height="700"}
+
+
+## Architecture superhétérodyne – Blocs clés
+
+![](figures/pres_AS_2.png){fig-align="center" height="600"}
+
+- **Atténuateur d’entrée** : protège le mélangeur, ajuste le niveau.
+- **Mélangeur** : non-linéaire → crée $f_{IF} = |f_{RF} - f_{LO}|$.
+- **Filtre IF** : définit la **bande passante de résolution (RBW)**.
+- **Détecteur** : convertit le signal IF en tension DC proportionnelle à la puissance.
+- **Filtre vidéo (VBW)** : lisse l’affichage (pas de résolution fréquentielle !).
+
+> *« Le mélangeur est le cœur — et la faiblesse — de l’analyseur de spectre. »*
+
+## Paramètres fréquentiels : Fc & SPAN
+
+### Center frequency (Fc) 
+
+:::: {.columns}
+
+::: {.column width="60%"}
+
+![](figures/fc.png){fig-align="center" height="600"}
+
+:::
+
+::: {.column width="40%"}
+<br>
+<br>
+<br>
+La « **Center Frequency** » (fréquence centrale) sur un analyseur de spectre est la fréquence qui se situe exactement au milieu de l'axe horizontal (fréquences) affiché à l'écran. C'est la fréquence autour de laquelle la plage de fréquences (le Span) que vous visualisez est centrée.
+:::
+
+::::
+
+### SPAN
+
+* Le « Span » sur un analyseur de spectre représente la largeur de la plage de fréquences que l'analyseur affiche à l'écran. En d'autres termes, il définit l'étendue du spectre que vous êtes en train de visualiser.
+
+![](figures/SPAN.png){fig-align="center" height="500"}
+
+## Puissance max. : Ref. Lev.
+
+:::: {.columns}
+
+::: {.column width="60%"}
+![](figures/Ref_lev.png){fig-align="center" height="600"}
+:::
+
+::: {.column width="40%"}
+<br>
+<br>
+Paramètre défini par l'utilisateur qui indique à l'analyseur le niveau supérieur à afficher pour le signal.
+<br>
+<br>
+<br>
+* **Attention** au choix du Ref. Lev. → connaître la puissance sur la bande de l’analyseur de spectre (et pas seulement sur le SPAN).
+:::
+
+::::
+
+## Paramètres essentiels – RBW & VBW
+
+### Bande passante de résolution (**RBW**)
+- Largeur du filtre IF.
+- Plus RBW est **petit**, plus la **résolution fréquentielle** est fine… mais le **temps de balayage augmente** :
+  $$
+  T_{\text{scan}} \propto \frac{\text{Span}}{\text{RBW.VBW}}
+  $$
+
+![](figures/pres_AS_3.png){fig-align="center" height="500"}
+
+**Attention au choix du RBW**
+
+![](figures/pres_AS_4.png){fig-align="center" height="500"}
+
+### Bande passante vidéo (**VBW**)
+- Filtre **après détection** → réduit les ondulations du **bruit aléatoire**.
+- Ne change **pas la résolution**, seulement l’**apparence** du trace.
+
+![](figures/pres_AS_5.png){fig-align="center" height="400"}
+
+> ✅ **Règle pratique** : généralement  
+> - RBW ≤ 1/10 de l’espacement spectral à résoudre.  
+> - VBW ≤ RBW pour lisser sans masquer les crêtes (VBW = RBW/10).
+
+
+## Sensibilité et dynamique
+
+### Plancher de bruit (**DANL** – Displayed Average Noise Level)
+- Niveau minimal détectable.
+- À température ambiante (290 K) :
+  $$
+  P_n = -174\ \text{dBm/Hz} + 10\log_{10}(\text{RBW}) + \text{Facteur de bruit}
+  $$
+  Exemple : RBW = 1 kHz → $P_n \approx -144$ dBm (si NF = 0 dB).
+
+  ![[Schéma montrant le plancher de bruit d’un analyseur de spectre avec différentes RBW.](https://www.rohde-schwarz.com/us/products/test-and-measurement/essentials-test-equipment/spectrum-analyzers/understanding-basic-spectrum-analyzer-operation_256005.html)](figures/noise_AS.png){fig-align="center" height="500"}
+
+<!--
+## Modes de détection
+
+Le détecteur choisit **quelle valeur** afficher pour chaque point de fréquence :
+
+| Mode | Utilisation typique |
+|------|---------------------|
+| **Peak** | Signaux transitoires, pics d’intermodulation |
+| **Sample** | Signaux aléatoires (bruit), rapide |
+| **Average** | Mesure de puissance moyenne (bruit, signaux modulés) |
+| **RMS** | Puissance vraie (signaux complexes, OFDM) |
+| **Min/Max Hold** | Surveillance d’événements rares |
+ -->
+
+## Limites et artefacts courants
+
+- **Signaux hors bande** : peuvent se replier (images) si le filtre d’entrée est insuffisant.
+- **Harmoniques du LO (Oscillateur Local)** : créent des faux signaux.
+- **Compression** : si atténuation d’entrée trop faible → distorsion.
+- **RBW trop large** : masque des signaux proches en fréquences → **fausse interprétation**.
+
+✅ **Bonnes pratiques** :
+
+- Toujours commencer avec **atténuation automatique** ou ≥ 10 dB.
+- Réduire RBW progressivement.
+- Vérifier la stabilité de la trace avec VBW.
+
+## Résumé visuel – Ce qu’il faut retenir
+
+| Concept | Symbole / Formule | Importance |
+|--------|-------------------|-----------|
+| Architecture | Superhétérodyne | Standard industriel |
+| SPAN | Bande de fréquence visualisée |  ≠ de la bande d’acquisition |
+| Ref. Lev | Puissance max. sur l'écran | P < Ref. Lev |
+| RBW | $\downarrow$ → meilleure résolution | Contrôle finesse spectrale |
+| VBW | Généralement VBW = RBW/10 | lisse la trace |
+| DANL | $-174 + 10\log_{10}(\text{RBW}) + \text{NF}$ | Limite inférieure |
+
+
+# Démonstration / Étude de cas : lecture d’un spectrogramme
+
+*(30 minutes – Partie 4)*
+
+## Objectifs de la démonstration
+
+> *« Voir, c’est comprendre. Mesurer, c’est confirmer. »*  
+> — **Heinrich Hertz**, pionnier des ondes électromagnétiques
+
+À l’issue de cette étude de cas, vous saurez :
+
+* **Interpréter un spectrogramme** d’un signal,
+* **Identifier** les composantes clés : porteuse, harmoniques, bruit,
+* Appliquer les **bonnes pratiques** (RBW, VBW, atténuation,...),
+* **Diagnostiquer** une mesure suspecte.
+
+## Contexte de la démonstration
+
+:::{.callout-tip title="Scénario" icon="false"}
+  
+Vous recevez un signal RF à 800MHz (ex : émetteur ou oscillateur local).  
+Votre mission : **valider sa pureté spectrale** à l’aide d’un analyseur de spectre.
+
+:::
+
+:::{.callout-note title="Équipement simulé" icon="false"}
+
+- Analyseur de spectre (R&S FSP3),
+- Générateur de signaux ,
+- Câble SMA de 30 cm,
+- Atténuateur 10 dB (pour protection) et DC Block.
+
+:::
+
+![Montage proposé](figures/montage_AS.png){fig-align="center" height="400"}
+
+## Preset - Générateur 800MHz RF OFF
+
+![](figures/DemoAS_cas0.png){fig-align="center" height="600"}
+
+**Observations** :
+
+  * Aucun signal visible.
+  * Plancher de bruit : -55 dBm
+
+**Première conclusion** : la sensibilité de l'analyseur de spectre est de -55 dBm avec un RSB = 0 dB. **Un signal plus faible que -55 dBm ne sera pas détecté**.
+
+## Générateur 800 MHz ON
+
+![](figures/demo_cas1.png){fig-align="center" height="600"}
+
+**Observations** :
+
+  * Pic principal à **800 MHz** → puissance 0 dBm,
+  * Un harmonique visible à **1.6 GHz** (2e) avec une différence de 35 dBc,
+  * Plancher de bruit à ≈ **–55 dBm** (RBW = 10 MHz),
+  * Aucun autre émetteur visible dans la bande d'acquisition de l'analyseur de spectre .
+
+**Première conclusion** : le signal est **dominant**, mais les harmoniques doivent être quantifiées.
+
+## Mesure du signal 800 MHz
+
+:::: {.columns}
+
+::: {.column width="80%"}
+
+![](figures/Demo1_cas1_1.png){fig-align="center" height="600"}
+
+:::
+
+::: {.column width="20%"}
+<br>
+<br>
+<br>
+<br>
+
+
+Influence du : 
+
+* Ref. Lev.
+* SPAN
+* RBW
+* VBW
+* Att.
+
+
+
+:::
+
+::::
+
+**Réglages** :
+
+| Fréquence centrale | SPAN | Ref. Lev. | Att. | RWB | VBW |
+|--------------------|------|-----------|------|-----|-----|
+| 800 MHz | 50 MHz | 10 dBm | 20 dB | 300 kHz | 10 kHz |
+
+
+**Analyse** : La raie présente à 800 MHz, avec une puissance de 0 dBm, laisse penser qu'il s'agit d'une onde CW. Un SPAN plus faible (100 kHz) et une résolution RBW de 100 Hz devraient confirmer ce fait.
+
+##  Mesure des harmoniques
+
+**Harmonique 2 (H2)**
+
+![](figures/DemoCAS1_2.png){fig-align="center" height="600"}
+
+**Harmonique 3 (H3)**
+
+![](figures/DemoCAS1_3.png){fig-align="center" height="600"}
+
+**Réglages** :
+
+| Fréquence centrale | SPAN | Ref. Lev. | Att. | RWB | VBW |
+|--------------------|------|-----------|------|-----|-----|
+| H2: 1600 MHz | 50 MHz | 10 dBm | 20 dB | 300 kHz | 10 kHz |
+| H3: 2400 MHz | 50 MHz | 10 dBm | 20 dB | 300 kHz | 10 kHz |
+
+**Résultat** :
+
+  * Harmonique 2 à **–35 dBc** (35 dB en dessous de la porteuse),
+  * Harmonique 3 à **-55 dBc** 
+  * Spécification typique : < **-30 dBc** → **conforme**.
+
+
+**Action corrective** (si besoin) : ajouter un filtre passe-bas.
+
+## Analyse d'un spectre
+
+:::: {.columns}
+
+::: {.column width="60%"}
+
+![](figures/analyse_AS_1.png){fig-align="center" height="500"}
+
+:::
+
+::: {.column width="40%"}
+### Déterminer : 
+
+1. La sensibilité de l'analyseur de spectre,
+2. La puissance maximale que l'on peut mesurer,
+3. Le type du signal mesurée,
+4. La puissance totale du signal (dBm et W) 
+5. L'expression mathématique de ce signal (expression temporelle)
+
+:::
+
+::::
+
+## Signal deux tons 
+
+![](figures/deux_ton_1.png){fig-align="center" height="400"}
+
+### Effet du RBW
+
+:::: {.columns}
+
+::: {.column width="50%"}
+**RBW = 1 MHz**
+
+![](figures/deuxtons_1MHz.png){fig-align="center" height="400"}
+
+**RBW = 300 kHz**
+
+![](figures/deuxton_300KHz.png){fig-align="center" height="400"}
+:::
+
+::: {.column width="50%"}
+**RBW = 500 kHz**
+
+![](figures/deuxtons_500KHz.png){fig-align="center" height="400"}
+
+**RBW = 100 kHz**
+
+![](figures/deuxtons_100KHz.png){fig-align="center" height="400"}
+
+:::
+
+::::
+
+**Résultats**
+
+* Le RBW permet d'agir sur la **sélectivité fréquentielle** de l'analyseur de spectre.
+* Une diminution du RBW permet d'augmenter la **sensibilité** de l'analyseur de spectre.
+* Une diminution du RBW entraîne une augmentation du temps de balayage.
+
+## Application : Bande FM
+
+### Objectifs
+
+* Mesurer le spectre de la bande FM ([liste des stations FM](https://www.csa.fr/))
+* Comment choisir :
+    * la fréquence centrale
+    * le SPAN
+    * le Ref. Lev.
+    * le RBW
+    * le VBW
+
+### Montage proposé
+
+![](figures/AS_FM1.png){fig-align="center" height="600"}
+
+### Spectrogramme
+
+![](figures/AS_FM_2.png){fig-align="center" height="600"}
+
+<!--
+## Application : mesure du gabarit d'un filtre
+
+### Montage
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+![](figures/AS_filtre_2.png){fig-align="center" height="400"}
+
+:::
+
+::: {.column width="50%"}
+
+![](figures/AS_filtre_1.png){fig-align="center" height="300"}
+:::
+
+::::
+
+### Spectrogramme
+
+![](figures/AS_filtre_3.png){fig-align="center" height="600"}
+
+<br>
+
+* Quelle est la nature de ce filtre ?
+* Quelle est sa fréquence de coupure à -3 dB ?
+
+-->
+
+## Pièges courants – Ce qu’il ne faut pas faire
+
+| Erreur | Conséquence | Bonne pratique |
+|--------|-------------|----------------|
+| RBW trop large (ex : 1 MHz) | Masque les signaux proches | Réduire RBW  |
+| Atténuation d’entrée = 0 dB | Compression du mélangeur | Commencer à 20–30 dB |
+| Câble endommagé | Réflexions → ondulations spectrales | Inspecter visuellement les connecteurs |
+
+> *« Une mauvaise mesure est pire qu’aucune mesure. »*  
+> — Proverbe RF
+
+## Synthèse visuelle – Lecture d’un spectrogramme en 4 étapes
+
+1. **Contexte** : fréquence centrale, span, RBW, VBW, atténuation.
+2. **Signal** : niveau, stabilité, plancher de bruit.
+3. **Parasites** : harmoniques, spurs.
+4. **Validation** : cohérence avec spécifications, répétabilité.
+
+**Méthode RF** :  
+*« Observe → Interroge → Affine → Conclus. »*
+
+## Précautions d’utilisation
+
+![](figures/pres_AS_7.png){fig-align="center" height="700"}
+
+
+
+

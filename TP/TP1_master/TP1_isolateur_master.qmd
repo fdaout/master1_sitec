@@ -1,0 +1,231 @@
+---
+title: "TP1 - Caractérisation de l'isolateur du radar RaCoVa"
+subtitle: "Mesures hyperfréquences"
+lang: fr-Fr
+# Table of contents
+toc: False
+number-sections: true
+# format
+format:
+  docx: default
+  html: default   
+  pdf: default
+---
+
+| Nom  | prénom|
+|------|-------|
+|Dupond | Maurice   |
+|Lajoie | Pierre    |
+
+|Date |
+|-----|
+| A compléter |
+
+| Note et commentaires (réservé au correcteur) |
+|------------------------------------------------|
+|>                                               |
+|>                                               |
+|>                                               |
+|>                                               |
+|>                                               |
+|>                                               |
+|>                                               |
+|>                                               |
+|>                                               |
+|>                                               |
+
+
+# Objectifs
+
+* **Caractériser l'isolateur du radar RaCoVa**.
+* **Fournir un rappel théorique sur les isolateurs**.
+* **Préparer les mesures en déterminant les spécifications clés de l'isolateur**.
+* **Réaliser la mesure**
+    * Décrire le matériel nécessaire et les étapes de préparation et d'étalonnage
+    * Détailler la procédure de mesure des pertes d'insertion. 
+    * Détailler la procédure de mesure de l'isolation. 
+* **Analyser les résultats**
+    * à partir du tracé des gabarits, et comparaison avec les spécifications du fabricant.
+* **Conclure**
+
+:::{.callout-important title="Pièce(s) à fournir" icon="false"}
+
+* Compte rendu du TP à fournir au format pdf à l'adresse fdaout@parisnanterre.fr sous un délai de 8 jours (6 jours ouvrables)
+
+:::
+
+![](figures/isol_manip_1.png){fig-align="center" height="200"}
+
+## Datasheet du composant étudié
+
+Les [caractéristiques de l'isolateur](ressources/JIC2000T4000S1R.pdf){target=_blank} étudié sont présentées ci-dessous : 
+
+![](figures/iso5.png){fig-align="center" height="500"}
+
+
+# 🔧 Préparation de la mesure
+
+## Analyse de la datasheet
+
+À partir des spécifications de l'isolateur présentées ci-dessus, déterminer :
+
+1.  La bande de fréquence et la puissance moyenne maximale (en dBm).
+
+> ✍️ Votre réponse
+
+2.  Le gabarit des pertes d'insertion.
+
+> ✍️ Votre réponse
+
+3.  Le gabarit de l'isolation.
+
+> ✍️ Votre réponse
+
+4.  Le gabarit du ROS d'entrée (port 1) et de sortie (port 2).
+
+> ✍️ Votre réponse
+
+  
+# 🛠️ TP: Fiche de Mesure : Isolation et Pertes d'Insertion d'un Isolateur RF
+
+## Contexte
+
+* **Date :** [Date de la mesure]
+* **Isolateur à tester :** [Référence/Modèle de l'isolateur]
+* **Bande de Fréquence de Test :** [Ex: 2 GHz - 4 GHz]
+* **Pas de Fréquence :** [Ex: 100 MHz]
+
+### Matériel Nécessaire :
+
+* **Générateur RF :** [Référence/Modèle] (Ex: R&S SMB100A ref. IUT12)
+* **Capteur de Puissance / Powermeter :** [Référence/Modèle] (Ex: Keysight U2000A USB Power Sensor avec U2000A)
+* **Cordon RF (Faible perte) :** [Type/Longueur, Ex: RG-400, 1m] - 2 unités
+* **Adaptateurs (si nécessaire) :** [Type, Ex: SMA mâle-mâle, SMA femelle-femelle]
+* **Feuille de relevé de données / Ordinateur avec tableur**
+
+## Préparation et Étalonnage :
+
+1.  **Vérification du Matériel :**
+    * S'assurer que tous les connecteurs sont propres et en bon état.
+    * Vérifier l'intégrité des cordons RF (pas de pincement, pas de dommage visible).
+    * Vérifier la validité de l'étalonnage du capteur de puissance.
+
+2.  **Configuration du Générateur RF :**
+    * Régler la puissance de sortie du générateur à un niveau suffisant pour la mesure, mais sans saturer le powermeter (par exemple, +0 dBm).
+    * Désactiver la modulation si elle est active.
+    * Désactiver le générateur (RF OFF)
+
+3.  **Étalonnage de la Référence de Puissance (Mesure $P_{ref}$) :**
+    ![](figures/powermeter_calibration.png){fig-align="center" height="200"}
+    * Connecter directement le générateur RF au capteur de puissance à l'aide des cordons RF (le même type et la même longueur que ceux qui seront utilisés pour les mesures -> le DUT est remplacé par un "I").
+    * Pour chaque fréquence de la bande de test (définie par le pas de fréquence), relever la puissance mesurée par le powermeter. Cette valeur représente la puissance de référence délivrée par le générateur à cette fréquence.
+    * **Tableau de relevé $P_{ref}$ :**
+
+    > ✍️ Photographie de votre montage
+
+    > ✍️ Votre réponse (tableau)
+
+
+
+
+| Fréquence (Hz) | $P_{ref}$ (dBm) |
+| :------------- | :---------- |
+| $f_1$          |             |
+| $f_2$          |             |
+| ...            |             |
+
+## Mesure des Pertes d'Insertion :
+
+1.  **Configuration :**
+    ![](figures/power_meter_DUT.png){fig-align="center" height="200"}
+    * Déconnecter le 'I' et le remplacer par l'isolateur (le DUT) en respectant le sens de transmission de l'isolateur (souvent indiqué par une flèche).
+
+        * Générateur RF $\rightarrow$ Cordon RF $\rightarrow$ Port d'entrée de l'isolateur $\rightarrow$ Port de sortie de l'isolateur $\rightarrow$ Cordon RF $\rightarrow$ Capteur de Puissance.
+
+2.  **Relevé des Mesures :**
+    * Pour chaque fréquence de la bande de test (les mêmes que pour $P_{ref}$), relever la puissance mesurée par le powermeter ($P_{ins}$).
+    * **Calcul des Pertes d'Insertion :**
+        $$
+        \text{Pertes d'Insertion (dB)} = P_{ref} - P_{ins} 
+        $$
+
+    * **Tableau de relevé $P_{ins}$ et calcul des pertes d'insertion :**
+
+    > ✍️ Photographie de votre montage
+
+    > ✍️ Votre réponse (tableau)
+
+
+| Fréquence (Hz) | $P_{ins}$ (dBm) | $P_{ref}$ (dBm) | Pertes d'Insertion (dB) |
+| :------------- | :---------- | :---------- | :---------------------- |
+| $f_1$          |             |             |                         |
+| $f_2$          |             |             |                         |
+| ...            |             |             |                         |
+
+## Mesure de l'Isolation :
+
+1.  **Configuration :**
+    * Inverser le sens de l'isolateur. Le signal du générateur est maintenant appliqué dans le sens bloquant de l'isolateur.
+        * Générateur RF $\rightarrow$ Cordon RF $\rightarrow$ Port de sortie de l'isolateur $\rightarrow$ Port d'entrée de l'isolateur $\rightarrow$ Cordon RF $\rightarrow$ Capteur de Puissance.
+
+2.  **Relevé des Mesures :**
+    * Pour chaque fréquence de la bande de test (les mêmes que pour $P_{ref}$), relever la puissance mesurée par le powermeter ($P_{iso}$).
+    * **Calcul de l'Isolation :**
+        $$
+        \text{Isolation (dB)} = P_{ref} - P_{iso}  
+        $$
+
+
+    * **Tableau de relevé $P_{iso}$ et calcul de l'isolation :**
+
+    > ✍️ Photographie de votre montage
+
+    > ✍️ Votre réponse (tableau)
+
+
+| Fréquence (Hz) | $P_{iso}$ (dBm) | $P_{ref}$ (dBm) | Isolation (dB) |
+| :------------- | :---------- | :---------- | :------------- |
+| $f_1$          |             |             |                |
+| $f_2$          |             |             |                |
+| ...            |             |             |                |
+
+## Analyse des Résultats :
+
+1.  **Tracé des Courbes :**
+    * Tracer graphiquement les pertes d'insertion (en dB) et l'isolation (en dB) en fonction de la fréquence.
+
+    > ✍️ Votre réponse 
+
+2.  **Interprétation :**
+    * Vérifier que les pertes d'insertion correspondent à celles spécifiées par le fabricant.
+
+    > ✍️ Votre réponse 
+
+    * Vérifier que l'isolation correspond à celles spécifiées par le fabricant.
+
+    > ✍️ Votre réponse 
+
+    * Identifier les fréquences où les performances sont optimales ou dégradées.
+
+    > ✍️ Votre réponse 
+
+3.  **Comparaison aux spécifications :**
+    * Comparer les résultats mesurés aux spécifications du fabricant de l'isolateur.
+
+    > ✍️ Votre réponse
+
+
+# Conclusion
+
+> ✍️ Votre conclusion  
+
+# Complément(s)
+
+1. Comment pouvez-vous vérifier les ROS (VSWR) des ports 1 et 2 de votre isolateur ?
+
+> ✍️ Votre réponse 
+
+
+2. Caractérisez l'isolateur avec un analyseur de réseau vectoriel (NanoVNA) et comparez ces mesures à vos résultats. Quelles conclusions pouvez-vous en tirer ?
+
+> ✍️ Votre réponse 

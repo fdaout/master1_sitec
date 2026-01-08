@@ -1,0 +1,293 @@
+---
+title: "TP2 - Caractérisation du VCO du radar RaCoVa"
+subtitle: "Mesures hyperfréquences"
+lang: fr-Fr
+# Table of contents
+toc: False
+number-sections: true
+# format
+format:
+  docx: default
+  html: default   
+  pdf: default
+---
+
+| Nom  | prénom|
+|------|-------|
+|Dupond | Maurice   |
+|Lajoie | Pierre    |
+
+|Date |
+|-----|
+| A compléter |
+
+| Note et commentaires (réservé au correcteur) |
+|------------------------------------------------|
+|>                                               |
+|>                                               |
+|>                                               |
+|>                                               |
+|>                                               |
+|>                                               |
+|>                                               |
+|>                                               |
+|>                                               |
+|>                                               |
+
+![](figures/photo_vco.png){fig-align="center" height="300"}
+
+# Objectifs
+
+* **Caractériser le VCO du radar RaCoVa**.
+* **Fournir un rappel théorique sur les VCO**.
+* **Préparer les mesures**.
+* **Réaliser la mesure**
+    * Décrire le matériel nécessaire et les étapes de préparation et d'étalonnage
+    * Détailler la procédure de mesure de la puissance en fonction de la tension $V_{tune}$
+    * Détailler la procédure de mesure de la fréquence en fonction de $V_{tune}$
+* **Analyser les résultats**
+    * à partir du tracé des mesures, et comparaison avec les spécifications du fabricant.
+* **Conclure**
+
+:::{.callout-important title="Pièce(s) à fournir" icon="false"}
+
+*  Compte rendu du TP à fournir au format pdf à l'adresse fdaout@parisnanterre.fr sous un délai de 8 jours (6 jours ouvrables)
+
+:::
+
+:::{.callout-note title="Datasheet isolateur" icon="false"}
+
+* [Référence du VCO](ressources/ZX95-2705-S%2B.pdf){target=_blank}
+
+:::
+
+# 🔧 Préparation de la mesure
+
+À partir des spécifications du VCO présentées ci-dessus, déterminer :
+
+1.  La valeur de la tension d'alimentation ($V_{cc}$), la plage de variation de la tension de commande ($V_{tune}$).
+
+> ✍️ Votre réponse
+
+2.  La bande de fréquence et la puissance moyenne (en dBm).
+
+> ✍️ Votre réponse
+
+3.  Le gabarit des fréquences en fonction de $V_{tune}$.
+
+> ✍️ Votre réponse
+
+4.  Le gabarit de la puissance en fonction de $V_{tune}$.
+
+> ✍️ Votre réponse
+
+5.  La valeur de $V_{tune}$ pour obtenir la fréquence de 2450MHz.
+
+> ✍️ Votre réponse
+
+6.  La valeur de la tension $V_{cc}$ à ne pas dépasser
+
+> ✍️ Votre réponse
+
+7.  La valeur de la tension $V_{tune}$ à ne pas dépasser
+
+> ✍️ Votre réponse
+  
+
+# 🛠️ TP2: Fiche de mesure : Caractérisation d'un VCO (fréquence et puissance)
+
+* **Date :** [Date de la mesure]
+* **VCO à tester :** [Référence/Modèle du VCO]
+* **Plage de tension de commande ($V_{tune}$) :** [Ex: 0V - 10V]
+* **Plage de fréquence attendue :** [Ex: 2 GHz - 3 GHz]
+
+## Matériel nécessaire :
+
+![](figures/materiel.png){fig-align="center" height="400"}
+
+* **VCO (Voltage Controlled Oscillator) :** [Référence/Modèle]
+* **Alimentation DC stabilisée :** [Référence/Modèle] (Pour Vcc du VCO)
+* **Alimentation DC stabilisée :** [Référence/Modèle] (Pour Vtune du VCO)
+* **Analyseur de spectre :** [Référence/Modèle]
+* **Capteur de puissance / Powermeter :** [Référence/Modèle]
+* **Diviseur de puissance RF :** [Référence/Modèle]
+* **Cordons RF :** [Type/Longueur, Ex: RG-400, 1m] - 4 unités
+* **Adaptateurs (si nécessaire) :** [Type, Ex: SMA mâle-mâle]
+* **Multimètre :** Pour vérifier Vtune.
+* **Feuille de relevé de données / Ordinateur avec tableur.**
+
+
+## Schéma de mesure
+
+![](figures/manip_gene.png){fig-align="center" height="400"}
+
+## Préparation et étalonnage :
+
+### Vérification du matériel :
+
+1.  Assurez-vous que tous les connecteurs sont propres et en bon état.
+2.  Vérifiez l'intégrité des cordons RF.
+
+### Mesure des pertes d'insertion du diviseur de puissance et des cordons :
+
+Cette étape est cruciale pour obtenir une mesure de puissance précise à la sortie du VCO. Nous devons mesurer les pertes de chaque "chemin" (VCO $\rightarrow$ Cordon $\rightarrow$ Diviseur $\rightarrow$ Cordon $\rightarrow$ Analyseur de Spectre / Powermeter).
+
+1.  **Mesure de la perte d'insertion du chemin vers l'analyseur de spectre ($L_{SA}$) :**
+    * Connectez la **sortie RF du VCO** directement à l'**entrée du diviseur de puissance** via un **cordon RF (Cordon 1)**.
+    * Connectez l'**une des sorties du diviseur** (celle qui ira vers l'analyseur de spectre) directement au **capteur de puissance** via un **cordon RF (Cordon 2)**. L'autre sortie du diviseur doit être terminée par une charge 50 Ohm.
+    * Connectez l'**alimentation DC** au VCO. Ne connectez pas encore la tension de commande (Vtune).
+    * Appliquez une tension de commande (Vtune) au VCO : choisir la valeur de la tension comme étant la valeur médiane de la plage de variation de la tension Vtune. Par exemple pour une plage de variation de 0 à 10V, la tension à appliquer est de 5V.
+
+    > ✍️ Une photographie de votre montage
+
+    * Relevez la puissance mesurée par le powermeter : $P_{SAmes}$.
+
+    > ✍️ Votre réponse
+
+    * **Coupez** l'alimentation du VCO.
+    * **Déconnectez** le cordon 2,  le diviseur et cordon 1. Connectez directement le **VCO au capteur de puissance**.
+    * **Alimentez le VCO**
+
+    > ✍️ Une photographie de votre montage
+
+    * Relevez la puissance mesurée par le powermeter : $P_{VCOref}$.
+
+    > ✍️ Votre réponse
+
+    * **Calculez la perte du chemin vers l'analyseur de spectre :**
+        $$
+        L_{SA} \text{(dB)} = P_{VCOref} - P_{SAmes}
+        $$
+        *Note : Effectuez cette mesure à plusieurs fréquences si les pertes sont supposées varier significativement avec la fréquence. Pour la simplicité, une mesure à une fréquence centrale peut suffire si les pertes sont relativement plates sur la bande.*
+
+        > ✍️ Votre réponse
+
+2.  **Mesure de la perte d'insertion du chemin vers le Powermeter ($L_{PM}$) :**
+    * Reconnectez le VCO au diviseur avec le Cordon 1.
+    * Connectez l'**autre sortie du diviseur** (celle qui ira vers le powermeter) directement au **capteur de puissance** via un **cordon RF (Cordon 3)**. L'autre sortie du diviseur doit être terminée par une charge 50 Ohm.
+    * Appliquez la même tension de commande (Vtune) pour la même fréquence fixe que précédemment.
+    * Relevez la puissance mesurée par le powermeter : $P_{PMmes}$.
+
+    > ✍️ Une photographie de votre montage
+
+    * **Calculez la perte d'insertion du chemin vers le powermeter :**
+        $$
+        L_{PM} \text{(dB)} = P_{VCOref} - P_{PMmes}
+        $$
+        *Note : $P_{VCOref}$ est la même valeur que celle mesurée à l'étape précédente.*
+
+        > ✍️ Votre réponse
+
+### Tableau de relevé des pertes des chemins :
+
+> ✍️ Remplir le tableau ci-dessous
+
+| Tension Vtune (V) | $P_{VCOref}$ (dBm) | $P_{SAmes}$ (dBm) | $L_{SA}$ (dB) | $P_{PMmes}$ (dBm) | $L_{PM}$ (dB) |
+| :--------------------- | :----------------- | :----------------- | :------------ | :----------------- | :------------ |
+| $V_{tune}$             |                    |                    |               |                    |               |
+
+## Mesure de la fréquence et de la puissance de sortie du VCO :
+
+1.  **Configuration du banc de mesure final :**
+    * Connectez la **sortie RF du VCO** à l'**entrée du diviseur de puissance** via le **Cordon 1**.
+    * Connectez la **première sortie du diviseur** à l'**entrée de l'analyseur de spectre** via le **cordon 2**.
+    * Connectez la **seconde sortie du diviseur** à l'**entrée du capteur de puissance** via le **cordon 3**.
+
+    > ✍️ Une photographie de votre montage
+
+2.  **Configuration de l'analyseur de spectre :**
+    * Réglez l'**analyseur de spectre** sur la **plage de fréquence attendue** du VCO (fréquence centrale et SPAN).
+    * Réglez le **niveau de référence** en fonction de la puissance attendue (après les pertes du diviseur/câble), prévoyez une marge de 10dB.
+    * Réglez la **bande passante de résolution (RBW)** et la **bande passante vidéo (VBW)** de manière appropriée pour une bonne résolution de fréquence et une mesure de puissance stable (par exemple, RBW = 100 kHz, VBW = 300 Hz).
+    * Activez le **marqueur de crête** pour lire automatiquement la fréquence maximale.
+
+    > ✍️ Faire une copie de votre écran d'analyseur de spectre
+
+3.  **Configuration du powermeter :**
+    * Assurez-vous qu'il est configuré pour mesurer la puissance en dBm.
+
+
+4.  **Processus de mesure :**
+    * Appliquez la tension d'alimentation **Vcc** au VCO.
+    * Faites varier la **tension de commande (Vtune)** sur toute la plage de test, en utilisant un pas de tension régulier (par exemple, tous les 0.5V ou 1V).
+    * Pour **chaque valeur de Vtune** :
+        * Relevez précisément la valeur de **Vtune** à l'aide d'un multimètre connecté en parallèle sur les bornes Vtune du VCO.
+        * Laissez le système se stabiliser.
+        * Sur l'**analyseur de spectre** :
+            * Relevez la **fréquence du signal** (lecture du marqueur de crête).
+        * Sur le **powermeter** :
+            * Relevez la **puissance mesurée** ($P_{mes}$) à la sortie du diviseur.
+        * **Calculez la puissance de sortie réelle du VCO :**
+            $$
+            P_{VCO}(dBm) = P_{mes} + L_{PM}
+            $$
+            *Note : $L_{PM}$ est la perte mesurée précédemment pour le chemin allant au powermeter.*
+
+    * **Tableau de relevé des données :**
+
+    > ✍️ Remplir le tableau ci-dessous
+
+| Vtune (V) | Fréquence (Hz) (Analyseur de Spectre) | $P_{mes}$ (dBm) (Powermeter) | $L_{PM}$ (dB) | Puissance VCO (dBm) |
+| :-------- | :------------------------------------- | :--------------------------- | :------------ | :------------------ |
+| $V_1$     |                                        |                              |               |                     |
+| $V_2$     |                                        |                              |               |                     |
+| ...       |                                        |                              |               |                     |
+
+## Analyse des résultats :
+
+1.  **Tracé des courbes :**
+
+    * Tracez la **fréquence de sortie du VCO** (en MHz) en fonction de la **tension de commande (Vtune)**.
+
+    > ✍️ Votre réponse
+
+    * Tracez la **puissance de sortie du VCO** (en dBm) en fonction de la **tension de commande (Vtune)**.
+
+    > ✍️ Votre réponse
+
+
+2.  **Interprétation :**
+
+    * Vérifiez si la **plage de fréquence** du VCO correspond aux spécifications.
+
+    > ✍️ Votre réponse
+
+    * Examinez la **linéarité de la courbe de fréquence**. Un VCO idéal aurait une relation linéaire entre Vtune et la fréquence. Déterminez la valeur de la pente (MHz/V). Exprimez la relation mathématique qui exprime la fréquence du signal en fonction de Vtune.
+
+    > ✍️ Votre réponse
+
+    * Évaluez la **variation de puissance de sortie** sur la bande de fréquence. Un bon VCO aura une puissance relativement constante.
+
+    > ✍️ Votre réponse
+    
+
+3.  **Comparaison aux spécifications :**
+    * Comparez vos résultats mesurés aux spécifications du fabricant du VCO.
+
+    > ✍️ Votre réponse
+
+# Conclusion
+
+> ✍️ Votre conclusion
+
+
+# Complément(s)
+
+1. Déterminez la puissance du signal de l'harmonique 2 et 3 pour une fréquence du VCO $f_0$ de 2450MHz.
+
+> ✍️ Votre réponse
+
+2. Réglez la tension Vtune pour avoir une fréquence de 2450 MHz
+    1. Réglez la tension d’alimentation Vcc à Vcc-1V, mesurez la fréquence de sortie du VCO
+
+    > ✍️ Votre réponse
+
+    2. Réglez la tension d’alimentation Vcc à Vcc+1V, mesurez la fréquence de sortie du VCO
+
+    > ✍️ Votre réponse
+
+    3. Concluez sur l'influence de la tension d'alimentation
+
+    > ✍️ Votre réponse
+
+

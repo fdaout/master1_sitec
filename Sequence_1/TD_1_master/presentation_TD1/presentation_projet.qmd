@@ -1,0 +1,189 @@
+---
+title: "Presentation du projet"
+lang: fr-FR
+author: "F. Daout"
+date: 01/15/2026
+date-format: long
+format:
+  revealjs: 
+    slide-number: true
+    chalkboard: 
+      boardmarkerWidth: 2
+      chalkWidth: 1
+      chalkEffect: 0.25
+    preview-links: auto
+    footer: "UFR SITEC - Master 1"
+    smaller: true
+    controls: true
+    scrollable: true
+    plugins:
+      - RevealChalkboard
+---
+
+# Syllabus
+
+## Séquence 1 (Leçon 1 et TD 1)
+
+### Cours 1 : 
+
+  * Principes de la mesure hyperfréquences 
+  * Analyseur de spectre
+
+### TD 1 : 
+
+  * Présentation du radar RaCoVa.
+  * Analyse du fonctionnement du radar RaCoVa.
+
+## Séquence 2 (Leçon 2 et TD 2)
+
+### Cours 2 : 
+
+  * Powermeter.
+  * VNA.
+
+### TD 2 : 
+
+  * Analyse des fiches techniques (datasheet) des composants du radar RaCoVa.
+  * Préparation aux expérimentations.
+
+## Séquence 3 (Leçon 3 et TD 3)
+
+### Cours 3 :
+
+  * Équation radar.
+  * Sensibilité du radar RaCoVa.
+  * Calcul de la portée.
+
+### TD 3 : 
+
+  * Mise en œuvre de l'équation radar.
+  * Calcul de la sensibilité du radar RaCoVa.
+  * Détermination de la portée.
+
+::
+
+## 🥼 Aspect expérimental
+
+:::{.callout-tip title="Séquence de TP" icon="false"}
+
+**TP1 :** 
+
+  * Prise en main du powermeter.
+  * Recette de l'isolateur.
+
+**TP2 :** 
+
+  * Prise en main de l'analyseur de spectre.
+  * Caractérisation du VCO.
+
+**TP3 :** 
+
+  * Prise en main du VNA.
+  * Caractérisation des amplificateurs.
+
+**TP4 :** 
+
+  * Intégration du radar RaCoVa.
+  * Première recette.
+
+:::
+
+### 🤔 Évaluation
+
+:::{.callout-important title="Évaluation" icon="false"}
+
+**TP** 
+  
+  * Compte rendu de TP : 50 %
+
+**DS** 
+  
+  * Devoir sur table : 50 %
+:::
+
+### Informations
+
+  * Salle de TP : Salle hyper B205
+  * Contact : [F. Daout](mailto:fdaout@parisnanterre.fr) 
+
+
+# Présentation du Radar RaCoVa
+
+![](figures/Doppler_0.png){fig-align="center" height="300"}
+
+## Effet Doppler
+
+{{< video https://www.youtube.com/watch?v=Ki86Apbro40&ab_channel=ScienceClic width="100%" height="85%" >}}
+
+## Effet Doppler
+
+![](figures/Doppler1.png){fig-align="center" height="600"}
+
+## Fréquence Doppler
+
+![](figures/Doppler_2.png){fig-align="center" height="600"}
+
+## Fréquence Doppler
+
+![](figures/Doppler_3.png){fig-align="center" height="600"}
+
+## Principes du Radar Doppler (RaCoVa)
+
+![](figures/Doppler_5.png){fig-align="center" height="600"}
+
+## Cahier des charges du radar RaCoVa
+
+Les objectifs principaux du système étudié sont de :
+
+* Détecter un objet en mouvement.
+* Déterminer la vitesse de ce mobile.
+
+Le système doit permettre de :
+
+* **Détecter un objet mobile à une distance comprise entre 1 m et 50 m.**
+* **La vitesse du mobile peut varier entre 0 et 50 m/s.** 
+* **La fréquence utilisée est de 2,45 GHz.** 
+* **La cible est une sphère dont le rayon minimum est de 1 cm (son rayon maximum est de 1 m).** 
+* **Le détecteur vidéo est une clé SDR qui présente un facteur de bruit de 15 dB avec une bande équivalente de bruit de 240 kHz. Le rapport signal/bruit en sortie du détecteur (RSBs) doit être supérieur à 10 dB.**
+
+## Analyse du radar RaCoVa
+
+![](figures/schema.png){fig-align="center" height="600"}
+
+## Analyse du système
+
+![](figures/Doppler_6.png){fig-align="center" height="600"}
+
+:::{.content-visible when-profile="presentation"}
+
+## Analyse du système
+
+{{< video ressources/video/video_0.mp4 >}}
+
+:::
+
+## Objectifs et travail à réaliser
+
+![](figures/Doppler_4.png){fig-align="center" height="600"}
+
+## Réaliser un prototype
+
+![](figures/Doppler_7.png){fig-align="center" height="600"}
+
+## Réaliser un prototype
+
+![](figures/Doppler_8.png){fig-align="center" height="600"}
+
+## Cible se rapprochant dans l’axe du radar
+
+![](figures/Doppler_9.png){fig-align="center" height="600"}
+
+:::{.content-visible when-profile="presentation"}
+
+## Exemple de réalisation
+
+{{< video  ressources/video/test_préliminaire.mp4 >}}
+
+{{< video ressources/video/video_1.mp4 >}}
+
+:::

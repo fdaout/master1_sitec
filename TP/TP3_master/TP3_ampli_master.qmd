@@ -1,0 +1,292 @@
+---
+title: "TP3 - Caractérisation des amplificateurs du radar RaCoVa"
+subtitle: "Mesures hyperfréquences"
+lang: fr-Fr
+# Table of contents
+toc: False
+number-sections: true
+# format
+format:
+  docx: default
+  html: default   
+  pdf: default
+---
+
+| Nom  | prénom|
+|------|-------|
+|Dupond | Maurice   |
+|Lajoie | Pierre    |
+
+|Date |
+|-----|
+| A compléter |
+
+| Note et commentaires (réservé au correcteur) |
+|------------------------------------------------|
+|>                                               |
+|>                                               |
+|>                                               |
+|>                                               |
+|>                                               |
+|>                                               |
+|>                                               |
+|>                                               |
+|>                                               |
+|>                                               |
+
+![](figures/LNAmanip.png){fig-align="center" height="300"}
+
+# Objectifs
+
+* **Caractériser les amplificateurs du radar RaCoVa**.
+* **Préparer les mesures**.
+* **Réaliser la mesure**
+    * Décrire le matériel nécessaire et les étapes de préparation et d'étalonnage
+    * Détailler la procédure de mesure des paramètres $S$ liés au :
+      * ROS entrée et sortie
+      * Gain 
+      * Isolation (directivité)   
+* **Analyser les résultats**
+    * à partir du tracé des mesures, et comparaison avec les spécifications du fabricant.
+* **Conclure**
+
+:::{.callout-important title="Pièce(s) à fournir" icon="false"}
+
+*  Compte rendu du TP à fournir au format pdf à l'adresse fdaout@parisnanterre.fr sous un délai de 8 jours (6 jours ouvrables)
+
+:::
+
+:::{.callout-note title="Datasheet amplificateur" icon="false"}
+
+* [Référence des amplificateurs](ressources/ZX60-3018G-S%2B.pdf){target=_blank}
+
+:::
+
+# 🔧 Préparation de la mesure
+
+À partir des spécifications de l'amplificateur présenté ci-dessus, déterminer :
+
+1. La bande de fréquence et la tension d'alimentation $V_{DC}$.
+
+> ✍️ Votre réponse
+
+2. Le gabarit du $S_{11}$ (entrée) et $S_{22}$ (sortie) en fonction de la fréquence.
+
+> ✍️ Votre réponse
+
+3. Le gabarit du $S_{21}$ en fonction de la fréquence.
+
+> ✍️ Votre réponse
+
+4. Le gabarit du $S_{12}$ en fonction de la fréquence.
+
+> ✍️ Votre réponse
+
+5. La valeur du ROS (entrée et sortie), du gain, de l'isolation et du point de compression à la fréquence de 2450MHz.
+
+> ✍️ Votre réponse
+
+---
+
+# 🛠️ Fiche de mesure : Caractérisation d'un amplificateur avec un VNA
+
+
+* **Date :** [Date de la mesure]
+* **Amplificateur RF à tester :** [Référence/Modèle de l'amplificateur]
+* **Bande de fréquence de test :** [Ex: 1 GHz - 3 GHz]
+* **P_1dB de l'amplificateur (spécifié ou estimé) :** [Valeur en dBm, Ex: +20 dBm]
+* **Gain linéaire de l'amplificateur (spécifié ou estimé) :** [Valeur en dB, Ex: 20 dB]
+* **Pmax du Port 2 du VNA ($P_{2max}$) :** [Valeur en dBm, **TRÈS IMPORTANT**, à trouver dans la documentation du VNA, Ex: +5 dBm]
+
+## Matériel nécessaire :
+
+* **Amplificateur RF :** [Référence/Modèle]
+* **Analyseur de réseau vectoriel (VNA) :** [Référence/Modèle]
+* **Kit de calibration VNA :** [Type, Ex: SOLT (Short-Open-Load-Thru) avec référence]
+* **Atténuateur de puissance :** [Valeur d'atténuation, Puissance max supportée, Type de connecteurs] - 1 unité
+    * *La valeur exacte sera calculée ci-dessous.* Il doit être capable de dissiper la puissance maximale à la sortie de l'amplificateur.
+* **Cordons RF (Faible perte, phase stable) :** [Type/Longueur, Ex: N-type, 1m] - 2 unités
+* **Adaptateurs (si nécessaire) :** [Type, Ex: N-mâle vers SMA-femelle]
+* **Logiciel de contrôle VNA et/ou tableur.**
+
+![](figures/materiel.png){fig-align="center" height="500"}
+
+---
+
+## Étape préliminaire : Calcul de l'atténuateur et des niveaux de puissance du VNA
+
+![](figures/montage_ampli.png){fig-align="center" height="300"}
+
+Cette étape est cruciale pour la sécurité de votre VNA et la pertinence de vos mesures.
+
+### Calcul de la puissance maximale à la sortie de l'amplificateur ($P_{out\_max}$) :
+
+Pour ne pas saturer le VNA et pour s'assurer que l'amplificateur est caractérisé autour de son point de compression (P1dB), il faut déterminer la puissance maximale qu'il va délivrer.
+Généralement, pour le calcul de l'atténuateur, on considère une puissance de sortie de l'amplificateur proche de son P1dB.
+
+* **Puissance de sortie de l'amplificateur au P1dB :** $P_{out\_P1dB} = P_{1dB}$
+* Il est souvent recommandé de prévoir une marge de sécurité. Considérons $P_{out\_max}$ comme la puissance de sortie maximale que l'on attend à la sortie de l'amplificateur pour notre mesure. On peut la fixer à $P_{1dB}$.
+    * **Dans cet exemple, prenons $P_{out\_max} = P_{1dB}$ de l'amplificateur.**
+
+    > ✍️ Votre réponse
+
+### Calcul de la valeur de l'atténuateur ($Att$) :
+
+L'objectif est que la puissance maximale atteignant le port 2 du VNA soit inférieure à sa puissance maximale admissible ($P_{2max}$), tout en laissant une marge de sécurité. Une marge de 5 dB est généralement recommandée.
+
+* **Niveau de puissance maximal souhaité au port 2 du VNA ($P_{2\_cible}$) :**
+    $$P_{2\_cible} = P_{2max} - 5 \text{ dB}$$
+* **Valeur minimale de l'atténuateur ($Att_{min}$) :**
+    $$
+    Att_{min} \text{ (dB)} = P_{out\_max} - P_{2\_cible}
+    $$
+* **Choix de l'atténuateur :** Sélectionner un atténuateur RF de puissance dont l'atténuation est **supérieure ou égale à $Att_{min}$** et dont la **puissance maximale supportée est supérieure à $P_{out\_max}$**.
+    * **Valeur de l'atténuateur sélectionné :** [$Att_{sélectionné}$ (dB)] 
+
+    > ✍️ Votre réponse
+
+    * **Puissance supportée par l'atténuateur :** [Valeur en dBm]
+
+    > ✍️ Votre réponse
+
+### Calcul de la puissance maximale du port 1 du VNA ($P_{1max}$) :
+
+Pour s'assurer que l'amplificateur fonctionne dans son régime linéaire (et ne sature pas), on va limiter la puissance d'entrée au Port 1 du VNA. Généralement, on vise une puissance d'entrée 10 dB en dessous du point d'entrée correspondant au P1dB - Gain.
+
+* **Puissance d'entrée pour le P1dB ($P_{in\_P1dB}$) :**
+    $$
+    P_{in\_P1dB} = P_{1dB} - \text{Gain(dB)}
+    $$
+* **Puissance maximale du port 1 du VNA à régler ($P_{1\_réglée}$) :**
+    $$
+    P_{1\_réglée} = P_{in\_P1dB} - 10 \text{ dB}
+    $$
+
+### Récapitulatif des valeurs calculées :
+
+> ✍️ Vos réponses (ci-dessous)
+
+* $P_{out\_max}$ (pour calcul Att) : [ ] dBm
+* $P_{2\_cible}$ : [ ] dBm
+* $Att_{min}$ : [ ] dB
+* **Atténuateur sélectionné ($Att_{sélectionné}$) : [ ] dB**
+* $P_{in\_P1dB}$ : [ ] dBm
+* **Puissance du port 1 à régler ($P_{1\_réglée}$) : [ ] dBm**
+
+## Configuration et calibration du VNA :
+
+![](figures/manip_cal.png){fig-align="center" height="600"}
+
+1.  **Réglage de la plage de fréquences :**
+    * Définir la plage de fréquences de mesure sur le VNA selon la bande de test de l'amplificateur.
+
+    > ✍️ Votre réponse
+
+    * Définir le nombre de points de mesure.
+
+    > ✍️ Votre réponse
+
+2.  **Réglage de la puissance du VNA :**
+    * Régler la puissance de sortie du Port 1 du VNA à la valeur calculée $P_{1\_réglée}$.
+    * S'assurer que la puissance du Port 2 est protégée par la présence de l'atténuateur.
+
+3.  **Montage pour la calibration :**
+    * Le VNA doit être calibré avec l'atténuateur en place sur le port 2, afin que ses pertes soient prises en compte dans les mesures des paramètres S.
+    * Connectez le **cordon RF (cordon A)** au port 1 du VNA.
+    * Connectez le **cordon RF (cordon B)** au port 2 du VNA.
+    * Connectez l'**atténuateur sélectionné** à l'extrémité du **cordon B**.
+
+    > ✍️ Prendre une photographie de votre montage
+
+4.  **Calibration du VNA (Full 2-Port, avec l'atténuateur sur le port 2) :**
+    * Suivre la procédure de calibration standard de votre VNA (ex: SOLT).
+    * **Port 1 de l'amplificateur (entrée) :** Calibrer le port 1 du VNA à l'extrémité du cordon A. Utiliser les standards SHORT, OPEN, LOAD.
+    * **Port 2 de l'amplificateur (sortie) :** Calibrer le port 2 du VNA à l'extrémité de l'atténuateur. Utiliser les standards SHORT, OPEN, LOAD.
+        * **Important :** Les standards de calibration doivent être connectés directement à l'extrémité de l'atténuateur, comme si l'atténuateur était la première partie de votre DUT.
+    * **Mesure Thru :** Connecter le cordon A (Port 1 du VNA) à l'extrémité de l'atténuateur (connecté au cordon B, port 2 du VNA). Cela permet au VNA de caractériser toute la chaîne de mesure, y compris l'atténuateur.
+
+5.  **Vérification de la calibration :**
+    * Mesurer un standard "Thru" ou un composant connu après calibration pour vérifier la précision. Les S-paramètres (S11, S22) d'un thru idéal devraient être inférieur à -40 dB, et S21/S12 proches de 0 dB.
+
+    > ✍️ faire une copie de l'écran de votre VNA
+
+## Mesure des paramètres S de l'amplificateur :
+
+![](figures/manip_DUT.png){fig-align="center" height="400"}
+
+1.  **Montage de l'Amplificateur :**
+    * Déconnecter les standards de calibration.
+    * Connecter l'**entrée de l'amplificateur** à l'extrémité du **cordon A (port 1 du VNA)**.
+    * Connecter la **sortie de l'amplificateur** au **cordon B** qui est lui-même connecté à l'**atténuateur** (le cordon B et l'atténuateur sont toujours connectés au port 2 du VNA).
+    * **Alimenter l'amplificateur RF** avec l'alimentation DC stabilisée, en respectant la tension et le courant recommandés par le fabricant.
+
+    > ✍️ Photographie de votre montage
+
+2.  **Acquisition des Données :**
+    * Lancer la mesure des paramètres S sur le VNA.
+    * **Enregistrer les données suivantes en fonction de la fréquence :**
+        * **S21 (Gain en transmission directe) :** Représente le gain de l'amplificateur.
+        * **S11 (Coefficient de réflexion en entrée) :** Représente l'adaptation d'impédance à l'entrée.
+        * **S12 (Isolation / Transmission inverse) :** Représente l'isolation de la sortie vers l'entrée (idéalement très faible).
+        * **S22 (Coefficient de réflexion en sortie) :** Représente l'adaptation d'impédance à la sortie.
+
+        > ✍️ Faire une copie d'écran pour chaque paramètre S
+
+    * **Tableau de relevé des données max. et min. sur la bande de fréquence :**
+
+    > ✍️ Votre réponse
+
+| Fréquence (MHz) | S21 (dB) | S11 (dB) | S12 (dB) | S22 (dB) |
+| :------------- | :------- | :------- | :------- | :------- |
+| $f_1$          |          |          |          |          | 
+| $f_2$          |          |          |          |          |  
+| ....           |          |          |          |          |
+| 2450           |          |          |          |          |
+
+3. **Démontage de l'amplificateur (après une première analyse des résultats)**
+    * **Arrêter d'alimenter l'amplificateur RF** en coupant l'alimentation DC stabilisée.
+    * **Faire un preset sur le VNA.**
+    * Démonter votre montage.
+    * Ranger le matériel.
+
+## Analyse des résultats :
+
+![](figures/resultat.png){fig-align="center" height="300"}
+
+1.  **Tracé des Courbes :**
+    * Tracer S21 (gain) en fonction de la fréquence.
+
+    > ✍️ Votre réponse
+
+    * Tracer S11 et S22 (adaptations d'impédance) en fonction de la fréquence en dB.
+
+    > ✍️ Votre réponse
+
+    * Tracer S12 (isolation) en fonction de la fréquence.
+
+    > ✍️ Votre réponse
+
+2.  **Interprétation :**
+    * **Gain (S21) :** Vérifier le gain de l'amplificateur sur la bande de fréquence. Il devrait être proche du gain linéaire spécifié. Assurez-vous qu'il est relativement plat sur la bande passante. 
+
+    > ✍️ Votre réponse
+
+    * **Adaptation (S11, S22) :** Des valeurs de S11 et S22 inférieures à -10 dB sur la bande de fréquence indiquent généralement une bonne adaptation aux ports d'entrée et de sortie.
+
+    > ✍️ Votre réponse
+
+    * **Isolation (S12) :** Des valeurs de S12 très faibles (ex: <-30 dB) indiquent une bonne isolation, ce qui signifie que très peu de puissance est réfléchie de la sortie vers l'entrée de l'amplificateur.
+
+    > ✍️ Votre réponse
+
+3.  **Comparaison aux spécifications :**
+
+    * Comparer les paramètres mesurés aux fiches techniques du fabricant de l'amplificateur.
+
+    > ✍️ Votre réponse
+
+
+# Conclusion
+
+> ✍️ Votre conclusion
+

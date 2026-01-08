@@ -1,0 +1,341 @@
+---
+title: "Spécificités des Mesures Hyperfréquence – Leçon 3"
+lang: fr-FR
+author: "F. Daout"
+date: 01/23/2026
+date-format: long
+format:
+  revealjs: 
+    slide-number: true
+    chalkboard: 
+      boardmarkerWidth: 2
+      chalkWidth: 1
+      chalkEffect: 0.25
+    preview-links: auto
+    footer: "UFR SITEC - Master 1"
+    smaller: true
+    controls: true
+    scrollable: true
+    plugins:
+      - RevealChalkboard
+---
+
+## 🎯 Objectifs
+
+*   **Comprendre et appliquer l'équation radar** 
+*   **Maîtriser le concept de bruit et son impact sur la détection des signaux** 
+*   **Définir et calculer le rapport signal sur bruit (RSB ou SNR)** 
+*   **Caractériser la dégradation du RSB par le facteur de bruit (NF)** 
+*   **Appliquer la formule d'association des quadripôles pour le calcul du facteur de bruit total** 
+*   **Définir et calculer la sensibilité d'un récepteur** 
+
+### Application
+
+* Déterminer les performances du radar RaCoVa
+
+## 📑Sommaire 
+
+* **Équation radar**
+* **Bruit et sensibilité d'un récepteur**
+    * Rapport signal sur bruit : RSB 
+    * Facteur de bruit
+    * Groupement de quadripôles
+    * Sensibilité d'un récepteur
+
+### TD 
+
+* **Calcul des performances du Radar RaCoVa :**
+
+  * Calcul de la puissance reçue en fonction de la distance de la cible
+  * Calcul de la sensibilité du récepteur radar pour un RSB de 10 dB
+  * Déterminer sa portée
+
+# Équation radar
+
+*(30 minutes - Partie 1)*
+
+![](figures/radar0.png){fig-align="center" height="300"}
+
+## Présentation
+
+![](figures/radar1.png){fig-align="center" height="550"}
+
+
+## Utilisation de l'équation du radar
+
+**Équation radar**
+$$ 
+P_{r}=\frac{P_{e}G_{e}G_{r}\lambda^{2}\sigma}{(4\pi)^{3}D^{4}} 
+$$
+
+* $P_e$ : Puissance émise (W) 
+* $G_e$ et $G_r$ : Gain des antennes
+* $P_r$ : Puissance reçue (W) 
+* $\sigma$ : Surface équivalente radar (SER ($m^2$)) 
+* $\lambda=\frac{c}{f}$ Longueur d'onde (m) 
+* $D$ : Distance (m)
+
+
+$$
+P_{r}(dBm)=P_{e}(dBm)+G_{e}(dBi)+G_{r}(dBi)+\sigma(dBm^{2})+16.6 -20~log(f(MHz))-40~log(D(m))
+$$ 
+
+
+## Exemple d'application
+
+Soit le radar caractérisé par les données suivantes, déterminez la puissance reçue.
+
+* $P_{e}=10kW$ 
+* $G_{e}=G_{r}=40dBi$ 
+* $f=3~GHz$ 
+* $\sigma=3m^{2}$ 
+* $D=50km$ 
+
+$$
+\downarrow
+$$
+
+![](figures/radar2.png){fig-align="center" height="400"}
+
+### Critère de champ lointain
+
+* Condition de front d'onde plan
+  * Distance cible-radar : $D$
+  * Dimension de la cible : $L$
+
+$$ 
+D\ge\frac{2L^{2}}{\lambda} 
+$$ 
+
+**Exemple :** 
+
+* Dimension cible = 5m 
+  * Pour une fréquence de 3GHz: 500 m 
+  * Pour une fréquence de 30GHz: 5 km 
+
+
+# Bruit et sensibilité d'un récepteur
+
+![](figures/bruit0.png){fig-align="center" height="200"}
+
+*(1H30 - Partie 2)*
+
+
+## Détection d'un signal : rapport signal sur bruit 
+
+![](figures/bruit1.png){fig-align="center" height="600"}
+
+## Définition du rapport signal sur bruit (RSB ou SNR) 
+
+
+**Rapport signal sur bruit :**
+
+$$
+RSB(\text{dB})= 10 \log_{10}(\frac{P_{S}(\text{W})}{P_{B}(\text{W})})=P_{S}(\text{dBm})-P_{B}(\text{dBm}) 
+$$
+
+
+**Exercice d'application :**
+
+![](figures/Bruit2.png){fig-align="center" height="300"}
+
+* Déterminez le RSB (SNR) du signal ci-dessus.
+* Quelle est la puissance du bruit ? 
+* Quelle est la puissance du signal pour avoir un SNR de 6 dB ? 
+* La sensibilité est définie pour un RSB de 0 dB, quelle est la sensibilité du récepteur ? 
+
+
+## Expression de la puissance de bruit thermique
+
+
+**Pour une température $T$=290°K (17°C)**
+
+$$
+P_b(\text{dBm}) = -174(\text{dBm/Hz}) + 10\log_{10}(B_n\text{(Hz)})
+$$
+
+avec **$B_n$ la bande passante équivalente de bruit.**
+
+
+**Exercice d'application**
+
+* Calculez la puissance de bruit pour une bande passante équivalente de 10 GHz.
+* Quelle est la puissance du bruit pour une bande passante de 100 kHz ?
+* Que faut-il faire pour diminuer la puissance du bruit ?
+
+
+
+## Puissance de bruit et importance du filtrage 
+
+![](figures/Bruit3.png){fig-align="center" height="300"}
+
+**Questions :**
+
+* Pourquoi la puissance du signal ne change-t-elle pas ? 
+* Pourquoi la puissance du bruit est-elle modifiée ? 
+* Que peut-on dire du RSB ? 
+* Que faut-il faire pour améliorer le RSB d'un récepteur ? 
+
+
+## Récepteur = dégradation du SNR
+
+Quel est l'effet d'un récepteur ? 
+
+![](figures/bruit4.png){fig-align="center" height="400"}
+
+**Questions :**
+
+* Quelle est la température en degrés Celsius ? 
+* Déterminez le RSB d'entrée. 
+* Déterminez le RSB de sortie. 
+* Quelle est la valeur de l'amplification ? 
+* Quelle est la quantité de bruit ajoutée par le récepteur ? 
+* Quelle est la valeur de la dégradation ? 
+
+
+
+## Facteur de bruit d'un récepteur 
+
+![](figures/bruit5.png){fig-align="center" height="400"}
+
+Comment caractériser la dégradation du RSB ?
+$$
+NF (\text{dB}) = RSB_e (\text{dB}) - RSB_s (\text{dB})
+$$ 
+
+Avec 
+
+* $RSB_e (\text{dB}) = P_{se}\text{(dBm)} - P_{be}\text{(dBm)}$ : le rapport signal sur bruit en entrée.
+* $P_{se}$ : la puissance du signal en entrée.
+* $P_{be}=-174+10\log_{10}(B_n)$ : la puissance de bruit en entrée.
+* $RSB_s (\text{dB}) = P_{ss}\text{(dBm)} - P_{bs}\text{(dBm)}$ : le rapport signal sur bruit en sortie.
+* $P_{ss}$ : la puissance du signal en sortie.
+* $P_{bs}$ : la puissance de bruit en sortie.
+
+
+**Questions :**
+
+* Déterminez le facteur de bruit de ce récepteur.
+* Quel niveau de signal d'entrée est nécessaire pour un RSB de sortie de 10 dB pour un récepteur avec $NF=6dB$ et $B=0.1$ MHz ?
+
+
+## Exercices d'application 
+
+### Exercice 1
+
+![](figures/bruit61.png){fig-align="center" height="400"}
+
+**Déterminez :** 
+
+* Le RSB de sortie. 
+* La puissance du signal en entrée et en sortie.
+* La puissance du bruit en entrée et en sortie. 
+* La valeur de Bn (bande passante équivalente de bruit).
+
+### Exercice 2
+
+![](figures/bruit62.png){fig-align="center" height="400"}
+
+**Déterminez :** 
+
+* Le gain du quadripôle.
+* Le facteur de bruit du quadripôle.
+* La bande passante équivalente de bruit.
+
+* Quels seraient les niveaux de bruit si Bn était multiplié par 10 ? Cela a-t-il une incidence sur le NF ?
+
+
+## Facteur de bruit d'un atténuateur
+
+**Effet d'un atténuateur sur le bruit**
+
+![](figures/bruit8.png){fig-align="center" height="150"}
+
+**Questions :**
+
+* Quelle est la puissance du bruit en entrée ($T=17^{\circ}C$) ? 
+* Quel est le RSB d'entrée ? 
+* Quelle est la puissance du signal en sortie ? 
+* Est-il possible d'avoir une puissance de bruit plus faible en sortie qu'en entrée ? 
+* Quel est le RSB de sortie ? 
+* Déduisez-en le facteur de bruit d'un atténuateur. 
+* Quel est le facteur de bruit d'un atténuateur de 5 dB ?
+
+---
+
+## Association de quadripôles
+
+
+![](figures/bruit9.png){fig-align="center" height="100"}
+
+**Comment calculer le NF de plusieurs quadripôles**
+
+$$ 
+f_{1-n}=f_1+\frac{f_2-1}{g_1}+\frac{f_3-1}{g_1g_2}+...+\frac{f_n-1}{g_1g_2...g_{n-1}} 
+$$
+
+* $f = 10^{NF_{dB}/10}$ : Facteur de bruit **exprimé en linéaire**
+* $g = 10^{G_{dB}/10}$ : Gain exprimé en linéaire (<1 si pertes)
+
+
+### Exercice d'application N°1
+
+![](figures/bruit10.png){fig-align="center" height="300"}
+
+**Questions :**
+
+* Déterminez le facteur de bruit et le gain de l'ensemble. 
+* Conclusion ? 
+
+
+## Exercice d'application N°2
+
+Examen UPMC M2 CIRF (Circuits Intégrés Radio Fréquence 2008) 
+
+![](figures/bruit11.png){fig-align="center" height="400"}
+
+On considère le récepteur RF de la figure ci-dessus. La bande passante de ce système est de 200 kHz. On suppose que le premier bloc après l'antenne, le filtre passe-bande (BPF), n'introduit pas de bruit sur le système et qu'il est parfaitement linéaire. Le système nécessite un rapport signal sur bruit, SNR, de 7 dB pour atteindre le BER désiré.
+
+**Questions :**
+
+* Calculez le plancher de bruit (Noise floor) à l'entrée de ce système.
+* Calculez les facteurs de bruit (Noise factor) $f_2$ et $f_3$ du LNA et du mélangeur. 
+* Trouvez une expression pour le facteur de bruit total, $f_{tot}$. 
+* Calculez le facteur de bruit total, $f_{tot}$, et la figure de bruit (Noise Figure) totale, $NF_{tot}$.
+* Quelle est la sensibilité à l'entrée (input sensitivity) de ce système ? 
+
+
+## Sensibilité d'un récepteur 
+
+**Comment définir la sensibilité d’un récepteur**
+
+![](figures/bruit12.png){fig-align="center" height="200"}
+
+
+
+**La sensibilité d’un récepteur est la puissance du signal en entrée du récepteur ($P_{se}$) qui permet d’avoir un rapport signal sur bruit en sortie fixé ($RSB_s$).**
+
+
+
+**Exemple :**
+
+Soit un récepteur ayant les caractéristiques suivantes : 
+
+* $NF=5dB$
+* $B_n=100MHz$ 
+
+La sensibilité de ce récepteur pour un RSB de 10 dB est de -79 dBm.
+
+* $RSB_e = RSB_s + NF = 15 dB$ 
+* $P_{be} = -174 + 10log(B_n) = -94 dBm$ 
+* $P_{se} = P_{be} + RSB_e = -94 + 15 = -79 dBm$ 
+
+
+## Complément : Bande passante équivalente de bruit 
+
+![](figures/bruit13.png){fig-align="center" height="400"}
+
+**Questions :**
+
+* Quelle est la bande passante équivalente de bruit pour un filtre passe-bande du deuxième ordre pour une bande passante à 3 dB de 10 MHz ? 
+* Quelle est la puissance du bruit ? 

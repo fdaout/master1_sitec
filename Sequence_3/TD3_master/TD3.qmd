@@ -1,0 +1,151 @@
+---
+title: "TD3 - Radar Doppler RaCoVa"
+lang: fr-FR
+author: "F. Daout"
+date: 01/23/2026
+date-format: long
+format:
+  revealjs: 
+    slide-number: true
+    chalkboard: 
+      boardmarkerWidth: 2
+      chalkWidth: 1
+      chalkEffect: 0.25
+    preview-links: auto
+    footer: "UFR SITEC - Master 1"
+    smaller: true
+    controls: true
+    scrollable: true
+    plugins:
+      - RevealChalkboard
+---
+
+## 🎯 Objectifs
+
+À la fin de ce TD, vous devrez être capable de :
+
+* Appréhender l'architecture fonctionnelle d'un système radar Doppler.
+* Utiliser les spécifications des composants hyperfréquences (VCO, amplificateur, isolateur, mélangeur, coupleur, antennes) pour le calcul des performances.
+* Appliquer l'équation radar pour déterminer la puissance reçue.
+* Calculer la sensibilité d'un récepteur radar en prenant en compte le facteur de bruit et la bande équivalente de bruit.
+* Déterminer la portée maximale d'un radar.
+* Rendre compte de vos calculs et analyses dans un document structuré.
+
+## Structure du radar RaCoVa
+
+![](figures/schema.png){fig-align="center" height="400"}
+
+La structure du Radar RaCoVa est organisée autour de plusieurs composants hyperfréquences :
+
+* [VCO](ressources/ZX95-2705-S%2B.pdf){target=_blank}
+* [Coupleur](ressources/CS20-05-436-10.pdf){target=_blank}
+* [Isolateur](ressources/JIC2000T4000S1R.pdf){target=_blank}
+* Antennes
+* [Amplificateur](ressources/ZX60-3018G-S%2B.pdf){target=_blank}
+* [Mélangeur](ressources/X2L-10-411.pdf){target=_blank}
+
+Le rôle de chaque composant est rappelé dans le tableau suivant :
+
+| Désignation | Fonction                                    |
+| :--------    | :----------------------------------------- |
+| VCO | Générer un signal RF dont la fréquence est proportionnelle à la tension présente en entrée.|
+| Coupleur | Prélève sur la voie couplée une partie du signal RF (dépend de la valeur du couplage).|
+| Isolateur | Isole l'antenne d'émission du VCO et du coupleur |
+| Amplificateur |Amplifie le signal, caractérisé par son gain et son facteur de bruit.|
+| Mélangeur | Composant à 2 entrées (LO et RF) et une sortie (FI). Réalise la fonction $V_{FI} = K V_{RF} V_{LO}$.|
+| Antenne | Réalise la transition entre la propagation guidé et l'espace libre.|
+
+
+## Cahier des charges du radar RaCoVa
+
+Le système doit permettre de :
+
+* **Détecter un objet mobile à une distance comprise entre 1m et 50m.**
+* **La vitesse du mobile peut varier entre 0 et 50m/s.** 
+* **La fréquence utilisée est de 2.45GHz.** 
+* **La cible est une sphère dont le rayon minimum est de 1cm (son rayon maximum est de 1m).** 
+* **Le détecteur vidéo est une clé SDR qui présente un facteur de bruit de 15dB avec une bande équivalente de bruit de 240KHz. Le rapport signal à bruit en sortie du détecteur (RSBs) doit être supérieur à 10dB.**
+
+
+# Estimation des performances du radar RaCoVa
+
+## 1️⃣ Puissance transmise au pied d'antenne ($P_{TX}$)
+
+![Puissance transmise au pied d'antenne ($P_{TX}$)](figures/perfo1.png){fig-align="center" height="150" #fig-perfo1}
+
+La puissance effective rayonnée par l'antenne émettrice n'est pas simplement la puissance de sortie du générateur (VCO) mais est affectée par les pertes des différents composants du chemin d'émission (cf @fig-perfo1). On considère qu'un seul cordon RF est utilisé. Il est placé entre l'isolateur et l'antenne. Les pertes d'insertion de chaque cordon est de 0.5 dB. 
+
+**Question**
+
+1. **Calculer la puissance transmise au pied de l'antenne $P_{TX}$.**
+
+
+## 2️⃣ Calcul de la puissance reçue ($P_{RX}$)
+
+![Calcul de la puissance reçue ($P_{RX}$)](figures/perfo2.png){fig-align="center" height="200" #fig-perfo2}
+
+L'équation radar est une formule fondamentale qui relie la puissance reçue par le radar aux caractéristiques du système radar, de la cible, et de la distance. Pour une cible ponctuelle et en espace libre, la puissance reçue au pied d'antenne ($P_{RX}$) est donnée par:
+
+$$
+P_{RX}(W) = \frac{P_{TX}(W) \cdot G_T \cdot G_R \cdot \sigma \cdot \lambda^2}{(4\pi)^3 \cdot d^4}
+$$
+
+Où :
+
+* $P_{TX}$ est la puissance transmise au pied de l'antenne.
+* $G_T$ est le gain de l'antenne d'émission.
+* $G_R$ est le gain de l'antenne de réception.
+* $\sigma$ est la Surface Équivalente Radar (SER) de la cible.
+* $\lambda$ est la longueur d'onde du signal ($c/f_e$, où $c$ est la vitesse de la lumière et $f_e$ la fréquence).
+* $d$ est la distance entre le radar et la cible.
+
+En dBm, l'équation devient plus pratique :
+
+$$
+P_{RX}(dBm) = P_{TX}(dBm) + G_T(dBi) + G_R(dBi) + 20 \log_{10}(\lambda) + \sigma(dBm²) -33 -40\log_{10}(d) 
+$$
+
+On considère dans la suite que le gain de l'antenne d'émission et de d'antenne de réception sont de 3 dBi.
+
+**Questions**
+
+2. **Déterminer l'unité de la SER ?**
+3. **En supposant que $\sigma=\pi r²$ (on suppose ici que la cible est une sphère de rayon $r$), déterminer la valeur de $\sigma$ en dBm2 pour une cible de rayon 1cm et 1m.**
+4. **Déterminer la puissance reçue en pied d'antenne (récepteur) quant :**
+  * **La sphère est de rayon 1cm à la distance de 50m**
+  * **La sphère est de rayon 1m à une distance de 50m**
+  * **La sphère est de rayon 1cm à la distance de 1m**
+  * **La sphère est de rayon 1m à une distance de 1m**
+
+
+## 3️⃣ Sensibilité du récepteur radar ($P_{se}$)
+
+![Sensibilité du récepteur](figures/perfo4.png){fig-align="center" height="400" #fig-perfo4}
+
+La sensibilité du récepteur est la puissance minimale du signal qui doit être présenté à l'entrée du récepteur pour qu'il puisse détecter une cible avec RSB de sortie fixé. Elle est principalement limitée par le bruit interne du récepteur. 
+
+**Déterminer :**
+
+5. **la sensibilité à 10dB de la cle SDR**
+
+6. **le facteur de bruit en pied d'antenne du récepteur (i.e. juste après l'antenne de réception). Pour cela, on utilisera les datasheets des composants. On supposera que le facteur de bruit du mélangeur correspond à sa perte de conversion. Les pertes d'insertion des cordons sont de 0.5dB. Chaque composant est relié à un cordon.**
+
+7. **La sensibilité à 10dB du récepteur en pied d'antenne**
+
+
+## 4️⃣ Analyse des résultats
+
+![Radar RaCoVa](figures/perfo3.png){fig-align="center" height="400" #fig-perfo3}
+
+
+8. **A partir de la sensibilité en pied d'antenne et des valeurs de puissance reçues en pied d'antenne que peut-on conclure ?**
+9. **Que faudrait il faire pour que cela fonctionne ?**
+
+#### Complément
+
+**En supposant que l'on ne modifie pas le montage, quelle est la portée (=distance maximum) que l'on obtient dans le cas où :**
+
+  * **la sphère à un rayon de 1cm**
+  * **la sphère à un rayon de 1m**
+
+**Conclure sur cette partie**     

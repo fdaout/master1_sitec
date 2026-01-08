@@ -1,0 +1,197 @@
+---
+title: "TD2 - Radar Doppler RaCoVa"
+lang: fr-FR
+author: "F. Daout"
+date: 01/20/2026
+date-format: long
+format:
+  revealjs: 
+    slide-number: true
+    chalkboard: 
+      boardmarkerWidth: 2
+      chalkWidth: 1
+      chalkEffect: 0.25
+    preview-links: auto
+    footer: "UFR SITEC - Master 1"
+    smaller: true
+    controls: true
+    scrollable: true
+    plugins:
+      - RevealChalkboard
+---
+
+# 🎯 Objectifs
+
+* Appréhender le rôle et le fonctionnement des composants du radar RaCoVa. 
+* Identifier les caractéristiques clés de ces composants
+    * [Isolateur](ressources/JIC2000T4000S1R.pdf){target=_blank}
+    * [VCO](ressources/ZX95-2705-S%2B.pdf){target=_blank}
+    * [Amplificateur](ressources/ZX60-3018G-S%2B.pdf){target=_blank}
+    * [Coupleur](ressources/CS20-05-436-10.pdf){target=_blank}
+    * [Mélangeur](ressources/X2L-10-411.pdf){target=_blank}
+
+## Structure du radar RaCoVa
+
+![](figures/schema.png){fig-align="center" height="400"}
+
+
+| Désignation | Fonction                                    |
+| :--------    | :----------------------------------------- |
+| VCO | Générer un signal RF dont la fréquence est proportionnelle à la tension présente en entrée. |
+| Coupleur | Prélève sur la voie couplée une partie du signal RF (dépend de la valeur du couplage). |
+| Isolateur | Isole l'antenne d'émission du VCO et du coupleur. |
+| Amplificateur | Amplifie le signal, caractérisé par son gain et son facteur de bruit. |
+| Mélangeur | Composant à 2 entrées (LO et RF) et une sortie (FI). Réalise la fonction $V_{FI} = K V_{RF} V_{LO}$. |
+| Antenne | Réalise la transition entre la propagation guidée et l'espace libre. |
+
+
+
+# Étude de l'isolateur
+
+## Objectifs de l'activité
+
+À la fin de cette partie, vous devrez être capable de :
+
+* Appréhender le rôle et le fonctionnement d'un isolateur hyperfréquence.
+* Identifier les caractéristiques clés d'un isolateur.
+
+## Analyse de la documentation constructeur (Datasheet) de l'isolateur JCC2000T4000S2
+
+Pour cette partie, nous allons nous appuyer sur la fiche technique (datasheet) de l'isolateur [JCC2000T4000S2](ressources/JIC2000T4000S1R.pdf){target=_blank}.
+
+### Questions sur les "specifications"
+
+En vous référant à la section "SPECIFICATIONS" du JCC2000T4000S2:
+
+1.  Quelle est la gamme de fréquence de fonctionnement (FREQ.) de cet isolateur ?
+2.  Quelle est l'isolation minimale (ISOLATION) spécifiée pour ce composant ?
+3.  Quelle est la perte d'insertion maximale (INS LOSS) spécifiée ?
+4.  Quel est le VSWR maximal (VSWR) spécifié ?
+5.  Quelle est la puissance maximale (PWR) que cet isolateur peut supporter ?
+6.  Quelles sont les plages de température de fonctionnement (TEMP) spécifiées ?
+7.  Quel type de connecteur (CONNECTOR) est utilisé sur cet isolateur ?
+
+# Étude du VCO
+
+## Objectifs de l'activité
+
+À la fin de cette partie, vous devrez être capable de :
+
+* Appréhender la fonction de génération d'un signal CW (Continuous Wave).
+* Caractériser un VCO.
+
+## Analyse de la documentation constructeur (Datasheet) du VCO ZX95-2705+
+
+Pour cette partie, nous allons nous appuyer sur la fiche technique (datasheet) du VCO [ZX95-2705+](ressources/ZX95-2705-S%2B.pdf){target=_blank}. Vous pouvez trouver la datasheet complète sur le site du fabricant, par exemple via ce lien : [https://www.minicircuits.com/pdfs/ZX95-2705+.pdf](https://www.minicircuits.com/pdfs/ZX95-2705+.pdf){target=_blank}
+
+### Questions sur les "Maximum Ratings"
+
+1.  Quelle est la tension d'alimentation absolue maximale (Vcc) à ne pas dépasser pour le VCO ZX95-2705+ ?
+2.  Quelle est la tension de *tuning* absolue maximale ($V_{tune}$) pour ce VCO ?
+3.  Quelles sont les plages de température de fonctionnement (Operating Temperature) et de stockage (Storage Temperature) spécifiées pour ce composant ?
+4.  Que peut-il se produire si l'une de ces limites est dépassée ?
+
+### Questions sur les "Electrical Specifications"
+
+En vous référant à la table "Electrical Specifications" du ZX95-2705+ :
+
+1.  Quelle est la plage de fréquence (Min. et Max.) du VCO ZX95-2705+ ?
+2.  Quelle est la puissance de sortie typique pour ce VCO ?
+3.  Pour la fréquence de 2450 MHz, déterminez les valeurs suivantes:
+    * La tension $V_{tune}$.
+    * La puissance de sortie.
+
+    *AIDE : Reportez-vous à la table "Performance Data & Curves" pour trouver les données spécifiques à différentes tensions de $V_{tune}$.*
+
+### Questions sur les "Performance Data & Curves"
+
+En utilisant la table "Performance Data & Curves" pour le ZX95-2705+:
+
+1.  Tracez la courbe de la fréquence de sortie (à $+25^{\circ}C$) en fonction de la tension de *tuning* ($V_{tune}$).
+2.  Tracez la courbe de la puissance de sortie (à $+25^{\circ}C$) en fonction de la tension de *tuning* ($V_{tune}$).
+3.  Déterminez la sensibilité de *tuning* (TUNE SENS (MHz/V)) à $V_{tune} = 5V$ et $V_{tune} = 8V$?. Comparez ces valeurs avec la valeur typique indiquée dans les "Electrical Specifications".
+
+# Étude des amplificateurs
+
+## Objectifs de l'activité
+
+À la fin de cette partie, vous devrez être capable de :
+
+* Appréhender la fonction "Amplification" d'un signal CW.
+* Caractériser un LNA.
+
+## Analyse de la documentation constructeur (Datasheet) de l'amplificateur ZX60-3018G+
+
+Pour cette partie, nous allons nous appuyer sur la fiche technique (datasheet) de l'amplificateur [ZX60-3018G+](ressources/ZX60-3018G-S%2B.pdf){target=_blank}. Vous pouvez trouver la datasheet complète sur le site du fabricant, via ce lien : [https://www.minicircuits.com/pdfs/ZX60-3018G+.pdf](https://www.minicircuits.com/pdfs/ZX60-3018G+.pdf){target=_blank}
+
+### Questions sur les "Maximum Ratings"
+
+1.  Quelles sont les plages de température de fonctionnement (Operating Temperature) et de stockage (Storage Temperature) spécifiées pour le ZX60-3018G+ ?
+2.  Quelle est la tension d'alimentation continue maximale (DC Voltage) que l'amplificateur peut supporter ?
+3.  Quelle est la puissance d'entrée maximale (Input Power) que l'amplificateur peut accepter sans dommage ?
+4.  Que peut-il se produire si l'une de ces limites est dépassée ?
+
+### Questions sur les "Electrical Specifications" et "Performance Data & Curves"
+
+En vous référant aux tables "Electrical Specifications" et "Performance Data & Curves" du ZX60-3018G+ :
+
+1.  Quelle est la gamme de fréquence de fonctionnement spécifiée pour cet amplificateur ?
+2.  Quelle est la tension continue d'alimentation typique ?
+3.  Pour la fréquence de 2450 MHz, déterminez :
+    * Le gain.
+    * Le point de compression à 1 dB.
+    * Le facteur de bruit (NF).
+    * L'isolation (considérant les paramètres S, l'isolation inverse est liée à $S_{12}$, bien que non directement listée comme "isolation" dans la table "Performance Data & Curves", vous pouvez vous référer à la "DIRECTIVITY". Dans ce cas l'isolation correspond à la somme du gain et de la directivité).
+
+# Complément : Étude du coupleur
+
+## Objectifs de l'activité
+
+À la fin de cette partie, vous devrez être capable de :
+
+* Appréhender le rôle et le fonctionnement d'un coupleur directionnel.
+* Identifier les caractéristiques clés d'un coupleur directionnel.
+* Analyser la datasheet d'un coupleur directionnel.
+
+## Analyse de la documentation constructeur (Datasheet) du coupleur directionnel CS20-05-436/10
+
+Pour cette partie, nous allons nous appuyer sur la fiche technique (datasheet) du coupleur directionnel [CS20-05-436/10](ressources/CS20-05-436-10.pdf){target=_blank}. 
+
+En vous référant à la section "SPECIFICATIONS" du CS20-05-436/10:
+
+1.  Quelle est la gamme de fréquence (Frequency Range) de ce coupleur ?
+2.  Quel est le couplage nominal (Coupling) et sa tolérance ?
+3.  Quelle est la planéité de couplage maximale (Coupling Flatness) ?
+4.  Quelle est la perte d'insertion maximale (Insertion Loss) ?
+5.  Quelle est la directivité minimale (Directivity) ?
+6.  Quel est le VSWR maximal (VSWR) ?
+7.  Quelle est la puissance d'entrée maximale (Input Power) ?
+8.  Quel est le type de connecteur (Connector Type) utilisé sur ce coupleur ?
+9.  La perte d'insertion inclut-elle la perte due au couplage ?
+10. Pour quelle condition de VSWR de charge est spécifiée la puissance d'entrée ?
+
+# Complément : Étude du mélangeur
+
+## Objectifs de l'activité
+
+À la fin de ce travail, vous devrez être capable de :
+
+* Comprendre la fonction et l'utilité d'un mélangeur.
+* Identifier les spécifications principales d'un mélangeur.
+* Analyser la datasheet d'un mélangeur.
+
+
+## Analyse de la documentation constructeur (Datasheet) du mélangeur X2L-10-411
+
+Pour cette partie, nous allons nous appuyer sur la fiche technique (datasheet) du mélangeur [X2L-10-411](ressources/X2L-10-411.pdf){target=_blank}.
+
+### Questions sur les "Specifications" et "Performance Data"
+
+En vous référant a la section "SPECIFICATIONS" du X2L-10-411 :
+
+1.  Quelles sont les gammes de fréquence spécifiées pour les ports RF, LO et IF de ce mélangeur ?
+2.  Quelle est la puissance LO typique requise pour un fonctionnement optimal ?
+3.  Quelle est la perte de conversion typique (CONVERSION LOSS Typ.) ?
+4.  Quelle est l'isolation typique entre le port LO et le port RF (LO-RF Isolation Typ.) ?
+5.  Quelle est l'isolation typique entre le port LO et le port IF (LO-IF Isolation Typ.) ?
+6.  Quel est le point de compression à 1 dB en entrée typique (INPUT 1dB COMPRESSION Typ.) ?

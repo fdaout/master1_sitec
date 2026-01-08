@@ -1,0 +1,701 @@
+---
+title: "Spécificités des Mesures Hyperfréquence – Leçon 2"
+lang: fr-FR
+author: "F. Daout"
+date: 01/20/2026
+date-format: long
+format:
+  revealjs: 
+    slide-number: true
+    chalkboard: 
+      boardmarkerWidth: 2
+      chalkWidth: 1
+      chalkEffect: 0.25
+    preview-links: auto
+    footer: "UFR SITEC - Master 1"
+    smaller: true
+    controls: true
+    scrollable: true
+    plugins:
+      - RevealChalkboard
+---
+
+# Présentation
+
+*(5 minutes - Partie 1)*
+
+## 📑 Sommaire
+
+- Mesures de puissance et calibration
+
+    -   Powermeter (description, caractéristiques).
+    -   Application : mesure des pertes d'insertion (gain) d'un DUT.
+- Mesures vectorielles :
+
+    -   Analyseur de réseau vectoriel (VNA) : réglage, calibration.
+    -   Application : caractérisation d'une antenne, d'un filtre.
+- Bonnes pratiques en laboratoire hyperfréquence :
+
+    - Manipulation des câbles et connecteurs,
+    - Gestion des pertes et désadaptations,
+    - Checklist des bonnes pratiques.
+
+## Objectifs
+
+-   Savoir faire une mesure avec :
+
+    -   Un powermeter
+    -   Un analyseur de réseau vectoriel
+
+-   Savoir réaliser une recette de composant
+
+-   Intégrer un système RF simple (ex. Radar Doppler)
+
+![](figures/logo_projet.png){fig-align="center" height="200"}
+
+# Powermeter
+
+![](figures/ill_powermeter.png){fig-align="center" height="300"}
+
+*(45 minutes - Partie 2)*
+
+## Différents types de puissance mesurée
+
+![](figures/def_puissance_LM.png){fig-align="center" height="600"}
+
+<!--
+
+<p style="text-align:center; font-size:12px">
+
+Différentes mesures de puissance. Figure extraite de "Power Sensors NRV-Z".
+
+</p>
+
+-->
+
+- **Puissance instantanée** ($p(t)$) : 
+    -   Représente la puissance du signal rn fonction du temps ($p(t)=u(t)\times i(t)$).
+    -   Dans un signal alternatif CW, elle fluctue très rapidement selon une relation de deux fois la fréquence (2f) du signal
+    -   Rarement mesurée directement en RF car ses variations sont trop rapides pour être significatives pour l'utilisateur
+
+-   **Puissance moyenne** ($P_{avg}$): 
+    -   Représente la puissance moyenne du signal sur une période de temps donnée.
+    -   Utile pour les signaux continus (CW).
+    -   La plupart des powermeters à capteur thermique ou à diode fonctionnent en mesurant la puissance moyenne.
+
+$$ 
+P_{avg} = \frac{1}{T} \int_{0}^{T} p(t) dt 
+$$ 
+
+Où $p(t)$ est la puissance instantanée et $T$ est la période.
+
+-   **Puissance crête **$P_{peak}$): 
+    -   Représente la valeur maximale instantanée de la puissance du signal.
+    -   Importante pour caractériser les signaux pulsés, les signaux modulés avec une forte variation d'amplitude (ex: radar, signaux numériques modulés).
+    -   Nécessite des powermeters et des sondes spécifiques capables de capturer les variations d'enveloppes rapides.
+
+-   **Puissance Impulsionnelle (Pulse Power)**  ($P_p$) : spécifique aux systèmes pulsés comme les radars
+    -  L'énergie est moyennée uniquement sur la **durée de l'impulsion ($\tau$)**, généralement définie entre les points de 50 % de l'amplitude..
+    -  Elle se calcule par la relation : $P_p = P_{avg} / \text{Cycle de service}$. Pour une impulsion parfaitement rectangulaire, le PEP est égal à la puissance impulsionnelle.
+
+-   **Puissance crête Moyenne (PEP - Peak Envelope Power):** 
+    -   Utilisée principalement pour les signaux modulés en amplitude (AM) comme la SSB (Single Sideband).
+
+![](figures/pep_lm.png){fig-align="center" height="600"}
+
+::: {.callout-important icon="false"}
+**Le choix du type de puissance à mesurer dépend de la nature du signal et de l'application.**
+:::
+
+## Composition typique d'un powermeter
+
+Un powermeter hyperfréquence est généralement composé de deux éléments principaux :
+
+:::::: columns
+:::: {.column width="70%"}
+:::{.callout-note title="**L'unité d'affichage (Meter Unit) **" icon="false"}
+-   Contient l'électronique de traitement du signal provenant de la sonde.
+-   Fournit l'alimentation électrique à la sonde.
+-   Effectue les calculs nécessaires pour afficher la puissance dans l'unité souhaitée (Watts, dBm, etc.).
+-   Permet à l'utilisateur de configurer les paramètres de mesure (gamme, offset, moyennage, etc.).
+-   Affiche la valeur de la puissance mesurée sur un écran numérique.
+-   Peut inclure des interfaces de communication (USB, GPIB, Ethernet) pour le contrôle à distance et l'acquisition de données.
+:::
+::::
+
+::: {.column width="30%"}
+![](figures/powermeter.png){fig-align="center" height="200"}
+
+<p style="text-align:center; font-size:12px">
+
+Unité d'affichage (Meter Unit) R&S NRVS.
+
+</p>
+
+:::
+::::::
+
+:::::: columns
+:::: {.column width="70%"}
+:::{.callout-note title="**La sonde de puissance (Power Sensor)**" icon="false"}
+-   C'est l'élément sensible qui interagit directement avec le signal hyperfréquence à mesurer.
+-   Convertit la puissance RF incidente en une tension DC ou une variation de résistance mesurable.
+-   Les caractéristiques de la sonde (bande de fréquences, plage de puissance, type de connecteur) déterminent les capacités de mesure du système.
+-   Différents types de sondes sont disponibles, chacun basé sur un principe de détection spécifique.
+-   La sonde est connectée à l'unité d'affichage via un câble.
+:::
+::::
+
+:::: {.column width="20%"}
+![](figures/NRV-Z51.png){fig-align="center" height="100"}
+
+<p style="text-align:center; font-size:12px">
+
+Sonde de puissance R&S NRV-Z51.
+
+</p>
+
+::::
+::::::
+
+::: {.callout-important title="**Rôle de la Sonde et de l'Unité**" icon="false"}
+-   **La sonde mesure la puissance RF et la traduit en un signal électrique interprétable.**
+-   **L'unité d'affichage conditionne, mesure et affiche ce signal électrique en unités de puissance significatives pour l'utilisateur.**
+:::
+
+## Les différents types de sondes
+
+### Sondes Thermocouple
+
+![](figures/sonde_rf_thermocoupel.png){fig-align="center" height="300"}
+
+<!-- figure extraite de https://www.ladybug-tech.com/downloads/Articles/LadyBug%20Technologies-Thermocouple.pdf -->
+
+-   **Principe** : La puissance RF incidente chauffe une petite résistance, créant une différence de température à la jonction d'un thermocouple, ce qui génère une tension proportionnelle à la puissance.
+-   **Avantages** : Bonne précision pour la puissance moyenne, large bande de fréquences, bonne robustesse aux surcharges temporaires.
+-   **Inconvénients** : Sensibilité relativement faible, temps de réponse plus lent.
+
+### Sondes Thermistances et Bolomètres : 
+
+-   **Principe** : La puissance RF incidente provoque un changement de résistance d'un élément sensible (thermistance ou bolomètre). Ce changement de résistance est mesuré et converti en puissance.
+-   **Avantages** : Très bonne sensibilité pour les faibles puissances.
+-   **Inconvénients** : Temps de réponse lent, sensibilité à la température ambiante, plage dynamique limitée, peuvent être plus fragiles.
+
+### Sondes Diodes : 
+
+![](figures/sonde_diode.png){fig-align="center" height="200"}
+
+<!-- https://www.keysight.com/fr/en/assets/7018-01151/application-notes/5988-9214.pdf -->
+
+-   **Principe** : Utilisation de diodes à jonction (Schottky ou point-contact) qui génèrent une tension DC proportionnelle à la puissance RF incidente.
+-   **Avantages** : Temps de réponse rapide, bonne sensibilité, large plage dynamique.
+-   **Inconvénients** : La réponse peut être non linéaire, nécessitent souvent une correction en fonction du niveau de puissance et de la fréquence. Différents types de diodes sont optimisés pour différentes plages de puissance (linéaire pour les faibles puissances, "square-law" pour les puissances plus élevées).
+
+### Sondes à Transducteur de Puissance Photonique (PPT) : 
+
+-   **Principe** : La puissance RF est convertie en un signal optique via un modulateur électro-optique. La puissance optique modulée est ensuite mesurée.
+-   **Avantages** : Très large bande passante, immunité aux interférences électromagnétiques.
+-   **Inconvénients** : Technologie plus récente et potentiellement plus coûteuse.
+
+### Choix de la sonde
+
+::: {.callout-important appearance="minimal" }
+Le choix de la sonde dépendra des exigences de la mesure : type de signal (CW, pulsé, modulé), bande de fréquences, plage de puissance, précision requise et coût.**Il est crucial de sélectionner une sonde compatible avec l'unité d'affichage du powermeter.**
+:::
+
+## Spécifications type
+
+![](figures/sonde_power.png){fig-align="center" height="200"}
+
+:::{.callout-important title="**Bande de fréquences (Frequency range):**" icon="false"}
+
+
+-   Indique la plage de fréquences sur laquelle la sonde de puissance est capable de mesurer avec précision.
+
+    -   Elle est généralement spécifiée en Hertz (Hz) ou en une plage (ex: 10 MHz - 40 GHz).
+    -   **Important :** Assurez-vous que la fréquence du signal à mesurer se situe dans la bande de fréquences spécifiée de la sonde utilisée. L'unité d'affichage elle-même peut avoir une bande passante de fonctionnement, mais la limitation principale vient souvent de la sonde.
+
+:::
+
+:::{.callout-important title="**Plage de puissance (Power Range):**" icon="false"}
+
+* Définit la plage de niveaux de puissance que la sonde peut mesurer avec précision, généralement exprimée en dBm ou en Watts (avec un minimum et un maximum).
+* **Attention :** Ne jamais dépasser la puissance maximale admissible de la sonde pour éviter de l'endommager. Si la puissance attendue est trop élevée, utilisez des atténuateurs calibrés.
+
+:::
+
+:::{.callout-important title="**Type de mesure (Measurement Type):**" icon="false"}
+
+* Certains powermeters sont conçus pour mesurer uniquement la puissance moyenne, tandis que d'autres peuvent mesurer la puissance crête, la puissance RMS, etc.
+* Le choix dépend du type de signal à analyser (CW, modulé, pulsé).
+
+:::
+
+:::{.callout-note title="Paramètres secondaires" icon="false"}
+
+-   **Type de sonde compatible:** 
+    -   L'unité d'affichage du powermeter est conçue pour fonctionner avec certains types de sondes (thermocouple, diode, thermistance, etc.) et parfois même des modèles spécifiques du fabricant.
+    -   **Incompatibilité :** Utiliser une sonde non compatible peut entraîner des lectures incorrectes ou endommager l'appareil.
+-   **Impédance d'entrée (Input impedance):** 
+    -   La plupart des powermeters et sondes hyperfréquences ont une impédance d'entrée de 50 ohms pour correspondre à l'impédance caractéristique des systèmes RF courants.
+    -   Un désaccord d'impédance peut entraîner des réflexions et des erreurs de mesure.
+    -   Caractérisé par le VSWR.
+-   **Connecteurs (Connectors):** 
+    -   Le type de connecteur sur la sonde (et parfois sur l'unité d'affichage) est crucial pour une connexion correcte au système à mesurer (ex: SMA, N, K).
+    -   Assurez-vous de la compatibilité des connecteurs et utilisez des adaptateurs de qualité si nécessaire.
+-   **Fonctionnalités additionnelles:** 
+    -   **Mise à zéro (Zeroing):** Essentielle pour compenser les offsets du capteur.
+    -   **Étalonnage (Calibration Factors):** Certains powermeters permettent d'entrer des facteurs de calibration spécifiques à la sonde pour améliorer la précision sur différentes fréquences.
+    -   **Moyennage (Averaging):** Permet de réduire le bruit et d'obtenir une lecture plus stable.
+    -   **Offset (dB Offset):** Utile pour compenser les pertes ou les gains introduits par des composants externes (câbles, atténuateurs).
+    -   **Interface de communication:** (USB, GPIB, Ethernet) pour le contrôle à distance et l'acquisition de données.
+
+:::
+
+::: {.callout-tip title="Un exemple de datasheet" icon="false"}
+-   [Power Sensors NRV-Z](/document_pdf/nrv-z-power-sensors-ds.pdf){target="_blank"}
+:::
+
+# Application
+
+## Mesure des pertes d'insertion d'un DUT avec un powermeter et un générateur
+
+### Pertes d'insertion
+
+-   La perte d'insertion d'un composant passif (par exemple, un atténuateur, un câble, un filtre) quantifie l'affaiblissement du signal lorsqu'il traverse ce composant.
+-   Elle est définie comme le rapport de la puissance incidente ($P_{in}$) à la puissance transmise ($P_{out}$), exprimée en décibels (dB). Elle est définie positive.
+
+$$ 
+\text{Perte d'Insertion (dB)} = 10 \cdot \log_{10} \left( \frac{P_{in}}{P_{out}} \right) = P_{in}(dBm) - P_{out}(dBm) 
+$$ 
+
+
+### Démarche expérimentale
+
+-   Pour mesurer cette perte avec un powermeter et un générateur, nous allons mesurer la puissance du signal avant et après l'insertion du composant.
+
+::: {.callout-note title="Matériel nécessaire" icon="false"}
+Pour réaliser cette mesure il faut disposer :
+
+-   Powermeter avec sa sonde
+-   Générateur RF
+-   Cordons RF
+-   adaptateur "I"
+:::
+
+## Étapes de la mesure de perte d'insertion
+
+![](figures/powermeter_calibration.png){fig-align="center" height="200"}
+
+<p style="text-align:center; font-size:12px">
+
+</p>
+
+::: {.callout-note title="**Étape 1 : Mesure de la Puissance de Référence ($P_{ref}$)**" icon="false"}
+1.  **Configuration :** Réaliser le montage avec le DUT (composant à mesurer). S'assurer que la connexion est bien réalisée et que le générateur RF est "OFF". Effectuer une mise à zéro du powermeter pour compenser tout offset éventuel du capteur. Mettre son unité à "dBm". 
+2.  **Suppression du DUT :** Remplacer le DUT par un adaptateur "I" sans modifier les cordons.
+3.  **Mettre le générateur RF "ON" :** Après avoir réglé la puissance et la fréquence du générateur RF conformément aux spécifications du DUT, mettre le générateur RF sur "ON".
+4.  **Lecture de la puissance de référence :** Lire et enregistrer la valeur de puissance affichée sur le powermeter. Cette valeur représente la puissance de référence ($P_{ref}$).
+:::
+
+![](figures/power_meter_DUT.png){fig-align="center" height="200"}
+
+<p style="text-align:center; font-size:12px">
+
+Mesure de la puissance de sortie. Le DUT remplace le "I". Les cordons RF (en bleu sur la figure) ne sont pas modifiés entre cette étape et la mesure du DUT, ni les réglages des appareils de mesures.
+
+</p>
+
+::: {.callout-note title="**Étape 2 : Insertion du Composant Passif**" icon="false"}
+1.  **Mettre le générateur RF "OFF" :** Déconnecter le générateur RF sans modifier ses réglages.
+2.  **Insertion du Composant :** Déconnecter le "I" et le remplacer par le DUT (sans modifier les cordons). S'assurer que les connexions au composant sont correctes (entrée vers la source, sortie vers le powermeter).
+3.  **Lecture de la Puissance Transmise :** Mettre le générateur RF sur "ON". Lire et enregistrer la nouvelle valeur de puissance affichée sur le powermeter. Cette valeur représente $P_{out}$. 
+:::
+
+::: {.callout-tip title="**Étape 3 : Calcul de la Perte d'Insertion**" icon="false"}
+**Utilisation de la Formule :** Calculer la perte d'insertion en utilisant la formule suivante :
+
+$$ 
+\text{Perte d'Insertion (dB)} = P_{ref} (\text{dBm}) - P_{out} (\text{dBm}) 
+$$ 
+:::
+
+## Précision de la mesure et précautions à prendre
+
+::: {.callout-note title="**Sources d’erreurs**" icon="false"}
+La précision de la mesure dépend de plusieurs facteurs :
+
+-   **Précision du powermeter et de sa sonde :** Consulter les spécifications techniques des appareils.
+-   **Qualité des câbles et connecteurs :** Des câbles et connecteurs en mauvais état ou non adaptés peuvent introduire des pertes supplémentaires et affecter la précision.
+-   **Adaptation d'impédance :** Un désaccord d'impédance entre la source, le composant et le powermeter peut entraîner des réflexions et des erreurs de mesure. Idéalement, tous les composants du système doivent avoir la même impédance caractéristique (généralement 50 ohms).
+-   **Stabilité de la source de signal :** Les fluctuations de la puissance de la source pendant la mesure peuvent impacter la précision.
+-   **Mise à zéro correcte du powermeter.**
+:::
+
+::: {.callout-important title="**Précautions à Prendre **" icon="false"}
+-   **Ne jamais dépasser la puissance maximale admissible du capteur de puissance.** Vérifier les spécifications du capteur.
+-   Utiliser des câbles et connecteurs propres et en bon état, adaptés à la fréquence de mesure et à l'impédance du système.
+-   S'assurer que toutes les connexions sont bien serrées mais sans excès pour éviter d'endommager les connecteurs.
+-   Effectuer une mise à zéro du powermeter avant chaque série de mesures ou en cas de changement de fréquence.
+-   Laisser le powermeter et le capteur atteindre leur température de fonctionnement stable avant de commencer les mesures.
+-   Si des atténuateurs sont utilisés (par exemple, si la puissance de la source est trop élevée), tenir compte de leur perte d'insertion dans le calcul final.
+-   Éviter de manipuler les câbles pendant la mesure pour ne pas introduire de variations de contact.
+:::
+
+## Application : Caractérisation expérimentale d’un isolateur et analyse de datasheet (RFLI-300-2)
+
+### Objectif : 
+
+Étudier et mesurer les pertes d’insertion et l’isolation d’un isolateur RF ([RFLI-300-2](document_pdf/RFLI-300-2.pdf){target="_blank"}) à l’aide d’un générateur RF et d’un powermeter. Analyser la datasheet et les courbes S-paramètres pour vérifier la conformité du composant.
+
+
+### Datasheet
+
+1. **Recherchez dans la datasheet :**
+
+    - Fréquence de fonctionnement
+    - Insertion Loss max
+    - Isolation 
+    - Puissance admissible
+    - VSWR
+    - Type de connecteurs
+2. **À quelle plage de puissance et fréquence peut-on utiliser ce composant sans risque ?**
+3. **À partir des spécifications, dessinez les gabarits pour :**
+    - L’insertion loss $L_{ins}$ 
+    - L’isolation $I$ 
+4. **À partir des courbes S-paramètres de la datasheet, extrayez :**
+    - La perte d’insertion réelle.
+    - L’isolation réelle.
+5. **Comparez aux gabarits. Ce composant est-il conforme ?**
+
+
+## Éléments de correction
+
+- Fréquence : 2–8GHz
+- Insertion Loss max : 1.5dB
+- Isolation typique : 15dB
+- Puissance max : 10W (forward), 2W (reverse)
+- VSWR : 1.6
+- Connecteurs : SMA-Femelle ou N-Femelle
+
+![](figures/TD_pertes_insertion.png){fig-align="center" height="600"}
+
+![](figures/TD_isolation.png){fig-align="center" height="600"}
+
+![](figures/TD_S.png){fig-align="center" height="600"}
+
+## Scalar Vector Analyser (DIY)
+
+### Banc de mesure
+
+![](figures/P2_SNA.png){fig-align="center" height="600"}
+
+<!-- figure extraite de https://www.microwaves101.com/encyclopedias/power-meter-measurements -->
+
+### Calibration
+
+**Puissance incidente**
+
+![](figures/P2_SNA_Pinc.png){fig-align="center" height="600"}
+
+**Fonction de transfert**
+
+![](figures/P2_SNA_pout.png){fig-align="center" height="600"}
+
+# Mesures vectorielles : VNA (analyseur de réseau vectoriel)
+
+*(50 minutes - Partie 1)*
+
+## Qu’est-ce qu’un Analyseur de Réseau Vectoriel ?
+
+**Un instrument qui mesure la réponse d’un dispositif (filtre, antenne, circuit, etc.) en amplitude et phase sur une gamme de fréquences.**
+
+-   Le VNA est un instrument qui caractérise la réponse d'un composant (DUT) en termes de réflexion et de transmission.
+-   Il ne mesure pas seulement le signal lui-même, mais comment le signal interagit avec le DUT.
+
+![](figures/VNAZNL.png){fig-align="center" height="200"}
+
+### La grande différence avec l'analyseur de spectre : 
+
+-   Le VNA est un interrogateur actif : **il envoie un signal connu et mesure la réponse.**
+-   L'analyseur de spectre est un observateur passif : **il ne fait que regarder les signaux existants.**
+
+![](figures/VNA_12.png){fig-align="center" height="500"}
+
+## Pour faire quoi ?
+
+![](figures/VNA_2.png){fig-align="center" height="600"}
+
+## Principe de fonctionnement
+
+### Le Principe "Vectoriel" 
+
+![](figures/VNA_4.png){fig-align="center" height="500"}
+
+**Amplitude et Phase**
+
+-   Le VNA est vectoriel car il mesure non seulement l'amplitude des signaux réfléchis et transmis, mais aussi leur phase.
+-   Cette information vectorielle est cruciale pour l'analyse d'impédance et la conception de circuits.
+-   Par exemple, l'impédance (ZL​) d'un composant est calculée à partir de la mesure de S11​ (qui est un nombre complexe avec une amplitude et une phase)
+
+### Explication étape par étape : 
+
+![](figures/VNA_3.png){fig-align="center" height="300"}
+
+-   Le générateur balaye une plage de fréquences.
+-   L’appareil mesure l’amplitude et la phase du signal transmis et réfléchi.
+-   Affichage sur graphique complexe.
+
+**Équation clé :**
+
+Paramètres S : 
+
+-   $S_{11}$ = onde réfléchie / onde incidente
+-   $S_{21}$ = onde transmise / onde incidente
+
+## Paramètres de réglage de base
+
+-   Gamme de fréquences (start/stop) : Adapter à l’objet à mesurer.
+-   Nombre de points de mesure : Plus il est élevé, meilleure est la résolution.
+-   Puissance d’émission : S’assurer qu’elle est adaptée au dispositif testé.
+
+![](figures/VNA_5.png){fig-align="center" height="500"}
+
+## Étalonnage (calibration)
+
+### Pourquoi étalonner
+
+![](figures/Calibrage.png){fig-align="center" height="500"}
+
+### Erreurs de mesures
+
+![](figures/VNA_8.png){fig-align="center" height="400"}
+
+### Plan de mesure (de référence)
+
+![](figures/VNA_9.png){fig-align="center" height="500"}
+
+### Méthodes de calibration
+
+![](figures/VNA_10.png){fig-align="center" height="500"}
+
+### Étalon TOSM
+
+![](figures/VNA_11.png){fig-align="center" height="500"}
+
+## Manipulation pratique pas à pas
+
+![](figures/VNA_6.png){fig-align="center" height="500"}
+
+1.  Allumer l’analyseur et effectuer un preset.
+2.  Régler la bande de fréquence, le nombre de points et la puissance.
+3.  Connecter le dispositif (câble, antenne, DUT).
+4.  Effectuer l'étalonnage (calibration) : 
+    1.  Déconnecter le DUT
+    2.  Réaliser la calibration
+5.  Réaliser la mesure
+    1.  Reconnecter le DUT
+    2.  Observer les courbes $S_{11}$, $S_{21}$, $S_{12}$ et $S_{22}$ .
+    3.  Utiliser les marqueurs pour analyser le comportement du DUT.
+6.  Sauvegarder vos mesures
+    -   par des captures d'écran
+    -   en sauvegardant les paramètres S au format Touchstone (.s1p ou .s2p)
+
+<!-- ![](figures/VNA_7.png){fig-align="center" height="600"} -->
+
+# Démonstration
+
+## NanoVNA
+
+![](figures/Dem_VNA_1.png){fig-align="center" height="700"}
+
+## Mesure d'une antenne "spider"
+
+:::: {.columns}
+
+::: {.column width="40%"}
+<br>
+<br>
+<br>
+![](figures/Dem_spider_1.png){fig-align="center" height="300"}
+:::
+
+::: {.column width="60%"}
+![](figures/Dem_spider_2.png){fig-align="center" height="600"}
+:::
+
+::::
+
+## Mesure avec une antenne boite a 'T'
+
+:::: {.columns}
+
+::: {.column width="40%"}
+<br>
+<br>
+<br>
+![](figures/Dem_T_1.png){fig-align="center" height="300"}
+:::
+
+::: {.column width="60%"}
+![](figures/Dem_T_2.png){fig-align="center" height="600"}
+:::
+
+::::
+
+## Mesure d'une antenne imprimée
+
+:::: {.columns}
+
+::: {.column width="40%"}
+<br>
+<br>
+<br>
+![](figures/Dem_patch_1.png){fig-align="center" height="300"}
+:::
+
+::: {.column width="60%"}
+![](figures/DEm_patch_2.png){fig-align="center" height="600"}
+:::
+
+::::
+
+## Une autre application : Mesure d’un filtre RF
+
+
+### Scénario réel : 
+
+-   « Mesurer si un filtre "atténue bien" hors de la bande utile. Observer $S_{21}$ pour la transmission, $S_{11}$ pour la réflexion. »
+
+![](figures/VNA_13.png){fig-align="center" height="400"}
+
+**Équation complémentaire :**
+
+Perte d’insertion (Insertion Loss) : 
+
+$$ 
+IL = -20\log_{10}(|S_{21}|) 
+$$ 
+
+## Pièges courants et bonnes pratiques
+
+-   Toujours calibrer AVANT la mesure.
+-   Vérifiez votre calibration
+-   Utilisez des câbles et connecteurs de bonne qualité
+-   Utilisez une clé dynamométrique pour serrer les connecteurs
+-   Évitez de déplacer les câbles entre la mesure et la calibration.
+-   Ne pas modifier la bande de fréquence entre la calibration et la mesure
+-   Penser à enregistrer ses résultats pour le rapport !
+
+### Résumé et conseils clés
+
+-   Commencer par une calibration simple (Open-Short-Load-Thru).
+-   Utiliser les marqueurs pour extraire les paramètres clefs (fréquence de coupure, résonance, perte).
+-   **Documenter chaque mesure par une capture d'écran et une photographie de votre montage.**
+
+# Bonnes Pratiques en Laboratoire Hyperfréquence  
+*(Leçon 2 – Partie 3 | Durée : 20 min)*   
+
+## Manipulation des Câbles et Connecteurs
+
+### Problématique
+En hyperfréquence, **chaque discontinuité** (connecteur mal vissé, câble plié, usure mécanique) introduit 
+
+- des **réflexions parasites** (↑ $|\Gamma|$),
+- des **pertes supplémentaires** (↑ insertion loss),
+- des **instabilités de phase** (problématique pour les mesures vectorielles).
+
+### Bonnes pratiques
+
+- ✅ Utiliser un **couple de serrage adapté** .
+- ✅ Éviter les **plis serrés** ou les **torsions** des câbles coaxiaux.
+- ✅ Inspecter visuellement les connecteurs (oxydation, broches tordues).
+- ✅ Ne **jamais forcer** un connecteur.
+
+
+### Exemple
+
+![](figures/P3_connecteur_1.png){fig-align="center" height="800"}
+
+<!-- figures extraites de https://www.microwaves101.com/encyclopedias/bad-rf-connector -->
+
+
+## Gestion des pertes et désadaptations
+
+### Impact des pertes
+Les pertes dans les câbles et accessoires :
+
+- réduisent la **puissance mesurée**,
+- dégradent le **rapport signal/bruit (SNR)**,
+- faussent les **paramètres S** si non corrigées.
+
+> **Exemple** : Un câble SMA de 1 m à 2.45 GHz peut introduire **0.5 à 1 dB** de perte.
+
+### Solutions
+- 🔧 **Minimiser la longueur** des câbles de test.
+- 🔧 Utiliser des câbles **semi-rigides** ou **faible perte** pour les fréquences > 2 GHz.
+- 🔧 **Compenser** les pertes via :
+  - la fonction **"Port Extension"** du VNA,
+  - ou une **calibration au plan de référence** du DUT.
+
+### Effet des désadaptations
+
+![](figures/P3_cordons_1.png){fig-align="center" height="700"}
+
+<!-- figure extraite de https://www.microwaves101.com/encyclopedias/cable-length-rule-of-thumb -->
+
+- Éviter les adaptateurs 
+- Respecter la bande de fréquence
+- Utiliser un couple de serrage adapté
+
+
+
+## Blindage
+
+### Pourquoi c’est critique ?
+À haute fréquence, les signaux rayonnent facilement → **diaphonie**, **interférences**, **mesures instables**.
+
+### Recommandations
+- ✅ Travailler dans une **zone dédiée RF** (table mise à la terre).
+- ✅ Utiliser des **boîtiers blindés** pour les circuits sensibles.
+- ✅ Utiliser des **filtres de ligne** ou **ferrites** sur les alimentations.
+
+![](figures/P3_blindage.png){fig-align="center" height="300"}
+
+<!-- figure extraite de https://www.viasion.com/fr/blog/what-is-pcb-shielding-and-why-is-it-necessary/ -->
+
+## Utilisation d’Accessoires Passifs : Atténuateurs, Isolateurs, Circulateurs
+
+### Rôle des accessoires
+| Composant       | Fonction principale                                  | Cas d’usage typique                          |
+|------------------|------------------------------------------------------|----------------------------------------------|
+| **Atténuateur**  | Protéger l’entrée du VNA/SA, améliorer l’adaptation | Mesure de signaux forts (> 0 dBm)            |
+| **Isolateur**    | Bloquer les ondes réfléchies vers la source         | Protection de générateurs ou amplis          |
+| **Circulateur**  | Diriger la puissance dans un sens spécifique        | Systèmes radar, duplexeurs                   |
+
+
+
+## Étalonnage Périodique et Traçabilité
+
+### Rappel fondamental
+> **« Une mesure non calibrée n’est pas une mesure — c’est une observation. »**
+
+### Bonnes pratiques
+- 🔁 **Recalibrer** le VNA :
+  - après changement de **température** > 5 °C,
+  - après changement de **câble ou accessoire**,
+  - toutes les **2–4 heures** en environnement instable.
+- 📜 Conserver un **journal de calibration** (date, kit utilisé, température).
+- 🏛️ Pour les mesures critiques, utiliser des **kits traçables** (ex. Keysight 85033E, calibrés par un laboratoire accrédité COFRAC/ISO 17025).
+
+
+## Résumé Visuel : Checklist des Bonnes Pratiques
+
+✅ **Connectique** : Couple correct, pas de dommage, pas de torsion  
+✅ **Câblage** : Câbles courts, faible perte, inspectés   
+✅ **Accessoires** : Atténuateurs/isolateurs si nécessaire  
+✅ **Calibrage** : Toujours calibré au plan du DUT, traçabilité assurée  
+
+
+
+
