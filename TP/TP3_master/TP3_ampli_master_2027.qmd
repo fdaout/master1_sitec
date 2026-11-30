@@ -47,12 +47,12 @@ format:
       * Gain 
       * Isolation (directivité)   
 * **Analyser les résultats**
-    * à partir du tracé des mesures, et comparaison avec les spécifications du fabricant.
+    * à partir du tracé des mesures et comparaison avec les spécifications du fabricant.
 * **Conclure**
 
 :::{.callout-important title="Pièce(s) à fournir" icon="false"}
 
-*  Compte rendu du TP à fournir au format pdf à l'adresse fdaout@parisnanterre.fr sous un délai de 8 jours (6 jours ouvrables)
+*  Compte rendu du TP à fournir au format pdf sur cours en ligne (Nanterre)
 
 :::
 
@@ -82,7 +82,7 @@ format:
 
 > ✍️ Votre réponse
 
-5. La valeur du ROS (entrée et sortie), du gain, de l'isolation et du point de compression à la fréquence de 2450MHz.
+5. La valeur du ROS (entrée et sortie), du gain, de l'isolation et du point de compression à la fréquence de 2450 MHz.
 
 > ✍️ Votre réponse
 
@@ -206,9 +206,11 @@ Pour s'assurer que l'amplificateur fonctionne dans son régime linéaire (et ne 
     * **Mesure Thru :** Connecter le cordon A (Port 1 du VNA) à l'extrémité de l'atténuateur (connecté au cordon B, port 2 du VNA). Cela permet au VNA de caractériser toute la chaîne de mesure, y compris l'atténuateur.
 
 5.  **Vérification de la calibration :**
-    * Mesurer un standard "Thru" ou un composant connu après calibration pour vérifier la précision. Les S-paramètres (S11, S22) d'un thru idéal devraient être inférieur à -40 dB, et S21/S12 proches de 0 dB.
+    * Mesurer un standard "Thru" ou un composant connu après calibration pour vérifier la précision. Les S-paramètres (S11, S22) d'un thru idéal devraient être inférieur à -30 dB, et S21/S12 proches de 0 dB.
 
     > ✍️ faire une copie de l'écran de votre VNA
+
+    > ✍️ faire une analyse rapide de la qualité de votre calibration (ex: S11 et S22 du thru, etc.)
 
 ## Mesure des paramètres S de l'amplificateur :
 
@@ -236,12 +238,19 @@ Pour s'assurer que l'amplificateur fonctionne dans son régime linéaire (et ne 
 
     > ✍️ Votre réponse
 
-| Fréquence (MHz) | S21 (dB) | S11 (dB) | S12 (dB) | S22 (dB) |
-| :------------- | :------- | :------- | :------- | :------- |
-| $f_1$          |          |          |          |          | 
-| $f_2$          |          |          |          |          |  
-| ....           |          |          |          |          |
-| 2450           |          |          |          |          |
+| Nature | S21 (dB) / freq. | S11 (dB) / fréq. | S12 (dB) / freq. | S22 (dB) / freq. |
+| :----- | :--------------- | :--------------- | :--------------- | :--------------- |
+| (max.) |                  |                  |                  |                  | 
+| (min.) |                  |                  |                  |                  |  
+
+* **Tableau de relevé des données à la fréquence 2450 MHz :**
+
+    > ✍️ Votre réponse
+
+| freq.    | S21 (dB) | S11 (dB) | S12 (dB) | S22 (dB) |
+| :------- | :------- | :------- | :------- | :------- |
+| 2450 MHz |          |          |          |          | 
+
 
 3. **Démontage de l'amplificateur (après une première analyse des résultats)**
     * **Arrêter d'alimenter l'amplificateur RF** en coupant l'alimentation DC stabilisée.
@@ -251,23 +260,8 @@ Pour s'assurer que l'amplificateur fonctionne dans son régime linéaire (et ne 
 
 ## Analyse des résultats :
 
-![](figures/resultat.png){fig-align="center" height="300"}
-
-1.  **Tracé des Courbes :**
-    * Tracer S21 (gain) en fonction de la fréquence.
-
-    > ✍️ Votre réponse
-
-    * Tracer S11 et S22 (adaptations d'impédance) en fonction de la fréquence en dB.
-
-    > ✍️ Votre réponse
-
-    * Tracer S12 (isolation) en fonction de la fréquence.
-
-    > ✍️ Votre réponse
-
-2.  **Interprétation :**
-    * **Gain (S21) :** Vérifier le gain de l'amplificateur sur la bande de fréquence. Il devrait être proche du gain linéaire spécifié. Assurez-vous qu'il est relativement plat sur la bande passante. 
+1.  **Interprétation rapide des résultats:**
+    * **Gain (S21) :** Vérifier le gain de l'amplificateur sur la bande de fréquence. Il devrait être proche du gain spécifié. Assurez-vous qu'il est relativement plat sur la bande passante. 
 
     > ✍️ Votre réponse
 
@@ -279,9 +273,9 @@ Pour s'assurer que l'amplificateur fonctionne dans son régime linéaire (et ne 
 
     > ✍️ Votre réponse
 
-3.  **Comparaison aux spécifications :**
+2.  **Comparaison aux spécifications :**
 
-    * Comparer les paramètres mesurés aux fiches techniques du fabricant de l'amplificateur.
+    * Comparer les paramètres mesurés aux fiches techniques du fabricant de l'amplificateur (Pensez à utiliser les spécifications fournies dans le document de référence du fabricant et vos gabarits).
 
     > ✍️ Votre réponse
 

@@ -47,7 +47,7 @@ format:
 
 :::{.callout-important title="Piece(s) à fournir" icon="false"}
 
-*  Compte rendu du TP à fournir au format pdf à l'adresse fdaout@parisnanterre.fr sous un délai de 8 jours (6 jours ouvrables)
+*  Compte rendu du TP à fournir au format pdf sur cours en ligne (Nanterre)
 
 :::
 
@@ -62,13 +62,13 @@ format:
 * Isolateur : JIC2000T4000
 * Amplificateurs : ZX60-3018G+ (2 unités)
 * Mélangeur : X2L-10-411 
-* Antennes Tx et Rx (5dBi) : spider et boite à "T"
-* Alimentations DC (pour VCO, Amplificateurs) 
+* Antennes Tx et Rx (5dBi) 
+* 3 Alimentations DC (pour VCO, Amplificateurs) 
 * Analyseur de Spectre (avec DC block et atténuateur 10dB) 
-* Oscilloscope (avec impédance 50 Ohms)
+* Oscilloscope (avec impédance 50 ohms)
 * Multimètre
 * Cordons RF 
-* Charge 50 Ohms (terminaison RF)
+* Charge 50 ohms (terminaison RF)
 * Tableau blanc ou feuille de papier pour les relevés et calculs.
 
 ## Introduction : Le Système Radar à Intégrer
@@ -96,7 +96,7 @@ Le TP consiste à intégrer et tester progressivement un système radar simplifi
 2.  **Sécurité :** Ne jamais dépasser les niveaux de puissance maximum des équipements (analyseur de spectre, powermeter) et des composants. Utilisez toujours des atténuateurs si nécessaire.
 3.  **Propreté des connexions :** Assurez-vous que les connecteurs RF sont propres et correctement serrés. Des connexions lâches ou sales peuvent introduire des pertes et des réflexions importantes.
 4.  **Alimentations :** Vérifiez les tensions d'alimentation DC avant de les connecter aux composants actifs.
-5.  **Documentation :** Pour chaque étape, remplissez le tableau de mesures et prenez des captures d'écran des instruments ou des photos du montage. 
+5.  **Documentation :** Pour chaque étape, remplissez le tableau de mesures et prenez des captures d'écran des instruments et des photos du montage. 
 
 ## Étape 1 : Génération du signal CW avec le VCO (Durée estimée : 45 min)
 
@@ -123,13 +123,6 @@ Cette étape vise à caractériser le cœur de notre émetteur : le VCO.
     **Mesure de la puissance :** Relevez la puissance de sortie du VCO ($P_0$) à cette fréquence avec l'AS (n'oubliez pas de corriger avec les pertes des câbles et de l'atténuateur). 
 
     > ✍️ Votre réponse
-
-5.  **Complémentaire (à faire si le temps le permet) :**
-    * Vérifiez la stabilité de la fréquence et de la puissance du VCO pendant 15 minutes. Observez si la fréquence ou la puissance dérive. 
-
-    > ✍️ Votre réponse
-
-
     
 ### Tableau de Mesure - Étape 1 : VCO
 
@@ -216,24 +209,6 @@ L'isolateur protège le VCO et le coupleur des réflexions provenant de l'antenn
 
     > ✍️ Votre réponse
 
-3.  **Complémentaire (mesure de l'isolation de l'isolateur, si le temps le permet) :** 
-    * Connectez une charge court-circuit (CC) à la sortie de l'isolateur. 
-    * Mesurez la puissance sur la voie couplée du coupleur ($P_{coupled\_CC}$). 
-
-    > ✍️ Votre réponse
-
-    * Remplacez le CC par une charge 50 Ohms à la sortie de l'isolateur (comme en début d'étape 3). Mesurez à nouveau la puissance sur la voie couplée ($P_{coupled\_charge}$). 
-
-    > ✍️ Votre réponse
-
-    * **Calcul de l'isolation :** L'isolation de l'isolateur est la différence entre $P_{coupled\_CC}$ et $P_{coupled\_charge}$ (la puissance réfléchie par le CC est atténuée par l'isolation de l'isolateur avant d'atteindre le coupleur, tandis que la charge 50 Ohms n'induit pas de réflexion). Plus la différence est grande, meilleure est l'isolation.
-
-    > ✍️ Votre réponse
-
-    * **Conclure :** Expliquez pourquoi cette mesure permet de vérifier l'isolation de l'isolateur. 
-
-    > ✍️ Votre réponse
-
 ### Tableau de mesure - Étape 3 : isolateur
 
 > ✍️ Vos réponses (ci-dessous)
@@ -244,7 +219,7 @@ L'isolateur protège le VCO et le coupleur des réflexions provenant de l'antenn
 | $L_{iso}$        |                | dB    | Perte d'insertion isolateur   |
 | $P_{coupled\_CC}$|                | dBm   | Puissance voie couplée avec CC |
 | $P_{coupled\_charge}$|                | dBm   | Puissance voie couplée avec charge |
-| Isolation de l'isolateur |                | dB    | (calculée)                  |
+
 
 ---
 
@@ -274,8 +249,7 @@ Cette étape intègre l'amplificateur dans la voie LO, cruciale pour avoir un bo
 
     > ✍️ Votre réponse
 
-    * **Consigne :** Vérifier que l'amplificateur est en zone linéaire.
-
+    * **Consigne :** Vérifier que l'amplificateur est en zone linéaire (Pout < P1dB).
     > ✍️ Votre réponse 
 
 ### Tableau de mesure - Étape 4 : amplificateur LO
@@ -353,29 +327,12 @@ Cette étape simule le signal réfléchi par une cible en rebouclant l'émetteur
 
     > ✍️ Votre réponse
 
-    * **Consigne :** Faire varier l'atténuateur de **40 dB par pas de 1 dB jusqu'à la valeur $Att_0$** (notée à l'étape 5).  Pour chaque pas, notez la tension $V_{FI}$ mesurée.
+    * **Consigne :** Réglez l'atténuateur variable (sur la voie Tx-Rx) à 30 dB.
+    * Mesurez la valeur de la tension continue du signal FI ($V_{FI}$) sur l'oscilloscope.
 
     > ✍️ Votre réponse
 
-    * **Observation :** Observez comment la tension FI varie en fonction de l'atténuation. La tension FI devrait augmenter à mesure que l'atténuation diminue (plus le signal RF est fort).
-
-    > ✍️ Votre réponse
-
-    * **Conclusion :** Interprétez la relation entre l'atténuation (simulant la distance de la cible) et la tension du signal FI. 
-
-    > ✍️ Votre réponse
-
-### Tableau de mesure - Étape 6 : Mélangeur & FI
-
-> ✍️ Vos réponses (ci-dessous)
-
-| Atténuation (dB) | $V_{FI}$ (mV ou V) | Remarques |
-| :--------------- | :----------------- | :-------- |
-| 40               |                    |           |
-| 39               |                    |           |
-| ...              |                    |           |
-| $Att_0$          |                    |           |
-
+    
 ---
 
 ## Étape 7 : Première recette du Radar avec les antennes (Durée estimée : 30 min) 
@@ -439,19 +396,8 @@ Cette phase est dédiée à la compréhension et à l'interprétation de vos mes
 
 ---
 
-## > ✍️ Étape 9 : Rendre Compte (Travail Post-TP) 
+## > ✍️ Étape 9 : Conclusion
 
-La documentation est une partie intégrante du processus d'ingénierie.
-
-* **Dossier Technique :** Rédigez un dossier technique complet expliquant la procédure de mise au point de votre radar. 
-
-    * Le dossier doit être suffisamment détaillé pour qu'un technicien puisse refaire votre démarche. 
-    * Intégrez les tableaux de mesures remplis.
-    * Incluez les captures d'écran des instruments à chaque étape clé. 
-    * Ajoutez des photographies de chaque étape du montage. 
-    * Justifiez les réglages des appareils (ex: pourquoi tel atténuateur, pourquoi tel niveau de référence sur l'AS) et expliquez les résultats obtenus. 
-    * Indiquez les différents réglages à effectuer pour chaque composant et chaque étape. 
-    * Indiquez les points qu'il faut particulièrement surveiller lors de l'intégration et des mesures.
-
+> ✍️ Votre conclusion
 ---
 

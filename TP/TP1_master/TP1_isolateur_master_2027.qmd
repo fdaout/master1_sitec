@@ -50,7 +50,7 @@ format:
 
 :::{.callout-important title="Pièce(s) à fournir" icon="false"}
 
-* Compte rendu du TP à fournir au format pdf à l'adresse fdaout@parisnanterre.fr sous un délai de 8 jours (6 jours ouvrables)
+* Compte rendu du TP à fournir au format pdf sur cours en ligne (Nanterre)
 
 :::
 
@@ -92,8 +92,8 @@ Les [caractéristiques de l'isolateur](ressources/JIC2000T4000S1R.pdf){target=_b
 
 * **Date :** [Date de la mesure]
 * **Isolateur à tester :** [Référence/Modèle de l'isolateur]
-* **Bande de Fréquence de Test :** [Ex: 2 GHz - 4 GHz]
-* **Pas de Fréquence :** [Ex: 100 MHz]
+* **Bande de Fréquence de Test :** [Ex: 2 GHz - 3 GHz]
+* **Pas de Fréquence :** [Ex: 50 MHz]
 
 ### Matériel Nécessaire :
 
@@ -108,7 +108,6 @@ Les [caractéristiques de l'isolateur](ressources/JIC2000T4000S1R.pdf){target=_b
 1.  **Vérification du Matériel :**
     * S'assurer que tous les connecteurs sont propres et en bon état.
     * Vérifier l'intégrité des cordons RF (pas de pincement, pas de dommage visible).
-    * Vérifier la validité de l'étalonnage du capteur de puissance.
 
 2.  **Configuration du Générateur RF :**
     * Régler la puissance de sortie du générateur à un niveau suffisant pour la mesure, mais sans saturer le powermeter (par exemple, +0 dBm).

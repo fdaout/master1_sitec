@@ -51,7 +51,7 @@ format:
 
 :::{.callout-important title="Pièce(s) à fournir" icon="false"}
 
-*  Compte rendu du TP à fournir au format pdf à l'adresse fdaout@parisnanterre.fr sous un délai de 8 jours (6 jours ouvrables)
+*  Compte rendu du TP à fournir sur cours en ligne (Nanterre)
 
 :::
 
@@ -73,15 +73,15 @@ format:
 
 > ✍️ Votre réponse
 
-3.  Le gabarit des fréquences en fonction de $V_{tune}$.
+3.  La courbe des fréquences en fonction de $V_{tune}$ pour une température de 25°C.
 
 > ✍️ Votre réponse
 
-4.  Le gabarit de la puissance en fonction de $V_{tune}$.
+4.  La courbe de la puissance en fonction de $V_{tune} pour une température de 25°C$.
 
 > ✍️ Votre réponse
 
-5.  La valeur de $V_{tune}$ pour obtenir la fréquence de 2450MHz.
+5.  Une estimation de la valeur de $V_{tune}$ pour obtenir la fréquence de 2450 MHz (25°C).
 
 > ✍️ Votre réponse
 
@@ -130,17 +130,17 @@ format:
 
 ### Mesure des pertes d'insertion du diviseur de puissance et des cordons :
 
-Cette étape est cruciale pour obtenir une mesure de puissance précise à la sortie du VCO. Nous devons mesurer les pertes de chaque "chemin" (VCO $\rightarrow$ Cordon $\rightarrow$ Diviseur $\rightarrow$ Cordon $\rightarrow$ Analyseur de Spectre / Powermeter).
+Cette étape est cruciale pour obtenir une mesure de puissance précise à la sortie du VCO. Nous devons mesurer les pertes du "chemin" (VCO $\rightarrow$ Cordon $\rightarrow$ Diviseur $\rightarrow$ Cordon $\rightarrow$ Powermeter).
 
-1.  **Mesure de la perte d'insertion du chemin vers l'analyseur de spectre ($L_{SA}$) :**
+1.  **Mesure de la perte d'insertion du chemin vers le powermeter ($L_{SPM}$) :**
     * Connectez la **sortie RF du VCO** directement à l'**entrée du diviseur de puissance** via un **cordon RF (Cordon 1)**.
-    * Connectez l'**une des sorties du diviseur** (celle qui ira vers l'analyseur de spectre) directement au **capteur de puissance** via un **cordon RF (Cordon 2)**. L'autre sortie du diviseur doit être terminée par une charge 50 Ohm.
+    * Connectez l'**une des sorties du diviseur** (celle qui ira vers le powermeter) directement au **capteur de puissance** via un **cordon RF (Cordon 2)**. L'autre sortie du diviseur doit être terminée par une charge 50 Ohm.
     * Connectez l'**alimentation DC** au VCO. Ne connectez pas encore la tension de commande (Vtune).
     * Appliquez une tension de commande (Vtune) au VCO : choisir la valeur de la tension comme étant la valeur médiane de la plage de variation de la tension Vtune. Par exemple pour une plage de variation de 0 à 10V, la tension à appliquer est de 5V.
 
     > ✍️ Une photographie de votre montage
 
-    * Relevez la puissance mesurée par le powermeter : $P_{SAmes}$.
+    * Relevez la puissance mesurée par le powermeter : $P_{PMmes}$.
 
     > ✍️ Votre réponse
 
@@ -156,44 +156,31 @@ Cette étape est cruciale pour obtenir une mesure de puissance précise à la so
 
     * **Calculez la perte du chemin vers l'analyseur de spectre :**
         $$
-        L_{SA} \text{(dB)} = P_{VCOref} - P_{SAmes}
+        L_{PM} \text{(dB)} = P_{VCOref} - P_{PMmes}
         $$
         *Note : Effectuez cette mesure à plusieurs fréquences si les pertes sont supposées varier significativement avec la fréquence. Pour la simplicité, une mesure à une fréquence centrale peut suffire si les pertes sont relativement plates sur la bande.*
 
         > ✍️ Votre réponse
 
-2.  **Mesure de la perte d'insertion du chemin vers le Powermeter ($L_{PM}$) :**
-    * Reconnectez le VCO au diviseur avec le Cordon 1.
-    * Connectez l'**autre sortie du diviseur** (celle qui ira vers le powermeter) directement au **capteur de puissance** via un **cordon RF (Cordon 3)**. L'autre sortie du diviseur doit être terminée par une charge 50 Ohm.
-    * Appliquez la même tension de commande (Vtune) pour la même fréquence fixe que précédemment.
-    * Relevez la puissance mesurée par le powermeter : $P_{PMmes}$.
+2.  **Relier l'analyseur de spectre au diviseur :**
+    * Connectez le VCO au diviseur avec le Cordon 1.
+    * Connectez l'**autre sortie du diviseur** (celle qui ira vers l'analyseur de spectre) directement au **capteur de puissance** via un **cordon RF (Cordon 3)**. L'autre sortie du diviseur est reliée au powermeter avec un cordon.
 
     > ✍️ Une photographie de votre montage
-
-    * **Calculez la perte d'insertion du chemin vers le powermeter :**
-        $$
-        L_{PM} \text{(dB)} = P_{VCOref} - P_{PMmes}
-        $$
-        *Note : $P_{VCOref}$ est la même valeur que celle mesurée à l'étape précédente.*
-
-        > ✍️ Votre réponse
 
 ### Tableau de relevé des pertes des chemins :
 
 > ✍️ Remplir le tableau ci-dessous
 
-| Tension Vtune (V) | $P_{VCOref}$ (dBm) | $P_{SAmes}$ (dBm) | $L_{SA}$ (dB) | $P_{PMmes}$ (dBm) | $L_{PM}$ (dB) |
-| :--------------------- | :----------------- | :----------------- | :------------ | :----------------- | :------------ |
-| $V_{tune}$             |                    |                    |               |                    |               |
+| Tension Vtune (V) | $P_{VCOref}$ (dBm) | $P_{PMmes}$ (dBm) | $L_{PM}$ (dB) |
+| :---------------- | :----------------- | :---------------- | :------------ | 
+|                   |                    |                   |               |   
 
 ## Mesure de la fréquence et de la puissance de sortie du VCO :
 
 1.  **Configuration du banc de mesure final :**
-    * Connectez la **sortie RF du VCO** à l'**entrée du diviseur de puissance** via le **Cordon 1**.
-    * Connectez la **première sortie du diviseur** à l'**entrée de l'analyseur de spectre** via le **cordon 2**.
-    * Connectez la **seconde sortie du diviseur** à l'**entrée du capteur de puissance** via le **cordon 3**.
+    * Vérifier que la **sortie RF du VCO** à l'**entrée du diviseur de puissance** via le **Cordon 1**. La **première sortie du diviseur** à l'**entrée de l'analyseur de spectre** via le **cordon 2**. La **seconde sortie du diviseur** à l'**entrée du capteur de puissance** via le **cordon 3**.
 
-    > ✍️ Une photographie de votre montage
 
 2.  **Configuration de l'analyseur de spectre :**
     * Réglez l'**analyseur de spectre** sur la **plage de fréquence attendue** du VCO (fréquence centrale et SPAN).
@@ -214,7 +201,7 @@ Cette étape est cruciale pour obtenir une mesure de puissance précise à la so
         * Relevez précisément la valeur de **Vtune** à l'aide d'un multimètre connecté en parallèle sur les bornes Vtune du VCO.
         * Laissez le système se stabiliser.
         * Sur l'**analyseur de spectre** :
-            * Relevez la **fréquence du signal** (lecture du marqueur de crête).
+            * Relevez la **fréquence du signal** (lecture du marqueur de crête, utiliser la fonction PEAK, **à chaque mesure**).
         * Sur le **powermeter** :
             * Relevez la **puissance mesurée** ($P_{mes}$) à la sortie du diviseur.
         * **Calculez la puissance de sortie réelle du VCO :**
@@ -237,11 +224,11 @@ Cette étape est cruciale pour obtenir une mesure de puissance précise à la so
 
 1.  **Tracé des courbes :**
 
-    * Tracez la **fréquence de sortie du VCO** (en MHz) en fonction de la **tension de commande (Vtune)**.
+    * Tracez la **fréquence de sortie du VCO** (en MHz) en fonction de la **tension de commande (Vtune)** sur le même graphique que celui de la préparation.
 
     > ✍️ Votre réponse
 
-    * Tracez la **puissance de sortie du VCO** (en dBm) en fonction de la **tension de commande (Vtune)**.
+    * Tracez la **puissance de sortie du VCO** (en dBm) en fonction de la **tension de commande (Vtune)** sur le même graphique que celui de la préparation.
 
     > ✍️ Votre réponse
 
@@ -273,7 +260,7 @@ Cette étape est cruciale pour obtenir une mesure de puissance précise à la so
 
 # Complément(s)
 
-1. Déterminez la puissance du signal de l'harmonique 2 et 3 pour une fréquence du VCO $f_0$ de 2450MHz.
+1. Déterminez la puissance du signal de l'harmonique 2 et 3 pour une fréquence du VCO $f_0$ de 2450MHz (Il faut utiliser un analyseur de spectre avec une bande de mesure > 3 GHz).
 
 > ✍️ Votre réponse
 
@@ -289,5 +276,4 @@ Cette étape est cruciale pour obtenir une mesure de puissance précise à la so
     3. Concluez sur l'influence de la tension d'alimentation
 
     > ✍️ Votre réponse
-
 
