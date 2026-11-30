@@ -1,0 +1,661 @@
+---
+title: "Puissances d'un signal AM"
+lang: fr-FR
+author: "F. Daout"
+date: 06/18/2026
+date-format: long
+format:
+  revealjs:
+    slide-number: true
+    chalkboard:
+      boardmarkerWidth: 2
+      chalkWidth: 1
+      chalkEffect: 0.25
+    preview-links: auto
+    footer: "CFD - Mesures Hyperfréquences - 2026"
+    smaller: true
+    controls: true
+    scrollable: true
+    plugins:
+      - RevealChalkboard
+jupyter: python3
+---
+
+# Signal de modulation AM
+
+Signal étudié :
+
+$$u(t) = A\,(1 + m\cos(2\pi f_1 t))\,\cos(2\pi f_0 t)$$
+
+avec $A = 10\ \text{V}$, $m = 0.2$, $f_0 = 1\ \text{GHz}$, $f_1 = 10\ \text{MHz}$, $R = 50\ \Omega$
+
+---
+
+## Définition du signal et paramètres
+
+### Paramètres du signal
+
+| Paramètre | Symbole | Valeur |
+|---|---|---|
+| Amplitude porteuse | $A$ | $10\ \text{V}$ |
+| Indice de modulation | $m$ | $0.2\ (20\ \%)$ |
+| Fréquence porteuse | $f_0$ | $1\ \text{GHz}$ |
+| Fréquence modulante | $f_1$ | $10\ \text{MHz}$ |
+| Période modulante | $T_1 = 1/f_1$ | $100\ \text{ns}$ |
+| Charge | $R$ | $50\ \Omega$ |
+
+### Enveloppe du signal
+
+L'enveloppe du signal AM est la fonction qui module l'amplitude de la porteuse :
+
+$$E(t) = A\,(1 + m\cos(2\pi f_1 t))$$
+
+::: {.callout-note title="Analyse" icon="false"}
+Pour $m = 0.2$ : l'enveloppe oscille entre $A(1-m) = 8\ \text{V}$ et $A(1+m) = 12\ \text{V}$.
+Le pic d'enveloppe vaut $A_{peak} = A(1+m) = 12\ \text{V}$.
+:::
+
+---
+
+```{python}
+#| label: fig-signal
+#| fig-cap: "Signal AM u(t), enveloppe E(t) et signal modulant sur 3 périodes de f1"
+#| echo: false
+#| eval: true
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+# --- Paramètres ---
+A  = 10.0     # V
+m  = 0.2
+f0 = 1e9      # Hz
+f1 = 10e6     # Hz
+T1 = 1 / f1   # 100 ns
+R  = 50       # Ω
+
+# Échantillonnage : on représente l'enveloppe + RF sous-échantillonné
+N = 20000
+t = np.linspace(0, 3 * T1, N)
+t_ns = t * 1e9
+
+env  = A * (1 + m * np.cos(2 * np.pi * f1 * t))
+u    = env * np.cos(2 * np.pi * f0 * t)
+mod  = A * m * np.cos(2 * np.pi * f1 * t)   # composante de modulation seule
+
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(11, 6), sharex=True)
+fig.subplots_adjust(hspace=0.08)
+
+# --- signal RF + enveloppe ---
+step = max(1, N // 3000)
+ax1.plot(t_ns[::step], u[::step], color="#534AB7", linewidth=0.6,
+         alpha=0.65, label=r"$u(t) = A(1+m\cos(2\pi f_1 t))\cos(2\pi f_0 t)$")
+ax1.plot(t_ns,  env, color="#D85A30", linewidth=2.2, label=r"Enveloppe $E(t) = A(1+m\cos(2\pi f_1 t))$")
+ax1.plot(t_ns, -env, color="#D85A30", linewidth=2.2)
+ax1.axhline( A,     color="#888780", linewidth=1.0, linestyle=":", alpha=0.7, label=f"Niveau porteuse seule $A = {A:.0f}$ V")
+ax1.axhline(-A,     color="#888780", linewidth=1.0, linestyle=":", alpha=0.7)
+ax1.axhline( A*(1+m), color="#D85A30", linewidth=1.0, linestyle="--", alpha=0.5)
+ax1.axhline(-A*(1+m), color="#D85A30", linewidth=1.0, linestyle="--", alpha=0.5)
+
+ax1.annotate("", xy=(T1 * 1e9 * 0.02, A*(1+m)), xytext=(T1 * 1e9 * 0.02, A*(1-m)),
+             arrowprops=dict(arrowstyle="<->", color="#D85A30", lw=1.5))
+ax1.text(T1*1e9*0.06, A, r"$2mA$", color="#D85A30", fontsize=9, va="center")
+
+ax1.set_ylabel("Tension (V)", fontsize=12)
+ax1.set_ylim(-14, 15)
+ax1.legend(fontsize=9, loc="upper right")
+ax1.set_title(r"Signal AM — $A=10$ V, $m=0.2$, $f_0=1$ GHz, $f_1=10$ MHz", fontsize=13)
+ax1.grid(True, alpha=0.3)
+
+# --- signal modulant ---
+ax2.plot(t_ns, mod, color="#0F6E56", linewidth=2.0,
+         label=r"$Am\cos(2\pi f_1 t)$ — composante de modulation")
+ax2.axhline(0, color="gray", linewidth=0.5, linestyle="--")
+ax2.axhline( A*m, color="#0F6E56", linewidth=1.0, linestyle="--", alpha=0.6)
+ax2.axhline(-A*m, color="#0F6E56", linewidth=1.0, linestyle="--", alpha=0.6)
+ax2.text(T1*1e9*1.02,  A*m+0.1, rf"$+Am = +{A*m:.1f}$ V", color="#0F6E56", fontsize=9)
+ax2.text(T1*1e9*1.02, -A*m-0.3, rf"$-Am = -{A*m:.1f}$ V", color="#0F6E56", fontsize=9)
+
+ax2.set_xlabel("Temps (ns)", fontsize=12)
+ax2.set_ylabel("Tension (V)", fontsize=12)
+ax2.set_title(r"Signal modulant $f_1 = 10\ \mathrm{MHz}$ — $T_1 = 100\ \mathrm{ns}$", fontsize=13)
+ax2.legend(fontsize=10, loc="upper right")
+ax2.set_ylim(-3.5, 3.5)
+ax2.grid(True, alpha=0.3)
+
+plt.tight_layout()
+plt.show()
+```
+
+---
+
+## Puissance instantanée $p(t)$
+
+### Expression
+
+$$p(t) = \frac{u^2(t)}{R} = \frac{A^2(1 + m\cos(2\pi f_1 t))^2 \cos^2(2\pi f_0 t)}{R}$$
+
+En développant $\cos^2(2\pi f_0 t) = \dfrac{1 + \cos(4\pi f_0 t)}{2}$ :
+
+$$p(t) = \frac{A^2}{2R}(1 + m\cos(2\pi f_1 t))^2 \left[1 + \cos(4\pi f_0 t)\right]$$
+
+Le terme en $\cos(4\pi f_0 t)$ oscille à $2f_0 = 2\ \text{GHz}$ — non mesurable directement par un powermeter.
+La partie "lente" (enveloppe de puissance) est :
+
+$$p_{env}(t) = \frac{A^2}{2R}(1 + m\cos(2\pi f_1 t))^2$$
+
+---
+
+```{python}
+#| label: fig-pinstant
+#| fig-cap: "Puissance instantanée p(t) et son enveloppe basse fréquence"
+#| echo: false
+#| eval: true   
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+A = 10.0 ; m = 0.2 ; f0 = 1e9 ; f1 = 10e6 ; T1 = 1/f1 ; R = 50
+N = 20000
+t = np.linspace(0, 3 * T1, N)
+t_ns = t * 1e9
+
+p_env = A**2 / (2*R) * (1 + m * np.cos(2*np.pi*f1*t))**2
+p     = p_env * (1 + np.cos(4*np.pi*f0*t))   # instantanée complète
+
+P_avg_env  = A**2 / (2*R) * (1 + m**2/2)     # moyenne théorique (calculée plus loin)
+P_peak_env = A**2 / (2*R) * (1+m)**2          # maximum de l'enveloppe de puissance
+
+step = max(1, N // 3000)
+fig, ax = plt.subplots(figsize=(11, 5))
+
+ax.fill_between(t_ns[::step], p[::step]*1e3, alpha=0.15, color="#534AB7")
+ax.plot(t_ns[::step], p[::step]*1e3, color="#534AB7", linewidth=0.5,
+        alpha=0.5, label=r"$p(t)$ complète (oscille à $2f_0$)")
+ax.plot(t_ns, p_env*1e3, color="#D85A30", linewidth=2.2,
+        label=r"Enveloppe de puissance $p_{env}(t) = \frac{A^2}{2R}(1+m\cos(2\pi f_1 t))^2$")
+ax.axhline(P_avg_env*1e3,  color="#0F6E56", linewidth=2.0, linestyle="--",
+           label=rf"$P_{{avg}} = {P_avg_env*1e3:.2f}\ \mathrm{{mW}}$ (calculé slide suivante)")
+ax.axhline(P_peak_env*1e3, color="#D85A30", linewidth=1.5, linestyle=":",
+           label=rf"$\max(p_{{env}}) = \frac{{A^2(1+m)^2}}{{2R}} = {P_peak_env*1e3:.2f}\ \mathrm{{mW}}$")
+ax.axhline(0, color="gray", linewidth=0.5, linestyle="--")
+
+ax.set_xlabel("Temps (ns)", fontsize=12)
+ax.set_ylabel("Puissance (mW)", fontsize=12)
+ax.set_title(r"Puissance instantanée $p(t)$ et enveloppe de puissance — signal AM", fontsize=13)
+ax.legend(fontsize=9, loc="upper right")
+ax.set_xlim(-2, 3*T1*1e9+2)
+ax.grid(True, alpha=0.3)
+plt.tight_layout()
+plt.show()
+```
+
+---
+
+## Développement du signal AM
+
+### Décomposition en raies spectrales
+
+Avant de calculer la puissance moyenne, on développe le signal AM en somme de sinusoïdes :
+
+$$u(t) = A(1 + m\cos(2\pi f_1 t))\cos(2\pi f_0 t)$$
+
+$$= A\cos(2\pi f_0 t) + Am\cos(2\pi f_1 t)\cos(2\pi f_0 t)$$
+
+En appliquant $\cos(a)\cos(b) = \dfrac{1}{2}[\cos(a-b) + \cos(a+b)]$ :
+
+$$\boxed{u(t) = A\cos(2\pi f_0 t) + \frac{Am}{2}\cos(2\pi (f_0-f_1) t) + \frac{Am}{2}\cos(2\pi (f_0+f_1) t)}$$
+
+::: {.callout-note title="Analyse spectrale" icon="false"}
+Le signal AM se décompose en **3 raies** :
+
+| Composante | Fréquence | Amplitude |
+|---|---|---|
+| Porteuse | $f_0 = 1\ \text{GHz}$ | $A = 10\ \text{V}$ |
+| Raie basse (LSB) | $f_0 - f_1 = 990\ \text{MHz}$ | $Am/2 = 1\ \text{V}$ |
+| Raie haute (USB) | $f_0 + f_1 = 1010\ \text{MHz}$ | $Am/2 = 1\ \text{V}$ |
+:::
+
+---
+
+```{python}
+#| label: fig-spectre
+#| fig-cap: "Spectre du signal AM — porteuse et raies latérales"
+#| echo: false
+#| eval: true   
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+A = 10.0 ; m = 0.2 ; f0 = 1e9 ; f1 = 10e6 ; R = 50
+
+freqs = [f0 - f1, f0, f0 + f1]
+ampls = [A*m/2,    A,  A*m/2  ]
+labels = [r"$f_0 - f_1$" + f"\n990 MHz\n$Am/2={A*m/2:.1f}$ V",
+          r"$f_0$"        + f"\n1 GHz\n$A={A:.0f}$ V",
+          r"$f_0 + f_1$"  + f"\n1010 MHz\n$Am/2={A*m/2:.1f}$ V"]
+colors = ["#0F6E56", "#534AB7", "#D85A30"]
+
+def dBm(A_v, R=50):
+    P = A_v**2 / (2*R)
+    return 10*np.log10(P/1e-3)
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 5))
+
+# --- gauche : amplitudes ---
+for i, (f, a, lbl, col) in enumerate(zip(freqs, ampls, labels, colors)):
+    ax1.bar(f/1e9, a, width=0.003, color=col, alpha=0.85, label=lbl)
+    ax1.plot([f/1e9, f/1e9], [0, a], color=col, linewidth=2.5)
+    ax1.text(f/1e9, a + 0.2, f"{a:.1f} V", ha="center", fontsize=10, color=col)
+
+ax1.set_xlim(0.975, 1.025)
+ax1.set_xlabel("Fréquence (GHz)", fontsize=12)
+ax1.set_ylabel("Amplitude (V)", fontsize=12)
+ax1.set_title("Spectre d'amplitude", fontsize=13)
+ax1.legend(fontsize=8, loc="upper left")
+ax1.set_xticks([f/1e9 for f in freqs])
+ax1.set_xticklabels(["990 MHz", "1 GHz", "1010 MHz"], fontsize=9)
+ax1.grid(True, axis="y", alpha=0.3)
+
+# --- droite : niveaux en dBm ---
+puissances_dBm = [dBm(a) for a in ampls]
+bars = ax2.bar([f/1e9 for f in freqs], puissances_dBm, width=0.003,
+               color=colors, alpha=0.85)
+for b, val, col in zip(bars, puissances_dBm, colors):
+    ax2.text(b.get_x() + b.get_width()/2, val + 0.5,
+             f"{val:.1f} dBm", ha="center", fontsize=10, color=col)
+
+ax2.set_xlim(0.975, 1.025)
+ax2.set_xlabel("Fréquence (GHz)", fontsize=12)
+ax2.set_ylabel("Puissance (dBm)", fontsize=12)
+ax2.set_title("Spectre de puissance", fontsize=13)
+ax2.set_xticks([f/1e9 for f in freqs])
+ax2.set_xticklabels(["990 MHz", "1 GHz", "1010 MHz"], fontsize=9)
+ax2.grid(True, axis="y", alpha=0.3)
+
+plt.tight_layout()
+plt.show()
+```
+
+---
+
+## Puissance moyenne $P_{avg}$
+
+### Méthode 1 — Intégrale directe sur $T_1$
+
+$$P_{avg} = \frac{1}{T_1}\int_0^{T_1} \frac{A^2(1+m\cos(2\pi f_1 t))^2 \cos^2(2\pi f_0 t)}{R}\,dt$$
+
+On développe $(1+m\cos(2\pi f_1 t))^2 = 1 + 2m\cos(2\pi f_1 t) + m^2\cos^2(2\pi f_1 t)$
+
+puis $\cos^2(2\pi f_0 t) = \dfrac{1+\cos(4\pi f_0 t)}{2}$, ce qui donne un produit que l'on intègre terme à terme. Les termes croisés entre $f_0$ et $f_1$ s'annulent car $f_0 \gg f_1$ et toutes les fréquences sont incommensurables :
+
+$$P_{avg} = \frac{A^2}{2R}\left[\underbrace{\frac{1}{T_1}\int_0^{T_1}dt}_{=1} + \underbrace{2m\frac{1}{T_1}\int_0^{T_1}\cos(2\pi f_1 t)\,dt}_{=0} + \underbrace{m^2\frac{1}{T_1}\int_0^{T_1}\cos^2(2\pi f_1 t)\,dt}_{=m^2/2}\right]$$
+
+::: {.callout-important title="Puissance moyenne" icon="false"}
+$$\boxed{P_{avg} = \frac{A^2}{2R}\left(1 + \frac{m^2}{2}\right)}$$
+
+Pour $A = 10\ \text{V}$, $m = 0.2$, $R = 50\ \Omega$ :
+$$P_{avg} = \frac{100}{100}\left(1 + \frac{0.04}{2}\right) = 1 \times 1.02 = 1.02\ \text{W} = 30.09\ \text{dBm}$$
+:::
+
+### Méthode 2 — Somme des puissances des raies (vérification)
+
+Les trois raies sont orthogonales : leurs puissances s'additionnent.
+
+$$P_{avg} = \frac{A^2}{2R} + 2 \times \frac{(Am/2)^2}{2R}
+= \frac{A^2}{2R} + \frac{A^2 m^2}{4R}
+= \frac{A^2}{2R}\left(1 + \frac{m^2}{2}\right) \quad \checkmark$$
+
+::: {.callout-note title="Analyse" icon="false"}
+La modulation AM **augmente** la puissance moyenne de $\dfrac{A^2 m^2}{4R}$ par rapport à la porteuse seule.
+Pour $m = 0.2$, cet excès vaut seulement $+0.086\ \text{dB}$ — très faible mais mesurable.
+:::
+
+---
+
+## Puissance crête $P_{peak}$
+
+### Calcul
+
+Le maximum de $p(t)$ est atteint simultanément quand :
+
+- l'enveloppe est à son maximum : $1 + m\cos(2\pi f_1 t) = 1 + m$
+- la porteuse est au pic : $\cos(2\pi f_0 t) = \pm 1$
+
+$$P_{peak} = \frac{[A(1+m)]^2}{R} = \frac{A^2(1+m)^2}{R}$$
+
+::: {.callout-important title="Puissance de crête" icon="false"}
+$$\boxed{P_{peak} = \frac{A^2(1+m)^2}{R}}$$
+
+Pour $A = 10\ \text{V}$, $m = 0.2$, $R = 50\ \Omega$ :
+$$P_{peak} = \frac{100 \times 1.44}{50} = 2.88\ \text{W} = 34.6\ \text{dBm}$$
+:::
+
+### Facteur de crête
+
+$$CF = \frac{P_{peak}}{P_{avg}} = \frac{A^2(1+m)^2/R}{A^2(1+m^2/2)/(2R)} = \frac{2(1+m)^2}{1+m^2/2}$$
+
+$$CF = \frac{2 \times 1.44}{1.02} = 2.824 \quad \Rightarrow \quad CF_{dB} = 10\log_{10}(2.824) \approx 4.51\ \text{dB}$$
+
+::: {.callout-note title="Analyse" icon="false"}
+Le facteur de crête **augmente avec l'indice de modulation** $m$.
+Pour $m = 0$ (CW pur) : $CF = 2 \Leftrightarrow 3\ \text{dB}$.
+Pour $m = 1$ (100 % de modulation) : $CF = \dfrac{2\times 4}{1.5} = 5.33 \Leftrightarrow 7.3\ \text{dB}$.
+:::
+
+---
+
+## PEP — *Peak Envelope Power*
+
+### Calcul
+
+Le PEP est la puissance moyenne calculée **au moment du pic d'enveloppe**, sur un cycle RF.
+
+Le pic d'enveloppe vaut $A_{peak} = A(1+m) = 12\ \text{V}$.
+
+La puissance moyenne sur un cycle RF à cet instant :
+
+$$PEP = \frac{A_{peak}^2}{2R} = \frac{[A(1+m)]^2}{2R} = \frac{A^2(1+m)^2}{2R}$$
+
+::: {.callout-important title="PEP" icon="false"}
+$$\boxed{PEP = \frac{A^2(1+m)^2}{2R}}$$
+
+Pour $A = 10\ \text{V}$, $m = 0.2$, $R = 50\ \Omega$ :
+$$PEP = \frac{100 \times 1.44}{100} = 1.44\ \text{W} = 31.58\ \text{dBm}$$
+:::
+
+::: {.callout-note icon="false"}
+**Différence fondamentale avec le signal impulsionnel :**
+
+- Signal impulsionnel : $PEP = P_p$ (enveloppe rectangulaire constante pendant $\tau$)
+- Signal AM : $PEP \neq P_p$ — le PEP dépend du pic d'enveloppe $A(1+m)$, alors que $P_p$ n'est pas définie pour un signal continu non pulsé.
+:::
+
+---
+
+## Puissance impulsionnelle $P_p$
+
+### Cas du signal AM
+
+Le signal AM est un signal **continu** (non pulsé). La notion de Pulse Power suppose l'existence d'une impulsion avec un début et une fin mesurables. Pour un signal AM, le cycle de service est $\delta = 1$ (signal toujours présent).
+
+$$P_p = \frac{P_{avg}}{\delta} = \frac{P_{avg}}{1} = P_{avg}$$
+
+::: {.callout-important icon="false"}
+$$\boxed{P_p = P_{avg} = \frac{A^2}{2R}\left(1 + \frac{m^2}{2}\right) = 1.02\ \text{W}}$$
+
+Comme pour le CW, la puissance impulsionnelle n'apporte pas d'information supplémentaire pour un signal AM continu.
+:::
+
+---
+
+```{python}
+#| label: fig-pep
+#| fig-cap: "Enveloppe AM et illustration du PEP vs P_avg"
+#| echo: false  
+#| eval: true   
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+A = 10.0 ; m = 0.2 ; f0 = 1e9 ; f1 = 10e6 ; T1 = 1/f1 ; R = 50
+N = 20000
+t = np.linspace(0, 3 * T1, N)
+t_ns = t * 1e9
+
+env   = A * (1 + m * np.cos(2*np.pi*f1*t))
+p_env = env**2 / (2*R)
+
+P_avg  = A**2/(2*R) * (1 + m**2/2)
+P_peak = A**2*(1+m)**2 / R
+PEP    = A**2*(1+m)**2 / (2*R)
+P_min_env = A**2*(1-m)**2 / (2*R)
+
+step = max(1, N // 3000)
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(11, 7), sharex=True)
+fig.subplots_adjust(hspace=0.08)
+
+# --- enveloppe tension ---
+ax1.plot(t_ns, env, color="#D85A30", linewidth=2.2,
+         label=r"Enveloppe $E(t) = A(1+m\cos(2\pi f_1 t))$")
+ax1.plot(t_ns, -env, color="#D85A30", linewidth=2.2)
+ax1.axhline( A*(1+m), color="#D85A30", linewidth=1.2, linestyle="--", alpha=0.6,
+             label=rf"$A_{{peak}} = A(1+m) = {A*(1+m):.1f}$ V")
+ax1.axhline(-A*(1+m), color="#D85A30", linewidth=1.2, linestyle="--", alpha=0.6)
+ax1.axhline( A*(1-m), color="#534AB7", linewidth=1.2, linestyle="--", alpha=0.6,
+             label=rf"$A_{{min}} = A(1-m) = {A*(1-m):.1f}$ V")
+ax1.axhline(-A*(1-m), color="#534AB7", linewidth=1.2, linestyle="--", alpha=0.6)
+ax1.axhline( A, color="#888780", linewidth=1.0, linestyle=":", alpha=0.5,
+             label=f"Porteuse non modulée $A = {A:.0f}$ V")
+
+ax1.set_ylabel("Tension (V)", fontsize=12)
+ax1.set_ylim(-14, 15)
+ax1.legend(fontsize=9, loc="upper right")
+ax1.set_title("Enveloppe du signal AM — illustration du PEP", fontsize=13)
+ax1.grid(True, alpha=0.3)
+
+# --- enveloppe de puissance + niveaux ---
+ax2.fill_between(t_ns, p_env*1e3, alpha=0.2, color="#1D9E75")
+ax2.plot(t_ns, p_env*1e3, color="#0F6E56", linewidth=2.0,
+         label=r"Enveloppe de puissance $p_{env}(t) = E^2(t)/(2R)$ (mW)")
+ax2.axhline(P_avg*1e3,     color="#888780", linewidth=2.0, linestyle="-.",
+            label=rf"$P_{{avg}} = P_p = {P_avg*1e3:.1f}$ mW ({10*np.log10(P_avg/1e-3):.2f} dBm)")
+ax2.axhline(PEP*1e3,       color="#D85A30", linewidth=2.0, linestyle="--",
+            label=rf"$PEP = A^2(1+m)^2/(2R) = {PEP*1e3:.1f}$ mW ({10*np.log10(PEP/1e-3):.2f} dBm)")
+ax2.axhline(P_peak*1e3,    color="#993C1D", linewidth=1.5, linestyle="--",
+            label=rf"$P_{{peak}} = A^2(1+m)^2/R = {P_peak*1e3:.1f}$ mW ({10*np.log10(P_peak/1e-3):.2f} dBm)")
+ax2.axhline(P_min_env*1e3, color="#534AB7", linewidth=1.5, linestyle=":",
+            label=rf"$p_{{env,min}} = A^2(1-m)^2/(2R) = {P_min_env*1e3:.1f}$ mW")
+
+ax2.set_xlabel("Temps (ns)", fontsize=12)
+ax2.set_ylabel("Puissance (mW)", fontsize=12)
+ax2.legend(fontsize=8, loc="upper right")
+ax2.grid(True, alpha=0.3)
+ax2.set_xlim(-2, 3*T1*1e9+2)
+
+plt.tight_layout()
+plt.show()
+```
+
+---
+
+## Synthèse — tableau récapitulatif
+
+### Résumé des calculs 
+*($A = 10\ \text{V}$, $m = 0.2$, $R = 50\ \Omega$)*
+
+| Grandeur | Expression | Valeur numérique | en dBm |
+|---|---|---|---|
+| $P_{avg}$ | $\dfrac{A^2}{2R}\!\left(1+\dfrac{m^2}{2}\right)$ | $1020\ \text{mW}$ | $30.09\ \text{dBm}$ |
+| $P_{peak}$ | $\dfrac{A^2(1+m)^2}{R}$ | $2880\ \text{mW}$ | $34.60\ \text{dBm}$ |
+| $P_p$ | $P_{avg}\ (\delta = 1)$ | $1020\ \text{mW}$ | $30.09\ \text{dBm}$ |
+| $PEP$ | $\dfrac{A^2(1+m)^2}{2R}$ | $1440\ \text{mW}$ | $31.58\ \text{dBm}$ |
+| Crest factor | $\dfrac{2(1+m)^2}{1+m^2/2}$ | $2.824$ | $4.51\ \text{dB}$ |
+
+---
+
+```{python}
+#| label: fig-synthese
+#| fig-cap: "Niveaux de puissance du signal AM en dBm + comparaison CW et impulsionnel"
+#| echo: false
+#| eval: true   
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+A = 10.0 ; m = 0.2 ; R = 50
+
+def dBm(P): 
+    return 10*np.log10(P/1e-3)
+
+# --- Signal AM ---
+P_avg_am   = A**2/(2*R) * (1 + m**2/2)
+P_peak_am  = A**2*(1+m)**2 / R
+PEP_am     = A**2*(1+m)**2 / (2*R)
+P_p_am     = P_avg_am
+
+# --- CW même amplitude ---
+P_avg_cw  = A**2 / (2*R)
+P_peak_cw = A**2 / R
+
+# --- Impulsionnel même amplitude, delta=0.1 ---
+delta = 0.1
+P_avg_imp  = A**2/(2*R) * delta
+P_p_imp    = A**2/(2*R)
+PEP_imp    = A**2/(2*R)
+P_peak_imp = A**2/R
+
+fig, axes = plt.subplots(1, 3, figsize=(13, 6), sharey=True)
+fig.subplots_adjust(wspace=0.05)
+
+configs = [
+    ("Signal AM\n$m=0.2$", axes[0], [
+        (dBm(P_avg_am),  "#888780", "-.", r"$P_{avg}=P_p$"),
+        (dBm(PEP_am),    "#D85A30", "--", r"$PEP$"),
+        (dBm(P_peak_am), "#993C1D", "--", r"$P_{peak}$"),
+    ]),
+    ("CW\n(même amplitude $A$)", axes[1], [
+        (dBm(P_avg_cw),  "#534AB7", "-.", r"$P_{avg}=P_p=PEP$"),
+        (dBm(P_peak_cw), "#3C3489", "--", r"$P_{peak}$"),
+    ]),
+    ("Impulsionnel\n$\\delta=10\\ \\%$, même $A$", axes[2], [
+        (dBm(P_avg_imp),  "#888780", "-.", r"$P_{avg}$"),
+        (dBm(P_p_imp),    "#0F6E56", "--", r"$P_p=PEP$"),
+        (dBm(P_peak_imp), "#D85A30", "--", r"$P_{peak}$"),
+    ]),
+]
+
+for title, ax, niveaux in configs:
+    for val, color, ls, lbl in niveaux:
+        ax.axhline(val, color=color, linewidth=2.2, linestyle=ls)
+        ax.text(0.5, val+0.3, f"{lbl} = {val:.1f} dBm",
+                ha="center", fontsize=9, color=color,
+                transform=ax.get_yaxis_transform())
+    ax.set_title(title, fontsize=11, pad=10)
+    ax.set_xticks([])
+    ax.grid(True, axis="y", alpha=0.3)
+    ax.set_xlim(0, 1)
+
+# accolades crest factor
+def draw_cf(ax, P_bot, P_top, label="", x=0.92):
+    ax.annotate("", xy=(x, P_top), xytext=(x, P_bot),
+                xycoords=("axes fraction","data"),
+                textcoords=("axes fraction","data"),
+                arrowprops=dict(arrowstyle="<->", color="#5F5E5A", lw=1.5))
+    ax.text(x+0.04, (P_top+P_bot)/2,
+            f"CF\n{P_top-P_bot:.1f} dB",
+            transform=ax.get_yaxis_transform(),
+            color="#5F5E5A", fontsize=8, va="center")
+
+draw_cf(axes[0], dBm(P_avg_am),  dBm(P_peak_am))
+draw_cf(axes[1], dBm(P_avg_cw),  dBm(P_peak_cw))
+draw_cf(axes[2], dBm(P_avg_imp), dBm(P_peak_imp))
+
+axes[0].set_ylabel("Puissance (dBm)", fontsize=12)
+fig.suptitle(r"Comparaison des niveaux de puissance — AM / CW / Impulsionnel ($A=10$ V, $R=50\ \Omega$)",
+             fontsize=12, y=1.01)
+plt.tight_layout()
+plt.show()
+```
+
+---
+
+## Effet de l'indice de modulation 
+*($m$ variable de 0 à 1)*
+
+```{python}
+#| label: fig-vs-m
+#| fig-cap: "Évolution des puissances et du PEP en fonction de l'indice de modulation m"
+#| echo: false
+#| eval: true   
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+A = 10.0 ; R = 50
+m_vals = np.linspace(0, 1, 500)
+
+def dBm(P): return 10*np.log10(np.maximum(P,1e-20)/1e-3)
+
+P_avg_m   = A**2/(2*R) * (1 + m_vals**2/2)
+P_peak_m  = A**2*(1+m_vals)**2 / R
+PEP_m     = A**2*(1+m_vals)**2 / (2*R)
+CF_m      = 2*(1+m_vals)**2 / (1 + m_vals**2/2)
+CF_m_dB   = 10*np.log10(CF_m)
+
+m_op = 0.2
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
+
+# --- gauche : puissances ---
+ax1.plot(m_vals, dBm(P_avg_m),  color="#888780", linewidth=2.2, linestyle="-.",
+         label=r"$P_{avg} = \frac{A^2}{2R}(1+m^2/2)$")
+ax1.plot(m_vals, dBm(PEP_m),    color="#D85A30", linewidth=2.2, linestyle="--",
+         label=r"$PEP = \frac{A^2(1+m)^2}{2R}$")
+ax1.plot(m_vals, dBm(P_peak_m), color="#993C1D", linewidth=2.2, linestyle="--",
+         label=r"$P_{peak} = \frac{A^2(1+m)^2}{R}$")
+
+ax1.axvline(m_op, color="#534AB7", linewidth=1.5, linestyle=":", alpha=0.8,
+            label=rf"$m = {m_op}$ (notre cas)")
+for P, col in [(P_avg_m, "#888780"), (PEP_m, "#D85A30"), (P_peak_m, "#993C1D")]:
+    idx = np.argmin(np.abs(m_vals - m_op))
+    ax1.scatter([m_op], [dBm(P[idx])], color=col, s=60, zorder=5)
+
+ax1.set_xlabel("Indice de modulation $m$", fontsize=12)
+ax1.set_ylabel("Puissance (dBm)", fontsize=12)
+ax1.set_title(r"Puissances vs $m$", fontsize=13)
+ax1.legend(fontsize=9)
+ax1.grid(True, alpha=0.3)
+
+# --- droite : crest factor ---
+ax2.plot(m_vals, CF_m_dB, color="#D85A30", linewidth=2.5,
+         label=r"$CF = 10\log_{10}\!\left(\frac{2(1+m)^2}{1+m^2/2}\right)$")
+ax2.axhline(10*np.log10(2), color="#534AB7", linewidth=1.2, linestyle=":",
+            alpha=0.7, label=f"CW ($m=0$) → CF = {10*np.log10(2):.2f} dB")
+ax2.axvline(m_op, color="#534AB7", linewidth=1.5, linestyle=":", alpha=0.8)
+idx_op = np.argmin(np.abs(m_vals - m_op))
+ax2.scatter([m_op], [CF_m_dB[idx_op]], color="#D85A30", s=80, zorder=5,
+            label=rf"$m={m_op}$ → CF = {CF_m_dB[idx_op]:.2f} dB")
+ax2.scatter([1.0], [CF_m_dB[-1]], color="#993C1D", s=80, zorder=5,
+            label=rf"$m=1$ (100 %) → CF = {CF_m_dB[-1]:.2f} dB")
+
+ax2.set_xlabel("Indice de modulation $m$", fontsize=12)
+ax2.set_ylabel("Crest factor (dB)", fontsize=12)
+ax2.set_title("Facteur de crête vs $m$", fontsize=13)
+ax2.legend(fontsize=9)
+ax2.grid(True, alpha=0.3)
+
+plt.tight_layout()
+plt.show()
+```
+
+::: {.callout-note icon="false"}
+Pour $m = 0$ : on retrouve exactement les résultats du CW ($CF = 3\ \text{dB}$, $PEP = P_{avg}$).
+L'augmentation de $m$ augmente à la fois le PEP et le facteur de crête, tout en n'augmentant
+que très légèrement $P_{avg}$ (+0.086 dB pour $m = 0.2$).
+:::
+
+---
+
+## Conclusion
+
+::: {.callout-tip title="À retenir" icon="false"}
+
+**Pour un signal AM** $u(t) = A(1+m\cos(2\pi f_1 t))\cos(2\pi f_0 t)$ :
+
+**Décomposition en 3 raies** : porteuse ($f_0$, amplitude $A$) + 2 raies latérales ($f_0 \pm f_1$, amplitude $Am/2$).
+
+Les puissances s'expriment :
+
+$$P_{avg} = \frac{A^2}{2R}\left(1+\frac{m^2}{2}\right) \qquad PEP = \frac{A^2(1+m)^2}{2R} \qquad P_{peak} = \frac{A^2(1+m)^2}{R}$$
+
+$$CF = \frac{2(1+m)^2}{1+m^2/2}$$
+
+Pour $m = 0.2$ : **$P_{avg} \neq PEP \neq P_{peak}$** — les trois grandeurs sont distinctes.
+
+La modulation AM augmente très peu $P_{avg}$ ($+0.086\ \text{dB}$ pour $m=0.2$), mais augmente significativement le **PEP** ($+1.49\ \text{dB}$) et donc les contraintes sur les composants.
+
+Contrairement au signal impulsionnel, $P_p$ n'est pas définie différemment de $P_{avg}$ pour un signal AM continu ($\delta = 1$).
+
+Un powermeter mesure $P_{avg}$. La mesure du **PEP** nécessite un powermeter dédié ou un oscilloscope avec une sonde de puissance rapide.
+:::

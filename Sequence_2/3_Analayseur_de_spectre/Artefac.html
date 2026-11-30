@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.4.551">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>artefac</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="Artefac_files/libs/clipboard/clipboard.min.js"></script>
+<script src="Artefac_files/libs/quarto-html/quarto.js"></script>
+<script src="Artefac_files/libs/quarto-html/popper.min.js"></script>
+<script src="Artefac_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="Artefac_files/libs/quarto-html/anchor.min.js"></script>
+<link href="Artefac_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="Artefac_files/libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="Artefac_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="Artefac_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="Artefac_files/libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="fullcontent">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+
+
+
+<section id="limites-et-artefacts-courants" class="level1">
+<h1>Limites et artefacts courants</h1>
+<section id="signaux-hors-bande" class="level2">
+<h2 class="anchored" data-anchor-id="signaux-hors-bande">Signaux hors bande</h2>
+<p>Des signaux hors bande peuvent se replier (images) si le filtre d’entrée est insuffisant.</p>
+</section>
+<section id="identifier-un-signal-image-la-méthode-du-décalage-datténuation" class="level2">
+<h2 class="anchored" data-anchor-id="identifier-un-signal-image-la-méthode-du-décalage-datténuation">Identifier un signal image : la méthode du décalage d’atténuation</h2>
+<section id="principe-général" class="level3">
+<h3 class="anchored" data-anchor-id="principe-général">Principe général</h3>
+<p>Un signal <strong>réel</strong> et un <strong>artefact image</strong> réagissent différemment à un décalage faible de <span class="math inline">\(f_{LO}\)</span>.</p>
+</section>
+<section id="décalage-du-centre-de-mesure" class="level3">
+<h3 class="anchored" data-anchor-id="décalage-du-centre-de-mesure">Décalage du centre de mesure</h3>
+<p>Déplacer légèrement le centre de la mesure, par exemple de +1 MHz.</p>
+<ul>
+<li>Le signal <strong>réel</strong> se déplace de <strong>-1 MHz</strong> sur l’écran.</li>
+<li>Le signal <strong>image</strong> se déplace de <strong>+1 MHz</strong> (en sens inverse),</li>
+</ul>
+<p>Prenons un exemple concret : un signal réel à 800 MHz et un artefact image à 800 MHz (mais provenant d’un signal réel à 842.8 MHz). Le signal IF est de 21.4 MHz.</p>
+<p>Si la fréquence centrale de mesure est initialement à 800 MHz, le LO est réglé à :</p>
+<p><span class="math display">\[f_{LO} = f_{RF} + f_{IF} = 800 + 21.4 = 821.4 \text{MHz}\]</span></p>
+<p>La fréquence Image est donnée par : <span class="math display">\[f_{image} = f_{LO} + f_{IF} = 821.4 + 21.4 = 842.8 \text{MHz}\]</span></p>
+<p>Dans le cas ou on déplace la fréquence centrale de mesure de +1 MHz (i.e.&nbsp;801 MHz), le LO devient :</p>
+<p><span class="math display">\[f_{LO} = 801 + 21.4 = 822.4 \text{MHz}\]</span></p>
+<p>Dans le cas du signal réel, le signal IF est à 22.4 MHz, donc le signal réel se déplace de -1 MHz sur l’écran (<strong>il affiche 800MHz</strong>).</p>
+<p>Dans le cas de l’artefact image, le signal IF est à <span class="math inline">\(842.8 - 822.4 = 20.4 \text{MHz}\)</span>, donc le signal image se déplace de +1 MHz sur l’écran (<strong>il affiche 802MHz</strong>).</p>
+<p>Les deux signaux <strong>s’écartent l’un de l’autre</strong> symétriquement par rapport au centre :</p>
+<pre><code>Avant :   [     réel + image     ]
+               ↑ 800 MHz (centre)
+
+Après :   [ image ]       [ réel ]
+            802 MHz       800 MHz
+              ↑               ↑
+         +1 MHz du        −1 MHz du
+           centre          centre</code></pre>
+</section>
+<section id="présélecteur-ou-filtre-externe" class="level3">
+<h3 class="anchored" data-anchor-id="présélecteur-ou-filtre-externe">Présélecteur ou filtre externe</h3>
+<p>Placer un <strong>filtre passe-bande</strong> (ou utilise le présélecteur interne s’il en est équipé) centré sur la fréquence du signal supposé réel.</p>
+<ul>
+<li>Signal réel → toujours présent.</li>
+<li>Artefact image → <strong>disparaît</strong> ou s’atténue fortement.</li>
+</ul>
+<div class="callout callout-style-default callout-note no-icon callout-titled" title="Résumé mnémotechnique">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Résumé mnémotechnique
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Je vois un signal suspect → je décale le centre de mesure</p>
+<ul>
+<li>Il reste à la même valeur fréquentielle (800MHz → 800MHz) → signal réel</li>
+<li>Il change de valeur fréquentielle (800MHz → 802MHz) → image</li>
+</ul>
+</div>
+</div>
+<hr>
+</section>
+</section>
+<section id="harmoniques-du-lo-pourquoi-créent-ils-des-faux-signaux" class="level2">
+<h2 class="anchored" data-anchor-id="harmoniques-du-lo-pourquoi-créent-ils-des-faux-signaux">Harmoniques du LO : pourquoi créent-ils des faux signaux ?</h2>
+<section id="le-problème-à-la-source" class="level3">
+<h3 class="anchored" data-anchor-id="le-problème-à-la-source">Le problème à la source</h3>
+<p>Un oscillateur local réel n’est <strong>jamais</strong> un sinus pur. Son signal contient des harmoniques :</p>
+<p><span class="math display">\[v_{LO}(t) = A_1\cos(2\pi f_{LO} t) + A_2\cos(4\pi f_{LO} t) + A_3\cos(6\pi f_{LO} t) + \cdots\]</span></p>
+<p>Le mélangeur, qui est un composant <strong>non-linéaire</strong>, va donc créer des produits de mélange avec <strong>chaque harmonique</strong> <span class="math inline">\(n \cdot f_{LO}\)</span> :</p>
+<p><span class="math display">\[f_{IF} = |n \cdot f_{LO} - f_{RF}| \quad \text{avec } n = 1, 2, 3, \ldots\]</span></p>
+<p>Un signal RF réel à <span class="math inline">\(f_{RF}\)</span> peut donc tomber en FI via <strong>plusieurs chemins</strong> simultanément, et apparaître à des fréquences affichées erronées.</p>
+</section>
+<section id="exemple-concret" class="level3">
+<h3 class="anchored" data-anchor-id="exemple-concret">Exemple concret</h3>
+<p>Supposons <span class="math inline">\(f_{IF} = 21,4\)</span> MHz et <span class="math inline">\(f_{LO}\)</span> balaye autour de 821,4 MHz pour afficher 800 MHz.</p>
+<table class="table">
+<thead>
+<tr class="header">
+<th>Harmonique</th>
+<th>Condition de repliement</th>
+<th>Fréquence RF “piégée”</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(n=1\)</span></td>
+<td><span class="math inline">\(f_{LO} - f_{IF}\)</span></td>
+<td><strong>800 MHz</strong> signal voulu</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(n=2\)</span></td>
+<td><span class="math inline">\(2f_{LO} - f_{IF}\)</span></td>
+<td>1621,4 MHz → affiché à ~800 MHz</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(n=3\)</span></td>
+<td><span class="math inline">\(3f_{LO} - f_{IF}\)</span></td>
+<td>2442,8 MHz → affiché à ~800 MHz</td>
+</tr>
+</tbody>
+</table>
+<p>Un signal puissant à 1621 MHz peut donc apparaître à 800 MHz sur l’écran alors qu’il n’existe pas à cette fréquence.</p>
+<hr>
+</section>
+</section>
+<section id="comment-distinguer-lartefact" class="level2">
+<h2 class="anchored" data-anchor-id="comment-distinguer-lartefact">Comment distinguer l’artefact ?</h2>
+<section id="méthode-1-décalage-du-centre-même-réflexe-que-pour-les-images" class="level3">
+<h3 class="anchored" data-anchor-id="méthode-1-décalage-du-centre-même-réflexe-que-pour-les-images">Méthode 1 — Décalage du centre (même réflexe que pour les images)</h3>
+<p>Décaler le centre de mesure de <span class="math inline">\(+\Delta f\)</span>.</p>
+<ul>
+<li>Signal <strong>réel</strong> (<span class="math inline">\(n=1\)</span>) : se déplace de <span class="math inline">\(-\Delta f\)</span>.</li>
+<li>Artefact via <span class="math inline">\(n\)</span>-ième harmonique : se déplace de <span class="math inline">\(-n \Delta f\)</span>.</li>
+</ul>
+<p><span class="math display">\[\boxed{\Delta f_{\text{affiché}} = -n \Delta f}\]</span></p>
+<p>C’est le test <strong>le plus discriminant</strong> pour identifier l’ordre de l’harmonique responsable.</p>
+<hr>
+</section>
+<section id="méthode-2-filtre-passe-bas-ou-passe-bande-en-entrée" class="level3">
+<h3 class="anchored" data-anchor-id="méthode-2-filtre-passe-bas-ou-passe-bande-en-entrée">Méthode 2 — Filtre passe-bas ou passe-bande en entrée</h3>
+<p>Place un filtre coupe-bande (ou passe-bas) qui atténue la bande suspectée (ici ~1621 MHz).</p>
+<ul>
+<li>L’artefact <strong>disparaît</strong> ou diminue fortement.</li>
+<li>Le signal réel à 800 MHz <strong>reste inchangé</strong>.</li>
+</ul>
+<p>C’est la confirmation définitive.</p>
+<hr>
+</section>
+<section id="résumé-des-signatures" class="level3">
+<h3 class="anchored" data-anchor-id="résumé-des-signatures">Résumé des signatures</h3>
+<pre><code>Signal suspect → décaler le centre de +Δf
+  ├─ bouge de -Δf      → réel  (n = 1) : il affiche la bonne valeur fréquentielle
+  ├─ bouge de -2Δf     → artefact via 2·f_LO
+  ├─ bouge de -3Δf     → artefact via 3·f_LO
+  └─ bouge en sens inverse → image (vu précédemment)
+</code></pre>
+<blockquote class="blockquote">
+<p><strong>Signature clé</strong> : un artefact harmonique bouge <strong>dans le même sens</strong> que le signal réel mais <strong>plus vite</strong> (×n). Un signal image bouge en <strong>sens opposé</strong>. C’est ce qui permet de les distinguer l’un de l’autre.</p>
+</blockquote>
+<hr>
+</section>
+<section id="pourquoi-les-analyseurs-modernes-sont-moins-affectés" class="level3">
+<h3 class="anchored" data-anchor-id="pourquoi-les-analyseurs-modernes-sont-moins-affectés">Pourquoi les analyseurs modernes sont moins affectés ?</h3>
+<p>Les analyseurs récents utilisent plusieurs techniques pour réduire ce problème :</p>
+<ul>
+<li><strong>Présélecteur accordable</strong> (filtre YIG) : filtre passe-bande qui suit <span class="math inline">\(f_{LO}\)</span> et rejette les fréquences susceptibles de se replier via les harmoniques.</li>
+<li><strong>Conversion multiple</strong> : deux ou trois étages de mélange successifs réduisent l’amplitude des harmoniques résiduels.</li>
+<li><strong>Algorithmes de détection automatique</strong> : certains instruments décalent automatiquement <span class="math inline">\(f_{LO}\)</span> et comparent les résultats pour marquer les artefacts suspects sur l’écran.</li>
+</ul>
+<p>Le présélecteur YIG est l’élément clé — son absence est la principale cause de vulnérabilité aux artefacts harmoniques.</p>
+<hr>
+</section>
+</section>
+<section id="compression-pourquoi-y-a-t-il-distorsion" class="level2">
+<h2 class="anchored" data-anchor-id="compression-pourquoi-y-a-t-il-distorsion">Compression : pourquoi y a-t-il distorsion ?</h2>
+<section id="le-problème-à-la-source-1" class="level3">
+<h3 class="anchored" data-anchor-id="le-problème-à-la-source-1">Le problème à la source</h3>
+<p>Le mélangeur est un composant non-linéaire <strong>intentionnellement exploité</strong> pour créer le produit <span class="math inline">\(f_{IF} = |f_{RF} - f_{LO}|\)</span>. Mais cette non-linéarité a une limite : au-delà d’un certain niveau d’entrée, le composant <strong>sature</strong>.</p>
+<p>On modélise la réponse d’un composant non-linéaire par un développement en série :</p>
+<p><span class="math display">\[v_{out} = a_1 v_{in} + a_2 v_{in}^2 + a_3 v_{in}^3 + \cdots\]</span></p>
+<p>En régime <strong>linéaire</strong> (signal faible), seul <span class="math inline">\(a_1\)</span> compte → la sortie est proportionnelle à l’entrée, tout va bien.</p>
+<p>Quand le signal devient <strong>trop fort</strong>, les termes <span class="math inline">\(a_2\)</span>, <span class="math inline">\(a_3\)</span>… deviennent significatifs → apparition de produits parasites et <strong>compression du gain</strong>.</p>
+<hr>
+</section>
+<section id="deux-effets-distincts" class="level3">
+<h3 class="anchored" data-anchor-id="deux-effets-distincts">Deux effets distincts</h3>
+<section id="la-compression-au-sens-strict-augmentation-des-pertes-de-conversion" class="level4">
+<h4 class="anchored" data-anchor-id="la-compression-au-sens-strict-augmentation-des-pertes-de-conversion">1. La compression au sens strict (augmentation des pertes de conversion)</h4>
+<p>Les pertes de conversion du mélangeur augmentent quand le niveau d’entrée augmente trop. On caractérise cela par le <strong>point de compression à 1 dB (P1dB)</strong> : le niveau d’entrée pour lequel les pertes de conversion augmentent de 1 dB par rapport à sa valeur linéaire.</p>
+<p><span class="math display">\[\boxed{P_{1dB} : \text{niveau où } LC_{\text{réel}} = LC_{\text{linéaire}} + 1\text{ dB}}\]</span></p>
+<p>En pratique, les mélangeurs d’analyseurs ont un P1dB typique entre <strong>−10 dBm et +5 dBm</strong> au port RF. L’atténuateur d’entrée sert précisément à rester en-dessous de ce seuil. / #### 2. L’intermodulation (produits parasites)</p>
+<p>Les termes <span class="math inline">\(a_2\)</span> et <span class="math inline">\(a_3\)</span> génèrent des <strong>produits d’intermodulation</strong> (IM). Avec deux signaux <span class="math inline">\(f_1\)</span> et <span class="math inline">\(f_2\)</span> en entrée, le terme <span class="math inline">\(a_3\)</span> crée notamment :</p>
+<p><span class="math display">\[f_{IM3} = 2f_1 - f_2 \quad \text{et} \quad 2f_2 - f_1\]</span></p>
+<p>Ces produits du <strong>3ème ordre</strong> sont particulièrement gênants car ils tombent <strong>au voisinage immédiat</strong> des signaux utiles et sont difficiles à filtrer.</p>
+<p>Le point d’interception du 3ème ordre <strong>IIP3</strong> (ou <strong>TOI</strong> — Third Order Intercept) caractérise cette limite :</p>
+<p><span class="math display">\[\boxed{IIP3 \approx P_{1dB} + 10 \text{ dB}}\]</span></p>
+<hr>
+</section>
+</section>
+</section>
+<section id="comment-détecter-la-compression" class="level2">
+<h2 class="anchored" data-anchor-id="comment-détecter-la-compression">Comment détecter la compression ?</h2>
+<section id="méthode-du-test-datténuation" class="level3">
+<h3 class="anchored" data-anchor-id="méthode-du-test-datténuation">Méthode du test d’atténuation</h3>
+<p>C’est <strong>le test fondamental</strong>, à faire systématiquement sur tout signal fort.</p>
+<p>Ajouter <strong>10 dB d’atténuation</strong> supplémentaire en entrée.</p>
+<table class="table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Signal</th>
+<th>Comportement attendu</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Mesure saine</strong></td>
+<td>Le niveau affiché baisse exactement de <strong>10 dB</strong></td>
+</tr>
+<tr class="even">
+<td><strong>En compression</strong></td>
+<td>Le niveau affiché baisse de <strong>moins de 10 dB</strong> (ex : −7 dB)</td>
+</tr>
+<tr class="odd">
+<td><strong>Produit IM3</strong></td>
+<td>Le niveau baisse de <strong>30 dB</strong> (pente ×3 en puissance)</td>
+</tr>
+</tbody>
+</table>
+<p>Si la différence affichée n’est pas exactement 10 dB → il y a compression.</p>
+<p><span class="math display">\[\boxed{\Delta_{\text{affiché}} &lt; 10 \text{ dB} \Rightarrow \text{compression}}\]</span></p>
+<hr>
+</section>
+<section id="résumé-et-règle-de-bonne-pratique" class="level3">
+<h3 class="anchored" data-anchor-id="résumé-et-règle-de-bonne-pratique">Résumé et règle de bonne pratique</h3>
+<pre><code>Signal fort visible → ajouter 10 dB d'atténuation
+  ├─ niveau baisse de 10 dB exactement → mesure saine 
+  ├─ niveau baisse de moins de 10 dB   → compression 
+  │     → augmenter l'atténuation jusqu'à retrouver Δ = 10 dB
+</code></pre>
+<blockquote class="blockquote">
+<p><strong>Règle d’or</strong> : sur un analyseur de spectre, l’atténuateur d’entrée n’est pas là pour “protéger l’entrée” seulement — il est l’outil principal pour <strong>garantir la linéarité de la mesure</strong>. Un signal bien mesuré est un signal mesuré en zone linéaire, quitte à dégrader le plancher de bruit.</p>
+</blockquote>
+</section>
+</section>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button', {
+    text: function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+  });
+  clipboard.on('success', function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  });
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      // TODO in 1.5, we should make sure this works without a callout special case
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -1,0 +1,282 @@
+# Annexe — Vérifier la calibration d'un VNA
+
+> **Objectif de cette annexe** : après avoir réalisé une calibration SOLT, comment s'assurer qu'elle est valide avant de mesurer le DUT ?
+> Les méthodes sont présentées de la plus rapide/simple à la plus rigoureuse.
+
+---
+
+## Partie 1 — Vérification en réflexion seule ($S_{11}$)
+
+Ces méthodes s'appliquent lorsqu'on ne mesure qu'un seul port, par exemple pour une adaptation d'antenne, une impédance d'entrée ou un ROS.
+Elles supposent qu'une calibration 1 port (SOL : Short–Open–Load) a été effectuée et que le plan de référence a bien été établi au bout des câbles de mesure.
+
+---
+
+### Méthode 1.1 — Reconnexion des étalons Short et Open  ~30 s
+
+**Principe.** On reconnecte les étalons qui ont servi à calibrer et on vérifie que le VNA leur attribue une réponse cohérente avec leur comportement théorique.
+
+**Procédure :**
+
+1. Sans déplacer ni toucher les câbles, connecter l'étalon **Short** (court-circuit) au port 1.
+2. Lire la valeur de $|S_{11}|$ en dB et la phase affichée.
+3. Déconnecter et connecter l'étalon **Open** (circuit ouvert).
+4. Lire à nouveau $|S_{11}|$ et la phase.
+
+**Valeurs attendues :**
+
+| Étalon | $|S_{11}|$ attendu (dB) | Phase attendue |
+|---|---|---|
+| Short (court-circuit) | $\approx 0\ \text{dB}$ | $180° \pm 2°$ |
+| Open (circuit ouvert) | $\approx 0\ \text{dB}$ | $0° \pm 2°$ |
+
+**Interprétation :**
+
+- $|S_{11}| \approx 0\ \text{dB}$ et phase cohérente avec l'étalon sur la bande utile → calibration cohérente.
+- $|S_{11}| < -1\ \text{dB}$ → câble endommagé, connecteur défectueux ou mauvais contact.
+- Décalage de phase $> 5°$ → le plan de référence a bougé (câble déplacé après calibration).
+
+> **Limite principale :** on utilise les mêmes étalons que ceux qui ont servi à calibrer. Une erreur qui aurait affecté la calibration (étalon dégradé) reste invisible.
+
+---
+
+### Méthode 1.2 — Mesure de la charge adaptée (Load 50 Ω)  ~1 min
+
+**Principe.** C'est la méthode quantitative la plus utile pour $S_{11}$. La valeur mesurée sur la charge renseigne surtout sur la **directivité résiduelle** du système après calibration — un indicateur chiffré de la qualité de la calibration.
+
+**Procédure :**
+
+1. Connecter l'étalon **Load** (charge 50 Ω) au port 1.
+2. Lire la valeur de $|S_{11}|$ en dB sur toute la bande de fréquences.
+
+**Valeurs de référence :**
+
+| Instrument | Directivité résiduelle typique | Interprétation |
+|---|---|---|
+| VNA de laboratoire (Keysight, R&S) | $< -40\ \text{dB}$ | Excellente calibration |
+| VNA entrée de gamme | $-30$ à $-40\ \text{dB}$ | Calibration correcte |
+| NanoVNA | $-25$ à $-35\ \text{dB}$ | Correct pour cet appareil |
+| Tout instrument — seuil d'alerte | $> -25\ \text{dB}$ | Calibration suspecte : recalibrer |
+
+**Interprétation physique.** Si la charge idéale 50 Ω mesure $-35\ \text{dB}$, toute mesure de $S_{11}$ sur un DUT dont la réflexion est du même ordre de grandeur sera dominée par l'erreur résiduelle.
+
+> **Limite principale :** on utilise l'étalon Load du même kit. Si cette charge Load est elle-même légèrement dégradée, la directivité mesurée peut être trop optimiste.
+
+---
+
+### Méthode 1.3 — Vérification sur le diagramme de Smith  ~30 s
+
+**Principe.** Contrôle visuel immédiat. Les trois étalons SOL ont des positions attendues et bien identifiées sur le diagramme de Smith.
+
+**Procédure :**
+
+1. Afficher $S_{11}$ au format **Diagramme de Smith** sur le VNA.
+2. Connecter successivement Short, Open, Load et observer la position de chaque point.
+
+**Positions attendues :**
+
+| Étalon | Position sur le diagramme de Smith | Signe d'anomalie |
+|---|---|---|
+| Short | Bord gauche — sur le cercle externe | Point diffus, éloigné du bord ou spirale → plan de référence décalé |
+| Open | Bord droit — sur le cercle externe | Idem |
+| Load | Centre proche de $\Gamma = 0$ | Point décalé du centre → directivité résiduelle élevée |
+
+Le coefficient de réflexion complexe vaut :
+
+$$
+\Gamma = \frac{Z_{\text{DUT}} - Z_0}{Z_{\text{DUT}} + Z_0}
+$$
+
+avec $Z_0 = 50\ \Omega$. Une **spirale** autour du point attendu (qui tourne avec la fréquence) trahit souvent une longueur électrique résiduelle non compensée, c'est-à-dire un plan de référence décalé.
+
+> **Limite principale :** lecture qualitative, non quantifiable directement. La directivité résiduelle n'est pas lisible numériquement sur cette représentation.
+
+---
+
+### Méthode 1.4 — Mesure d'un DUT de référence indépendant  2 à 5 min
+
+**Principe.** On utilise un composant dont les caractéristiques $S_{11}$ sont connues *a priori* et qui est **indépendant du kit d'étalonnage**. C'est l'une des méthodes 1 port les plus utiles pour détecter une erreur dans le kit.
+
+**Exemples de DUT de référence :**
+
+| DUT de référence | $S_{11}$ attendu | Usage |
+|---|---|---|
+| Charge 50 Ω de précision (kit différent) | $< -40\ \text{dB}$ | Confirme la directivité résiduelle indépendamment |
+| Atténuateur 6 dB certifié (en réflexion) | $< -30\ \text{dB}$ | Vérifie l'adaptation résiduelle |
+
+> **Limite principale :** nécessite de disposer d'un composant de référence certifié, distinct du kit utilisé pour calibrer.
+
+---
+
+## Partie 2 — Vérification de la calibration complète (4 paramètres S)
+
+Ces méthodes s'appliquent après une **calibration 2 ports SOLT complète**, avant de mesurer un quadripôle ($S_{11}$, $S_{21}$, $S_{12}$, $S_{22}$). Les méthodes de la partie 1 restent valables pour les deux ports séparément.
+
+---
+
+### Méthode 2.1 — Traversée directe (Through)  1 à 2 min
+
+**Principe.** On connecte les deux ports directement entre eux et on vérifie que les 4 paramètres S correspondent à une traversée idéale sans pertes.
+
+**Procédure :**
+
+1. Après la calibration, connecter directement les deux ports entre eux (traversée directe).
+2. Relever $S_{11}$, $S_{21}$, $S_{12}$, $S_{22}$ sur toute la bande.
+
+**Valeurs attendues pour une traversée idéale :**
+
+| Paramètre | Valeur attendue | Tolérance pratique |
+|---|---|---|
+| $S_{21}$ (transmission) | $\approx 0\ \text{dB}$ | $\pm 0{,}5\ \text{dB}$ |
+| $S_{12}$ (transmission inverse) | $\approx 0\ \text{dB}$ | $\pm 0{,}5\ \text{dB}$ |
+| $S_{11}$ (réflexion port 1) | $< -30\ \text{dB}$ | $< -25\ \text{dB}$ acceptable |
+| $S_{22}$ (réflexion port 2) | $< -30\ \text{dB}$ | $< -25\ \text{dB}$ acceptable |
+| Phase de $S_{21}$ | Linéaire avec $f$ | Pas de rupture de phase |
+
+En exprimant $S_{21}$ en valeur linéaire, la perte d'insertion résiduelle vaut :
+
+$$
+IL_{\text{résiduel}} = -20 \log_{10}(|S_{21}|)
+\quad \text{doit être} < 0{,}5\ \text{dB}
+$$
+
+**Erreurs types et causes :**
+
+| Symptôme | Cause probable | Action |
+|---|---|---|
+| $S_{21} < -1\ \text{dB}$ sur toute la bande | Mauvais contact au connecteur Through | Revérifier le connecteur, recalibrer |
+| Ondulations (*ripple*) sur $S_{21}$ | Câble déplacé après calibration | Recalibrer sans toucher les câbles |
+| $S_{11}$ ou $S_{22} > -20\ \text{dB}$ | Kit dégradé, mauvaise adaptation résiduelle | Inspecter les étalons, recalibrer |
+| Phase de $S_{21}$ non linéaire | Connexion intermittente | Inspecter et remplacer le câble |
+
+> **Limite principale :** on utilise le même Through qu'à la calibration. Une erreur sur l'étalon Through lui-même ne sera pas détectée.
+
+---
+
+### Méthode 2.2 — Vérification de la réciprocité ($S_{21}$ vs $S_{12}$)  ~1 min
+
+**Principe.** Tout composant **passif** linéaire et réciproque vérifie, en première approximation :
+
+$$
+S_{21} = S_{12}
+$$
+
+comme grandeurs complexes, à l'incertitude de mesure près. Cette propriété découle du théorème de réciprocité de Lorentz pour les milieux linéaires passifs.
+
+**Procédure :**
+
+1. Mesurer le DUT normalement (quadripôle passif).
+2. Afficher simultanément $|S_{21}|$ et $|S_{12}|$ sur le même graphique (amplitude et phase).
+3. Comparer les deux courbes.
+
+**Critères d'interprétation :**
+
+$$
+\left| |S_{21}| - |S_{12}| \right| < 0{,}2\ \text{dB}
+\quad \text{et} \quad
+|\angle S_{21} - \angle S_{12}| < 3°
+$$
+
+→ calibration 2 ports cohérente pour un DUT passif.
+
+Si l'écart dépasse $0{,}5\ \text{dB}$ ou $5°$ en phase, la calibration est asymétrique : un des deux ports est moins bien calibré que l'autre.
+
+> **Important :** cette méthode n'est valable que pour un DUT **passif** (câble, filtre, atténuateur). Un amplificateur ou un isolateur ne sont pas réciproques par nature — $S_{12} \neq S_{21}$ est alors attendu et ne signifie pas une erreur de calibration.
+
+> **Avantage principal :** ne nécessite aucun accessoire supplémentaire, applicable directement sur la mesure du DUT.
+
+---
+
+### Méthode 2.3 — Atténuateur certifié comme DUT de référence  3 à 5 min
+
+**Principe.** On utilise un atténuateur de précision certifié (valeur connue et traçable) comme DUT indépendant du kit de calibration.
+
+**Procédure :**
+
+1. Connecter un atténuateur certifié (par exemple $10\ \text{dB}$) entre les deux ports.
+2. Mesurer les 4 paramètres S.
+3. Comparer aux valeurs certifiées.
+
+**Exemple — atténuateur $10\ \text{dB}$ symétrique :**
+
+| Paramètre | Valeur attendue | Tolérance |
+|---|---|---|
+| $S_{21}$ | $-10\ \text{dB}$ | $\pm 0{,}3\ \text{dB}$ |
+| $S_{12}$ | $-10\ \text{dB}$ | $\pm 0{,}3\ \text{dB}$ |
+| $S_{11}$ | $< -20\ \text{dB}$ | Dépend de l'atténuateur |
+| $S_{22}$ | $< -20\ \text{dB}$ | Dépend de l'atténuateur |
+
+L'erreur de transmission résiduelle mesurée est :
+
+$$
+\varepsilon_{S_{21}} = |S_{21}^{\text{mesuré}}| - |S_{21}^{\text{certifié}}|
+\quad \text{doit être} < 0{,}3\ \text{dB}
+$$
+
+Si cet écart dépasse $0{,}5\ \text{dB}$, la calibration en transmission est suspecte (erreur de réponse en fréquence non corrigée, étalon Through dégradé lors de la calibration).
+
+> **Avantage principal :** totalement indépendant du kit d'étalonnage, avec une valeur de référence traçable. Détecte une erreur que la méthode Through (2.1) ne verrait pas.
+
+> **Limite principale :** nécessite un atténuateur de précision certifié disponible au laboratoire.
+
+---
+
+### Méthode 2.4 — Kit de vérification certifié (*Verification Kit*)  5 à 15 min
+
+**Principe.** Un *verification kit* est un ensemble d'étalons distincts du kit de calibration, dont les paramètres S ont été mesurés et certifiés par le fabricant à l'usine. On compare les valeurs mesurées aux valeurs certifiées (fichiers Touchstone `.s1p` / `.s2p` fournis).
+
+**Procédure :**
+
+1. Après la calibration 2 ports avec le kit principal, mesurer chaque étalon du kit de vérification.
+2. Pour chaque étalon, relever les 4 paramètres S sur toute la bande.
+3. Charger les fichiers de référence certifiés et calculer les écarts.
+
+**Critères d'acceptation typiques (métrologie de laboratoire) :**
+
+| Paramètre | Critère d'acceptation | Si hors critère |
+|---|---|---|
+| $S_{11}$, $S_{22}$ | Écart $< 1\ \text{dB}$ | Recalibrer, inspecter les connecteurs |
+| $S_{21}$, $S_{12}$ | Écart $< 0{,}3\ \text{dB}$ | Recalibrer, vérifier câbles et étalon Through |
+| Phase de $S_{21}$, $S_{12}$ | Écart $< 5°$ | Plan de référence incorrect |
+
+L'écart global peut être exprimé par un **écart vectoriel complexe** entre la mesure et la référence :
+
+$$
+E_{ij} =
+\sqrt{
+\left( \text{Re}(S_{ij}^{\text{mes}}) - \text{Re}(S_{ij}^{\text{réf}}) \right)^2
++
+\left( \text{Im}(S_{ij}^{\text{mes}}) - \text{Im}(S_{ij}^{\text{réf}}) \right)^2
+}
+$$
+
+> **Avantage principal :** seule méthode offrant une vérification complètement indépendante et traçable métrologiquement. Obligatoire pour les mesures de production ou de certification.
+
+> **Limite principale :** nécessite un kit de vérification certifié (coûteux, typiquement quelques centaines à quelques milliers d'euros). Réservé aux environnements de métrologie ou de production.
+
+---
+
+## Synthèse — Tableau comparatif
+
+| Méthode | Paramètres vérifiés | Durée | Acce/ssoire requis | Indépendance vis-à-vis du kit | Usage recommandé |
+|---|---|---|---|---|---|
+| 1.1 Short / Open | $S_{11}$ (qualitatif) | 30 s | Étalons du kit | Non | Vérification rapide en début de mesure |
+| 1.2 Charge Load | $S_{11}$ (directivité) | 1 min | Étalon Load | Non | Quantification de la qualité de calibration |
+| 1.3 Diagramme de Smith | $S_{11}$ (visuel) | 30 s | Étalons du kit | Non | Diagnostic visuel rapide |
+| 1.4 DUT de référence 1 port | $S_{11}$ | 2–5 min | Charge/CC indépendant |  Partielle | Vérification indépendante du kit |
+| 2.1 Through direct | $S_{11}$, $S_{21}$, $S_{12}$, $S_{22}$ | 1–2 min | Étalon Through |  Non | Vérification globale avant toute mesure 2 ports |
+| 2.2 Réciprocité $S_{21} = S_{12}$ | $S_{21}$, $S_{12}$ (cohérence) | 1 min | Aucun |  Totale | Validation directement sur le DUT passif |
+| 2.3 Atténuateur certifié | $S_{21}$, $S_{12}$, $S_{11}$, $S_{22}$ | 3–5 min | Atténuateur certifié |  Totale | Vérification quantitative indépendante |
+| 2.4 Kit de vérification | $S_{11}$, $S_{21}$, $S_{12}$, $S_{22}$ | 5–15 min | Kit certifié séparé |  Totale + traçable | Métrologie, production, certification |
+
+---
+
+## Recommandation pratique
+
+En conditions de mesure, appliquer systématiquement dans cet ordre :
+
+1. **Méthodes 1.1 + 1.2** (Short/Open + Load) — 1 min — immédiatement après toute calibration.
+2. **Méthode 2.1** (Through direct) — 2 min — avant chaque mesure d'un quadripôle.
+3. **Méthode 2.2** (réciprocité) — 1 min — après la mesure du DUT passif, pour valider la cohérence.
+
+> **Règle d'or :** si une vérification échoue, **recalibrer** — ne pas tenter de corriger manuellement. Une recalibration prend 5 minutes ; invalider a posteriori toutes les mesures d'une séance coûte beaucoup plus cher.

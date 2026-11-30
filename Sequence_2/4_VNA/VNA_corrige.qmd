@@ -1,0 +1,408 @@
+---
+title: "Analyseur de Réseau Vectoriel (VNA) et bonnes pratiques en laboratoire hyperfréquence"
+lang: fr-FR
+author: "F. Daout"
+date: 06/18/2026
+date-format: long
+format:
+  revealjs: 
+    slide-number: true
+    chalkboard: 
+      boardmarkerWidth: 2
+      chalkWidth: 1
+      chalkEffect: 0.25
+    preview-links: auto
+    footer: "CFD - Mesures Hyperfréquences - 2026"
+    smaller: true
+    controls: true
+    scrollable: true
+    plugins:
+      - RevealChalkboard
+---
+
+# Mesures vectorielles : VNA (analyseur de réseau vectoriel)
+
+## Qu’est-ce qu’un Analyseur de Réseau Vectoriel ?
+
+**Un instrument qui mesure la réponse d’un dispositif (filtre, antenne, circuit, etc.) en amplitude et phase sur une gamme de fréquences.**
+
+-   Le VNA est un instrument qui caractérise la réponse d'un composant (DUT) en termes de réflexion et de transmission.
+-   Il ne mesure pas seulement le signal lui-même, mais comment le signal interagit avec le DUT.
+
+![](figures/VNAZNL.png){fig-align="center" height="200"}
+
+---
+
+### La grande différence avec l'analyseur de spectre : 
+
+-   Le VNA est un interrogateur actif : **il envoie un signal connu et mesure la réponse.**
+-   L'analyseur de spectre est un observateur passif : **il ne fait que regarder les signaux existants.**
+
+![](figures/VNA_12.png){fig-align="center" height="500"}
+
+## Pour faire quoi ?
+
+Le VNA est utilisé chaque fois qu'il faut caractériser le comportement RF d'un composant ou d'un circuit. Parmi les applications les plus courantes :
+
+-   **Mesure d'antennes** : fréquence de résonance, bande passante, adaptation ($S_{11}$).
+-   **Caractérisation de filtres** : bande passante, fréquences de coupure, perte d'insertion, rejection hors-bande ($S_{21}$).
+-   **Mesure de câbles et connecteurs** : pertes, désadaptations, longueur électrique.
+-   **Analyse de composants passifs** : inductances, condensateurs, transformateurs à haute fréquence.
+-   **Mesure d'impédance** : pour la conception de réseaux d'adaptation.
+
+> **Rappel important** : tous les systèmes RF fonctionnent avec une impédance de référence standard. La plus courante est **50 Ω** (électronique RF, défense, instrumentation). Les systèmes de distribution TV câblée utilisent **75 Ω**. Le VNA doit être calibré dans l'impédance du système mesuré — mélanger les deux fausse tous les résultats.
+
+![](figures/VNA_2.png){fig-align="center" height="400"}
+
+## Principe de fonctionnement
+
+### Le Principe "Vectoriel" 
+
+Un signal est dit **vectoriel** lorsqu'on connaît à la fois son **amplitude** et sa **phase**. Un simple voltmètre ou un wattmètre ne mesure que l'amplitude (scalaire). Le VNA, lui, mesure les deux.
+
+En pratique, le VNA contient un **récepteur cohérent** : il connaît la phase du signal qu'il émet, et compare la phase du signal reçu (réfléchi ou transmis) à cette référence. C'est cette cohérence qui permet de calculer des grandeurs complexes comme l'impédance ou le coefficient de réflexion.
+
+![](figures/VNA_4.png){fig-align="center" height="400"}
+
+---
+
+### Explication étape par étape : 
+
+![](figures/VNA_3.png){fig-align="center" height="300"}
+
+-   Le générateur balaye une plage de fréquences.
+-   L’appareil mesure l’amplitude et la phase du signal transmis et réfléchi.
+-   Affichage des paramètres $S$ sur graphique complexe.
+
+:::{.callout-note title="Rappel : les paramètres S (Scattering Parameters)" icon="false"}
+
+
+Définition des paramètres S (pour un quadripôle à 2 ports) :
+
+$$S_{ij} = \frac{\text{onde sortant du port } i}{\text{onde incidente sur le port } j}\bigg|_{\text{tous les autres ports chargés sur } Z_0}$$
+
+-   $S_{11}$ = onde réfléchie au port 1 / onde incidente au port 1 (port 2 chargé sur $Z_0$)
+-   $S_{21}$ = onde transmise au port 2 / onde incidente au port 1 (port 2 chargé sur $Z_0$)
+-   $S_{12}$ = onde transmise au port 1 / onde incidente au port 2 (port 1 chargé sur $Z_0$)
+-   $S_{22}$ = onde réfléchie au port 2 / onde incidente au port 2 (port 1 chargé sur $Z_0$)
+
+> **Point clé** : la condition *"tous les autres ports chargés sur $Z_0$"* est fondamentale. Mesurer $S_{11}$ avec le port 2 en circuit ouvert ne donne **pas** $S_{11}$ — c'est une erreur courante en TP.
+
+:::
+
+## Paramètres de réglage
+
+-   **Gamme de fréquences** (start/stop) : Adapter à l’objet à mesurer.
+-   **Nombre de points de mesure** : Plus il est élevé, meilleure est la résolution fréquentielle (attention : un nombre élevé allonge la durée du balayage).
+-   **Puissance d’émission** : S’assurer qu’elle est adaptée au dispositif testé (ne pas saturer un composant actif, ne pas dépasser la puissance admissible du DUT).
+
+![](figures/VNA_5.png){fig-align="center" height="400"}
+
+:::{.callout-note title="Rappel : la dynamique (Dynamic Range)" icon="false"}
+
+**Dynamique (Dynamic Range)** : c’est la plage entre le niveau du signal émis et le plancher de bruit du récepteur. Elle détermine la capacité à mesurer de fortes atténuations. Un VNA de laboratoire offre typiquement **100–120 dB** de dynamique ; le NanoVNA ~**70 dB**. Pour mesurer un filtre avec 80 dB de rejection, le NanoVNA ne suffira pas.
+
+:::
+
+## Calibration 
+
+Sans calibration, le VNA mesure **la réponse de tout le chemin de mesure** : câbles, connecteurs, coupleurs internes — et non celle du DUT seul. La calibration permet de déplacer mathématiquement le **plan de référence** jusqu'aux accès du DUT, en caractérisant puis en corrigeant les imperfections de l'instrument.
+
+![](figures/Calibrage.png){fig-align="center" height="400"}
+
+---
+
+## Erreurs de mesures
+
+La calibration corrige trois familles d'**erreurs systématiques** (reproductibles, donc corrigeables) :
+
+| Type d'erreur | Origine physique | Effet sur la mesure |
+|---|---|---|
+| **Erreur de directivité** | Le coupleur directionnel interne n'est pas parfait | Le signal réfléchi est "pollué" par une fuite du signal incident |
+| **Erreur d'adaptation de la source/charge** | Les ports du VNA ne présentent pas exactement $Z_0$ | Des réflexions multiples entre l'instrument et le DUT faussent la mesure |
+| **Erreur de réponse en fréquence** | Variation des pertes et déphasages dans les chemins de mesure | L'amplitude et la phase mesurées dérivent avec la fréquence |
+
+> Ces erreurs sont **déterministes** (stables dans le temps à température constante) — c'est pourquoi on peut les corriger par étalonnage. En revanche, les erreurs **aléatoires** (bruit, vibrations) ne sont pas corrigibles.
+
+![](figures/VNA_8.png){fig-align="center" height="300"}
+
+---
+
+## Plan de mesure (de référence)
+
+Le **plan de référence** est le plan physique de référence de phase. Concrètement, c'est l'endroit où vous avez connecté les étalons (court-circuit, circuit ouvert, charge) lors de la calibration.
+
+**Conséquence pratique** : si vous calibrez avec des câbles, puis retirez ces câbles pour connecter directement le DUT, votre plan de référence ne correspond plus à l'accès du DUT — les mesures seront fausses. Il faut toujours :
+
+-   calibrer **avec** les câbles qui seront utilisés pendant la mesure,
+-   ne **pas** modifier le montage entre la calibration et la mesure.
+
+Si un câble ou accessoire doit être ajouté **après** la calibration, le VNA propose la fonction **"Port Extension"** : elle décale mathématiquement le plan de référence d'une longueur électrique équivalente à l'élément ajouté.
+
+![](figures/VNA_9.png){fig-align="center" height="350"}
+
+---
+
+## Méthodes de calibration
+
+Il existe plusieurs méthodes d'étalonnage selon le nombre de ports et la précision requise. La plus courante est **SOLT** (aussi notée **TOSM** dans la littérature francophone) :
+
+-   **S**hort / **O**pen / **L**oad / **T**hrough (Court-circuit / Circuit ouvert / Charge / Traversée)
+
+D'autres méthodes existent pour des applications plus avancées : TRL (Through-Reflect-Line), LRM, etc. — elles ne nécessitent pas de connaître précisément les étalons, ce qui est avantageux à très haute fréquence.
+
+![](figures/VNA_10.png){fig-align="center" height="380"}
+
+## Étalon SOLT (TOSM)
+
+Chaque étalon de la méthode SOLT a un comportement électromagnétique connu et défini :
+
+| Étalon | Comportement | Coefficient de réflexion $\Gamma$ |
+|---|---|---|
+| **Short** (Court-circuit) | Réflexion totale, signal renvoyé **en opposition de phase** (180°) | $\Gamma = -1$ |
+| **Open** (Circuit ouvert) | Réflexion totale, signal renvoyé **en phase** (0°) | $\Gamma = +1$ |
+| **Load** (Charge adaptée 50 Ω) | Absorption totale, aucune réflexion | $\Gamma = 0$ |
+| **Through** (Traversée directe) | Connexion directe des deux ports — calibre la transmission | $|S_{21}| = 1$, $\angle S_{21} = 0°$ |
+
+> Ces quatre mesures permettent au VNA de résoudre les inconnues de son modèle d'erreur et de calculer les corrections à appliquer à toutes les mesures suivantes.
+
+![](figures/VNA_11.png){fig-align="center" height="300"}
+
+## Manipulation pratique pas à pas
+
+![](figures/VNA_6.png){fig-align="center" height="500"}
+
+1.  Allumer l’analyseur et effectuer un preset.
+2.  Régler la bande de fréquence, le nombre de points et la puissance.
+3.  Connecter le dispositif (câble, antenne, DUT).
+4.  Effectuer l'étalonnage (calibration) : 
+    1.  Déconnecter le DUT
+    2.  Réaliser la calibration
+5.  Réaliser la mesure
+    1.  Reconnecter le DUT
+    2.  Observer les courbes $S_{11}$, $S_{21}$, $S_{12}$ et $S_{22}$ .
+    3.  Utiliser les marqueurs pour analyser le comportement du DUT.
+6.  Sauvegarder vos mesures
+    -   par des captures d'écran
+    -   en sauvegardant les paramètres S au format Touchstone (.s1p ou .s2p)
+
+<!-- ![](figures/VNA_7.png){fig-align="center" height="600"} -->
+
+# Démonstration
+
+## NanoVNA
+
+Le NanoVNA est un VNA bas coût utilisé ici à des fins de démonstration. Il permet d'illustrer les principes de mesure de manière accessible.
+
+**Limitations importantes à connaître** (par rapport aux VNA de laboratoire) :
+
+-   **Dynamique limitée** : ~70 dB contre 100–120 dB sur un appareil professionnel → ne peut pas mesurer des filtres très sélectifs ou des pertes importantes.
+-   **Plage de fréquences restreinte** : selon la version, 50 kHz–900 MHz ou jusqu'à ~3 GHz.
+-   **Pas de correction complete du port 2**.
+
+> En laboratoire ou en mesure de production, on utilise des instruments calibrés et tracés (Keysight, Rohde & Schwarz, Anritsu). Le NanoVNA est un excellent outil pédagogique, mais ses résultats ne remplacent pas une mesure de laboratoire.
+
+![](figures/Dem_VNA_1.png){fig-align="center" height="400"}
+
+## Mesure d'une antenne "spider"
+
+:::: {.columns}
+
+::: {.column width="40%"}
+<br>
+<br>
+<br>
+![](figures/Dem_spider_1.png){fig-align="center" height="300"}
+:::
+
+::: {.column width="60%"}
+![](figures/Dem_spider_2.png){fig-align="center" height="600"}
+:::
+
+::::
+
+## Mesure avec une antenne boîte à T
+
+:::: {.columns}
+
+::: {.column width="40%"}
+<br>
+<br>
+<br>
+![](figures/Dem_T_1.png){fig-align="center" height="300"}
+:::
+
+::: {.column width="60%"}
+![](figures/Dem_T_2.png){fig-align="center" height="600"}
+:::
+
+::::
+
+## Mesure d'une antenne imprimée
+
+:::: {.columns}
+
+::: {.column width="40%"}
+<br>
+<br>
+<br>
+![](figures/Dem_patch_1.png){fig-align="center" height="300"}
+:::
+
+::: {.column width="60%"}
+![](figures/DEm_patch_2.png){fig-align="center" height="600"}
+:::
+
+::::
+
+## Une autre application : Mesure d’un filtre RF
+
+
+### Scénario réel : 
+
+-   « Mesurer si un filtre "atténue bien" hors de la bande utile. Observer $S_{21}$ pour la transmission, $S_{11}$ pour la réflexion. »
+
+![](figures/VNA_13.png){fig-align="center" height="400"}
+
+**Équation complémentaire :**
+
+Perte d’insertion (Insertion Loss) :
+
+$$
+IL = -20\log_{10}(|S_{21}|) \quad \text{avec } |S_{21}| \text{ en valeur linéaire (sans unité, } 0 < |S_{21}| \leq 1\text{)}
+$$
+
+> **Convention** : $IL$ est positive quand il y a atténuation (ex. : $|S_{21}| = 0{,}5 \Rightarrow IL = 6\ \text{dB}$). Attention : l’affichage du VNA donne souvent $S_{21}$ directement **en dB**, qui est alors négatif (ex. : $-6\ \text{dB}$). Ne pas confondre les deux notations : $IL = -S_{21}[\text{dB}]$.
+
+## Pièges courants et bonnes pratiques
+
+-   Toujours calibrer AVANT la mesure.
+-   Vérifiez votre calibration
+-   Utilisez des câbles et connecteurs de bonne qualité
+-   Utilisez une clé dynamométrique pour serrer les connecteurs
+-   Évitez de déplacer les câbles entre la mesure et la calibration.
+-   Ne pas modifier la bande de fréquence entre la calibration et la mesure
+-   Penser à enregistrer ses résultats pour le rapport !
+
+### Résumé et conseils clés
+
+-   Commencer par une calibration simple (Open-Short-Load-Thru).
+-   Utiliser les marqueurs pour extraire les paramètres clefs (fréquence de coupure, résonance, perte).
+-   **Documenter chaque mesure par une capture d'écran et une photographie de votre montage.**
+
+<br>
+
+::: {.content-visible when-format="html"}
+
+**Annexe** — [Vérifier la calibration d'un VNA](Annexe_verification_calibration_vna.html){target="_blank"}
+
+:::
+
+# Bonnes Pratiques en Laboratoire Hyperfréquence  
+   
+
+## Manipulation des Câbles et Connecteurs
+
+### Problématique
+En hyperfréquence, **chaque discontinuité** (connecteur mal vissé, câble plié, usure mécanique) introduit 
+
+- des **réflexions parasites** (↑ $|\Gamma|$),
+- des **pertes supplémentaires** (↑ insertion loss),
+- des **instabilités de phase** (problématique pour les mesures vectorielles).
+
+### Bonnes pratiques
+
+- Utiliser un **couple de serrage adapté** .
+- Éviter les **plis serrés** ou les **torsions** des câbles coaxiaux.
+- Inspecter visuellement les connecteurs (oxydation, broches tordues).
+- Ne **jamais forcer** un connecteur.
+
+---
+
+### Exemple
+
+![](figures/P3_connecteur_1.png){fig-align="center" height="800"}
+
+<!-- figures extraites de https://www.microwaves101.com/encyclopedias/bad-rf-connector -->
+
+
+## Gestion des pertes et désadaptations
+
+### Impact des pertes
+Les pertes dans les câbles et accessoires :
+
+- réduisent la **puissance mesurée**,
+- dégradent le **rapport signal/bruit (SNR)**,
+- faussent les **paramètres S** si non corrigées.
+
+> **Exemple** : Un câble SMA de 1 m à 2,45 GHz peut introduire **0,2 à 1 dB** de perte selon sa qualité (câble de laboratoire semi-rigide RG-405 : ~0,2 dB/m ; câble flexible de qualité courante : 0,5 à 1 dB/m). Les pertes croissent approximativement en $\sqrt{f}$ avec la fréquence.
+
+### Solutions
+- **Minimiser la longueur** des câbles de test.
+- Utiliser des câbles **semi-rigides** ou **faible perte** pour les fréquences > 2 GHz.
+- **Compenser** les pertes via :
+  - la fonction **"Port Extension"** du VNA,
+  - ou une **calibration au plan de référence** du DUT.
+
+---
+
+### Effet des désadaptations
+
+![](figures/P3_cordons_1.png){fig-align="center" height="700"}
+
+<!-- figure extraite de https://www.microwaves101.com/encyclopedias/cable-length-rule-of-thumb -->
+
+- Éviter les adaptateurs 
+- Respecter la bande de fréquence
+- Utiliser un couple de serrage adapté
+
+
+
+## Blindage
+
+### Pourquoi c’est critique ?
+À haute fréquence, les signaux rayonnent facilement → **diaphonie**, **interférences**, **mesures instables**.
+
+### Recommandations
+- Travailler dans une **zone dédiée RF** (table mise à la terre).
+- Utiliser des **boîtiers blindés** pour les circuits sensibles.
+- Utiliser des **filtres de ligne** ou **ferrites** sur les alimentations.
+
+![](figures/P3_blindage.png){fig-align="center" height="300"}
+
+<!-- figure extraite de https://www.viasion.com/fr/blog/what-is-pcb-shielding-and-why-is-it-necessary/ -->
+
+## Utilisation de composants passifs 
+
+| Composant       | Fonction principale                                  | Cas d’usage typique                          |
+|------------------|------------------------------------------------------|----------------------------------------------|
+| **Atténuateur**  | Protéger l’entrée du VNA/SA, améliorer l’adaptation | Mesure de signaux forts (> 0 dBm)            |
+| **Isolateur**    | Bloquer les ondes réfléchies vers la source         | Protection de générateurs ou amplis          |
+| **Circulateur**  | Diriger la puissance dans un sens spécifique        | Systèmes radar, duplexeurs                   |
+
+
+
+## Étalonnage Périodique et Traçabilité
+
+### Rappel fondamental
+> **« Une mesure non calibrée n’est pas une mesure — c’est une observation. »**
+
+### Bonnes pratiques
+- **Recalibrer** le VNA :
+  - après changement de **température** > 5 °C,
+  - après changement de **câble ou accessoire**,
+  - toutes les **2–4 heures** en environnement instable.
+- Conserver un **journal de calibration** (date, kit utilisé, température).
+- Pour les mesures critiques, utiliser des **kits traçables** (ex. Keysight 85033E, calibrés par un laboratoire accrédité COFRAC/ISO 17025).
+
+
+## Checklist des Bonnes Pratiques
+
+* **Connectique** : Couple correct, pas de dommage, pas de torsion  
+* **Câblage** : Câbles courts, faible perte, inspectés   
+* **Accessoires** : Atténuateurs/isolateurs si nécessaire  
+* **Calibrage** : Toujours calibré au plan du DUT, traçabilité assurée  
+
+
+
+

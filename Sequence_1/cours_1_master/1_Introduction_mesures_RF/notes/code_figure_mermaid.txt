@@ -1,0 +1,12 @@
+%% https://mermaid.live/edit
+graph LR
+  A[Générateur<br/>50Ω, 1-8GHz] --> B[Ligne de transmission<br/>45Ω, 0.2m]
+  B --> C[Charge<br/>75Ω]
+
+  %% Centrage du texte dans les nœuds
+  style A text-align:center
+  style B text-align:center
+   style C text-align:center
+
+  style A fill:#f9f,stroke:#333,stroke-width:2px
+  style C fill:#ccf,stroke:#333,stroke-width:2px

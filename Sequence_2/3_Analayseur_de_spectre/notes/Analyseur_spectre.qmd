@@ -1,0 +1,444 @@
+---
+title: "Analyseur de spectre - Principe et architecture "
+lang: fr-FR
+author: "F. Daout"
+date: 06/18/2026
+date-format: long
+format:
+  revealjs: 
+    slide-number: true
+    chalkboard: 
+      boardmarkerWidth: 2
+      chalkWidth: 1
+      chalkEffect: 0.25
+    preview-links: auto
+    footer: "CFD - Mesures Hyperfréquences - 2026"
+    smaller: true
+    controls: true
+    scrollable: true
+    plugins:
+      - RevealChalkboard
+---
+
+# Objectifs de la section
+
+> *« L’analyseur de spectre est l’instrument le plus utilisé en hyperfréquence — mais aussi le plus mal compris. »*  
+> — **Keysight Technologies**, *Spectrum Analysis Basics*
+
+À l’issue de cette section, vous serez capable de :
+
+* Expliquer le **principe fondamental** d’un analyseur de spectre (AS),
+* Identifier les **architectures principales**,
+* Interpréter les **paramètres clés** : Fc, SPAN, Ref. Lev., RBW, VBW, DANL,... 
+
+
+## Qu’est-ce qu’un analyseur de spectre 
+
+* Un **analyseur de spectre** est un instrument qui **mesure la puissance d’un signal en fonction de la fréquence**.
+
+* Contrairement à un oscilloscope (domaine temporel), il opère dans le **domaine fréquentiel**. 
+
+* Il ne fournit **pas la phase** → c’est un instrument **scalaire**.
+
+![](figures/Pres_AS_1.png){fig-align="center" height="700"}
+
+
+## Architecture superhétérodyne – Blocs clés
+
+![](figures/pres_AS_2.png){fig-align="center" height="600"}
+
+- **Atténuateur d’entrée** : protège le mélangeur, ajuste le niveau.
+- **Mélangeur** : non-linéaire → crée $f_{IF} = |f_{RF} - f_{LO}|$.
+- **Filtre IF** : définit la **bande passante de résolution (RBW)**.
+- **Détecteur** : convertit le signal IF en tension DC proportionnelle à la puissance.
+- **Filtre vidéo (VBW)** : lisse l’affichage (pas de résolution fréquentielle !).
+
+> *« Le mélangeur est le cœur — et la faiblesse — de l’analyseur de spectre. »*
+
+## Paramètres fréquentiels : Fc & SPAN
+
+### Center frequency (Fc) 
+
+:::: {.columns}
+
+::: {.column width="60%"}
+
+![](figures/fc.png){fig-align="center" height="600"}
+
+:::
+
+::: {.column width="40%"}
+<br>
+<br>
+<br>
+La « **Center Frequency** » (fréquence centrale) sur un analyseur de spectre est la fréquence qui se situe exactement au milieu de l'axe horizontal (fréquences) affiché à l'écran. C'est la fréquence autour de laquelle la plage de fréquences (le Span) que vous visualisez est centrée.
+:::
+
+::::
+
+### SPAN
+
+* Le « Span » sur un analyseur de spectre représente la largeur de la plage de fréquences que l'analyseur affiche à l'écran. En d'autres termes, il définit l'étendue du spectre que vous êtes en train de visualiser.
+
+![](figures/SPAN.png){fig-align="center" height="500"}
+
+## Puissance max. : Ref. Lev.
+
+:::: {.columns}
+
+::: {.column width="60%"}
+![](figures/Ref_lev.png){fig-align="center" height="600"}
+:::
+
+::: {.column width="40%"}
+<br>
+<br>
+Paramètre défini par l'utilisateur qui indique à l'analyseur le niveau supérieur à afficher pour le signal.
+<br>
+<br>
+<br>
+* **Attention** au choix du Ref. Lev. → connaître la puissance sur la bande de l’analyseur de spectre (et pas seulement sur le SPAN).
+:::
+
+::::
+
+## Paramètres essentiels – RBW & VBW
+
+### Bande passante de résolution (**RBW**)
+- Largeur du filtre IF.
+- Plus RBW est **petit**, plus la **résolution fréquentielle** est fine… mais le **temps de balayage augmente** :
+  $$
+  T_{\text{scan}} \propto \frac{\text{Span}}{\text{RBW.VBW}}
+  $$
+
+![](figures/pres_AS_3.png){fig-align="center" height="500"}
+
+**Attention au choix du RBW**
+
+![](figures/pres_AS_4.png){fig-align="center" height="500"}
+
+### Bande passante vidéo (**VBW**)
+- Filtre **après détection** → réduit les ondulations du **bruit aléatoire**.
+- Ne change **pas la résolution**, seulement l’**apparence** du trace.
+
+![](figures/pres_AS_5.png){fig-align="center" height="400"}
+
+> **Règle pratique** : généralement  
+> - RBW ≤ 1/10 de l’espacement spectral à résoudre.  
+> - VBW ≤ RBW pour lisser sans masquer les crêtes (VBW = RBW/10).
+
+
+## Sensibilité et dynamique
+
+### Plancher de bruit (**DANL** – Displayed Average Noise Level)
+- Niveau minimal détectable.
+- À température ambiante (290 K) :
+  $$
+  P_n = -174\ \text{dBm/Hz} + 10\log_{10}(\text{RBW}) + \text{Facteur de bruit}
+  $$
+  Exemple : RBW = 1 kHz → $P_n \approx -144$ dBm (si NF = 0 dB).
+
+  ![[Schéma montrant le plancher de bruit d’un analyseur de spectre avec différentes RBW.](https://www.rohde-schwarz.com/us/products/test-and-measurement/essentials-test-equipment/spectrum-analyzers/understanding-basic-spectrum-analyzer-operation_256005.html)](figures/noise_AS.png){fig-align="center" height="500"}
+
+<!--
+## Modes de détection
+
+Le détecteur choisit **quelle valeur** afficher pour chaque point de fréquence :
+
+| Mode | Utilisation typique |
+|------|---------------------|
+| **Peak** | Signaux transitoires, pics d’intermodulation |
+| **Sample** | Signaux aléatoires (bruit), rapide |
+| **Average** | Mesure de puissance moyenne (bruit, signaux modulés) |
+| **RMS** | Puissance vraie (signaux complexes, OFDM) |
+| **Min/Max Hold** | Surveillance d’événements rares |
+ -->
+
+## Limites et artefacts courants
+
+- **Signaux hors bande** : peuvent se replier (images) si le filtre d’entrée est insuffisant.
+- **Harmoniques du LO (Oscillateur Local)** : créent des faux signaux.
+- **Compression** : si atténuation d’entrée trop faible → distorsion.
+- **RBW trop large** : masque des signaux proches en fréquences → **fausse interprétation**.
+
+**Bonnes pratiques** :
+
+- Toujours commencer avec **atténuation automatique** ou ≥ 10 dB.
+- Réduire RBW progressivement.
+- Vérifier la stabilité de la trace avec VBW.
+
+## Résumé visuel – Ce qu’il faut retenir
+
+| Concept | Symbole / Formule | Importance |
+|--------|-------------------|-----------|
+| Architecture | Superhétérodyne | Standard industriel |
+| SPAN | Bande de fréquence visualisée |  ≠ de la bande d’acquisition |
+| Ref. Lev | Puissance max. sur l'écran | P < Ref. Lev |
+| RBW | $\downarrow$ → meilleure résolution | Contrôle finesse spectrale |
+| VBW | Généralement VBW = RBW/10 | lisse la trace |
+| DANL | $-174 + 10\log_{10}(\text{RBW}) + \text{NF}$ | Limite inférieure |
+
+
+# Démonstration / Étude de cas : lecture d’un spectrogramme
+
+*(30 minutes – Partie 4)*
+
+## Objectifs de la démonstration
+
+> *« Voir, c’est comprendre. Mesurer, c’est confirmer. »*  
+> — **Heinrich Hertz**, pionnier des ondes électromagnétiques
+
+À l’issue de cette étude de cas, vous saurez :
+
+* **Interpréter un spectrogramme** d’un signal,
+* **Identifier** les composantes clés : porteuse, harmoniques, bruit,
+* Appliquer les **bonnes pratiques** (RBW, VBW, atténuation,...),
+* **Diagnostiquer** une mesure suspecte.
+
+## Contexte de la démonstration
+
+:::{.callout-tip title="Scénario" icon="false"}
+  
+Vous recevez un signal RF à 800MHz (ex : émetteur ou oscillateur local).  
+Votre mission : **valider sa pureté spectrale** à l’aide d’un analyseur de spectre.
+
+:::
+
+:::{.callout-note title="Équipement simulé" icon="false"}
+
+- Analyseur de spectre (R&S FSP3),
+- Générateur de signaux ,
+- Câble SMA de 30 cm,
+- Atténuateur 10 dB (pour protection) et DC Block.
+
+:::
+
+![Montage proposé](figures/montage_AS.png){fig-align="center" height="400"}
+
+## Preset - Générateur 800MHz RF OFF
+
+![](figures/DemoAS_cas0.png){fig-align="center" height="600"}
+
+**Observations** :
+
+  * Aucun signal visible.
+  * Plancher de bruit : -55 dBm
+
+**Première conclusion** : la sensibilité de l'analyseur de spectre est de -55 dBm avec un RSB = 0 dB. **Un signal plus faible que -55 dBm ne sera pas détecté**.
+
+## Générateur 800 MHz ON
+
+![](figures/demo_cas1.png){fig-align="center" height="600"}
+
+**Observations** :
+
+  * Pic principal à **800 MHz** → puissance 0 dBm,
+  * Un harmonique visible à **1.6 GHz** (2e) avec une différence de 35 dBc,
+  * Plancher de bruit à ≈ **–55 dBm** (RBW = 10 MHz),
+  * Aucun autre émetteur visible dans la bande d'acquisition de l'analyseur de spectre .
+
+**Première conclusion** : le signal est **dominant**, mais les harmoniques doivent être quantifiées.
+
+## Mesure du signal 800 MHz
+
+:::: {.columns}
+
+::: {.column width="80%"}
+
+![](figures/Demo1_cas1_1.png){fig-align="center" height="600"}
+
+:::
+
+::: {.column width="20%"}
+<br>
+<br>
+<br>
+<br>
+
+
+Influence du : 
+
+* Ref. Lev.
+* SPAN
+* RBW
+* VBW
+* Att.
+
+
+
+:::
+
+::::
+
+**Réglages** :
+
+| Fréquence centrale | SPAN | Ref. Lev. | Att. | RWB | VBW |
+|--------------------|------|-----------|------|-----|-----|
+| 800 MHz | 50 MHz | 10 dBm | 20 dB | 300 kHz | 10 kHz |
+
+
+**Analyse** : La raie présente à 800 MHz, avec une puissance de 0 dBm, laisse penser qu'il s'agit d'une onde CW. Un SPAN plus faible (100 kHz) et une résolution RBW de 100 Hz devraient confirmer ce fait.
+
+##  Mesure des harmoniques
+
+**Harmonique 2 (H2)**
+
+![](figures/DemoCAS1_2.png){fig-align="center" height="600"}
+
+**Harmonique 3 (H3)**
+
+![](figures/DemoCAS1_3.png){fig-align="center" height="600"}
+
+**Réglages** :
+
+| Fréquence centrale | SPAN | Ref. Lev. | Att. | RWB | VBW |
+|--------------------|------|-----------|------|-----|-----|
+| H2: 1600 MHz | 50 MHz | 10 dBm | 20 dB | 300 kHz | 10 kHz |
+| H3: 2400 MHz | 50 MHz | 10 dBm | 20 dB | 300 kHz | 10 kHz |
+
+**Résultat** :
+
+  * Harmonique 2 à **–35 dBc** (35 dB en dessous de la porteuse),
+  * Harmonique 3 à **-55 dBc** 
+  * Spécification typique : < **-30 dBc** → **conforme**.
+
+
+**Action corrective** (si besoin) : ajouter un filtre passe-bas.
+
+## Analyse d'un spectre
+
+:::: {.columns}
+
+::: {.column width="60%"}
+
+![](figures/analyse_AS_1.png){fig-align="center" height="500"}
+
+:::
+
+::: {.column width="40%"}
+### Déterminer : 
+
+1. La sensibilité de l'analyseur de spectre,
+2. La puissance maximale que l'on peut mesurer,
+3. Le type du signal mesurée,
+4. La puissance totale du signal (dBm et W) 
+5. L'expression mathématique de ce signal (expression temporelle)
+
+:::
+
+::::
+
+## Signal deux tons 
+
+![](figures/deux_ton_1.png){fig-align="center" height="400"}
+
+### Effet du RBW
+
+:::: {.columns}
+
+::: {.column width="50%"}
+**RBW = 1 MHz**
+
+![](figures/deuxtons_1MHz.png){fig-align="center" height="400"}
+
+**RBW = 300 kHz**
+
+![](figures/deuxton_300KHz.png){fig-align="center" height="400"}
+:::
+
+::: {.column width="50%"}
+**RBW = 500 kHz**
+
+![](figures/deuxtons_500KHz.png){fig-align="center" height="400"}
+
+**RBW = 100 kHz**
+
+![](figures/deuxtons_100KHz.png){fig-align="center" height="400"}
+
+:::
+
+::::
+
+**Résultats**
+
+* Le RBW permet d'agir sur la **sélectivité fréquentielle** de l'analyseur de spectre.
+* Une diminution du RBW permet d'augmenter la **sensibilité** de l'analyseur de spectre.
+* Une diminution du RBW entraîne une augmentation du temps de balayage.
+
+## Application : Bande FM
+
+### Objectifs
+
+* Mesurer le spectre de la bande FM ([liste des stations FM](https://www.csa.fr/))
+* Comment choisir :
+    * la fréquence centrale
+    * le SPAN
+    * le Ref. Lev.
+    * le RBW
+    * le VBW
+
+### Montage proposé
+
+![](figures/AS_FM1.png){fig-align="center" height="600"}
+
+### Spectrogramme
+
+![](figures/AS_FM_2.png){fig-align="center" height="600"}
+
+<!--
+## Application : mesure du gabarit d'un filtre
+
+### Montage
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+![](figures/AS_filtre_2.png){fig-align="center" height="400"}
+
+:::
+
+::: {.column width="50%"}
+
+![](figures/AS_filtre_1.png){fig-align="center" height="300"}
+:::
+
+::::
+
+### Spectrogramme
+
+![](figures/AS_filtre_3.png){fig-align="center" height="600"}
+
+<br>
+
+* Quelle est la nature de ce filtre ?
+* Quelle est sa fréquence de coupure à -3 dB ?
+
+-->
+
+## Pièges courants – Ce qu’il ne faut pas faire
+
+| Erreur | Conséquence | Bonne pratique |
+|--------|-------------|----------------|
+| RBW trop large (ex : 1 MHz) | Masque les signaux proches | Réduire RBW  |
+| Atténuation d’entrée = 0 dB | Compression du mélangeur | Commencer à 20–30 dB |
+| Câble endommagé | Réflexions → ondulations spectrales | Inspecter visuellement les connecteurs |
+
+> *« Une mauvaise mesure est pire qu’aucune mesure. »*  
+> — Proverbe RF
+
+## Synthèse visuelle – Lecture d’un spectrogramme en 4 étapes
+
+1. **Contexte** : fréquence centrale, span, RBW, VBW, atténuation.
+2. **Signal** : niveau, stabilité, plancher de bruit.
+3. **Parasites** : harmoniques, spurs.
+4. **Validation** : cohérence avec spécifications, répétabilité.
+
+**Méthode RF** :  
+*« Observe → Interroge → Affine → Conclus. »*
+
+## Précautions d’utilisation
+
+![](figures/pres_AS_7.png){fig-align="center" height="700"}
+
+

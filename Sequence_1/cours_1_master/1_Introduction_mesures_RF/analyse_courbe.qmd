@@ -1,0 +1,173 @@
+# Analyse 
+
+![Schéma bloc du système hyperfréquence : Générateur (50Ω), Ligne (45Ω, 0.2m) et Charge (75Ω).](figures/exemple_ligne.png){fig-align="center" height="150"}
+
+<br>
+
+
+```{python}
+#|eval: true
+#|echo: false
+"""
+Simulation d'un système hyperfréquence :
+  Générateur 50 Ω → Ligne de transmission (Zc, 0.2 m, sans pertes) → Charge 75 Ω
+
+Affichage du S11 (en dB) vu depuis le générateur, entre 1 GHz et 8 GHz.
+"""
+
+import numpy as np
+import skrf as rf
+import matplotlib.pyplot as plt
+import matplotlib.ticker as ticker
+
+# ─────────────────────────────────────────────
+# Paramètres du système
+# ─────────────────────────────────────────────
+F_START   = 1e9      # 1 GHz
+F_STOP    = 8e9     # 8 GHz
+N_POINTS  = 1001     # résolution fréquentielle
+
+Z_GEN     = 50.0     # impédance du générateur (Ω)
+Z_LOAD    = 75.0     # impédance de la charge (Ω)
+ZC        = 45.0     # impédance caractéristique de la ligne (Ω)  ← modifiez ici
+LENGTH    = 0.2      # longueur de la ligne (m)
+V_PHASE   = 2e8      # vitesse de phase (m/s) — ligne sans pertes dans le vide
+
+# ─────────────────────────────────────────────
+# Création de la fréquence de travail
+# ─────────────────────────────────────────────
+freq = rf.Frequency(F_START, F_STOP, N_POINTS, unit='hz')
+
+# ─────────────────────────────────────────────
+# Réseau 1 : ligne de transmission coaxiale sans pertes
+#   skrf.media.DefinedAEpTandZ — milieu défini par Z0 et vitesse de phase
+# ─────────────────────────────────────────────
+media = rf.media.DefinedAEpTandZ0(
+    frequency   = freq,
+    z0          = ZC,       # impédance caractéristique de la ligne
+    ep_r        = 2.0,      # permittivité relative (vide)
+    tand        = 0.0,      # tangente de pertes (sans pertes)
+)
+
+line = media.line(d=LENGTH, unit='m', name='ligne_coax')
+
+# ─────────────────────────────────────────────
+# Réseau 2 : charge de 75 Ω terminant la ligne
+#   → représentée comme un port terminé (one-port)
+# ─────────────────────────────────────────────
+load = media.load(Gamma0=rf.tlineFunctions.zl_2_Gamma0(ZC, Z_LOAD), name='charge_75ohm')
+
+# ─────────────────────────────────────────────
+# Connexion : ligne ** charge
+#   port 0 (entrée) reste ouvert — port 1 (sortie) connecté à la charge
+# ─────────────────────────────────────────────
+system = rf.network.connect(line, 1, load, 0)
+
+# Renormalisation au port d'entrée vers Z_GEN = 50 Ω
+#   (si ZC == Z_GEN cette étape ne change rien, mais elle est correcte en général)
+system.renormalize(Z_GEN)
+
+# ─────────────────────────────────────────────
+# Extraction du S11
+# ─────────────────────────────────────────────
+s11_db = 20 * np.log10(np.abs(system.s[:, 0, 0]))
+freqs_ghz = freq.f / 1e9
+
+# ─────────────────────────────────────────────
+# Affichage
+# ─────────────────────────────────────────────
+fig, ax = plt.subplots(figsize=(8, 4))
+
+ax.plot(freqs_ghz, s11_db, color='#0A6EBD', linewidth=1.6, label=r'$S_{11}$')
+
+# Annotations utiles
+#gamma_max = (Z_LOAD - ZC) / (Z_LOAD + ZC)
+gamma_max = (Z_LOAD - Z_GEN) / (Z_LOAD + Z_GEN)  # réflexion statique vue depuis le générateur
+s11_max_db = 20 * np.log10(abs(gamma_max))
+ax.axhline(s11_max_db, color='#E05C2A', linestyle='--', linewidth=1.0,
+           label=rf'$\Gamma$ ref. = {s11_max_db:.2f} dB  '
+                 rf'($Z_C$={Z_GEN:.0f} Ω, $Z_L$={Z_LOAD:.0f} Ω)')
+
+ax.set_xlabel('Fréquence (GHz)', fontsize=12)
+ax.set_ylabel(r'$S_{11}$ (dB)', fontsize=12)
+ax.set_title(
+    rf'Réflexion $S_{{11}}$ — Générateur {Z_GEN:.0f} Ω → Ligne $Z_C$={ZC:.0f} Ω, '
+    rf'{LENGTH:.1f} m → Charge {Z_LOAD:.0f} Ω',
+    fontsize=13
+)
+ax.set_xlim(freqs_ghz[0], freqs_ghz[-1])
+ax.xaxis.set_major_locator(ticker.MultipleLocator(2))
+ax.xaxis.set_minor_locator(ticker.MultipleLocator(1))
+ax.grid(True, which='major', linestyle='-',  linewidth=0.5, alpha=0.6)
+ax.grid(True, which='minor', linestyle=':', linewidth=0.3, alpha=0.4)
+ax.legend(fontsize=11)
+
+plt.tight_layout()
+#plt.savefig('/mnt/user-data/outputs/s11_transmission_line.png', dpi=150)
+plt.show()
+
+# ─────────────────────────────────────────────
+# Résumé numérique
+# ─────────────────────────────────────────────
+print(f"\n{'─'*55}")
+print(f"  Système : {Z_GEN:.0f} Ω → ligne Zc={ZC:.0f} Ω / {LENGTH:.1f} m → {Z_LOAD:.0f} Ω")
+print(f"  Fréquences : {F_START/1e9:.0f} – {F_STOP/1e9:.0f} GHz ({N_POINTS} pts)")
+print(f"{'─'*55}")
+print(f"  S11 min  : {s11_db.min():.2f} dB  @ {freqs_ghz[np.argmin(s11_db)]:.3f} GHz")
+print(f"  S11 max  : {s11_db.max():.2f} dB  @ {freqs_ghz[np.argmax(s11_db)]:.3f} GHz")
+print(f"  S11 DC   : {s11_max_db:.2f} dB  (réflexion statique Zc→ZL)")
+print(f"{'─'*55}\n")
+
+```
+
+## Interprétation physique
+
+### Cas ou la cordon est adapté Zc = 50 Ω — courbe pointillée (ligne plate)
+
+La ligne est **adaptée côté générateur** (Zc = Z_gen = 50 Ω). L'onde réfléchie par la charge (75 Ω) arrive bien sur le générateur, mais **elle ne voit pas de désadaptation à la jonction générateur↔ligne**. Il n'y a donc **aucune réflexion multiple** : le S11 est constant à **−13,98 dB** sur toute la bande :
+
+$$\Gamma_0 = \frac{Z_L - Z_C}{Z_L + Z_C} = \frac{75-50}{75+50} = 0{,}2 \quad \Rightarrow \quad 20\log(0{,}2) \approx -14\,\text{dB}$$
+
+### Cas ou le cordons est faiblement désadapté Zc = 45 Ω — courbe bleu (oscillante)
+
+Maintenant **deux discontinuités existent** dans le circuit :
+- jonction **générateur (50 Ω) → ligne (45 Ω)** en entrée,
+- jonction **ligne (45 Ω) → charge (75 Ω)** en sortie.
+
+Des **réflexions multiples** s'établissent entre ces deux points. La ligne joue le rôle d'une **"cavité résonante"** : si les ondes aller-retour arrivent **en phase ou en opposition**, le S11 oscille.
+
+| | Zc = 50 Ω | Zc = 45 Ω |
+|---|---|---|
+| S11 min | −13,98 dB | **−13,98 dB** |
+| S11 max | −13,98 dB | **−10,50 dB** |
+| Variation pic-à-pic | 0 dB | **3,5 dB** |
+
+**Pourquoi le minimum est identique ?** Aux fréquences où la longueur électrique de la ligne est un **multiple entier de λ/2**, la ligne est "transparente" : le générateur voit directement Z_load = 75 Ω, exactement comme dans le cas Zc = 50 Ω → même S11.
+
+**Aux autres fréquences**, l'impédance transformée par la ligne de 45 Ω s'écarte de 75 Ω, ce qui dégrade (ou améliore transitoirement) l'adaptation — d'où l'oscillation.
+
+### La période des oscillations
+
+La période correspond à un **aller-retour dans la ligne**, soit $\Delta f = \frac{v_{phase}}{2L}$ = 2.12×10⁸ / 0.4 = **530 MHz** (avec $v_{phase}=\frac{c_0}{\sqrt{2}}), ce qui est cohérent avec les ondulations visibles sur la courbe bleu.
+---
+### Mais pourquoi la la ligne est la ligne est "transparente" pour un **multiple entier de λ/2**
+
+**La clé : le déphasage aller-retour**
+
+Sur une ligne de longueur L = λ/2, la constante de phase est β = 2π/λ. Une onde qui fait le trajet aller (A→B) puis revient (B→A) parcourt une distance totale de 2L = λ, accumulant un déphasage de :
+
+$$\Delta\varphi = \beta \cdot 2L = \frac{2\pi}{\lambda} \cdot \lambda = 2\pi$$
+
+Un déphasage de 2π est strictement identique à 0 — la réflexion retourne au générateur exactement comme si elle s'était produite directement à ses bornes.
+
+**Ce que le générateur "voit" alors**
+
+L'impédance d'entrée d'une ligne de longueur quelconque est :
+
+$$Z_{in} = Z_C \cdot \frac{Z_L + j Z_C \tan(\beta L)}{Z_C + j Z_L \tan(\beta L)}$$
+
+Pour L = λ/2, on a tan(βL) = tan(π) = **0**, donc :
+
+$$Z_{in} = Z_C \cdot \frac{Z_L}{Z_C} = Z_L$$
+
+Zc s'annule algébriquement et le générateur voit directement **Z_L = 75 Ω**, quelle que soit la valeur de Zc. C'est pour cela que le minimum du S11 pour Zc = 45 Ω coïncide exactement avec celui de Zc = 50 Ω : aux fréquences multiples de λ/2, les deux courbes se rejoignent au même point − 13,98 dB.

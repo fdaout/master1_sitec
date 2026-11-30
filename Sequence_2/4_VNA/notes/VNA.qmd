@@ -1,0 +1,319 @@
+---
+title: "Analyseur de Réseau Vectoriel (VNA) et Bonnes Pratiques en Laboratoire Hyperfréquence"
+lang: fr-FR
+author: "F. Daout"
+date: 06/18/2026
+date-format: long
+format:
+  revealjs: 
+    slide-number: true
+    chalkboard: 
+      boardmarkerWidth: 2
+      chalkWidth: 1
+      chalkEffect: 0.25
+    preview-links: auto
+    footer: "CFD - Mesures Hyperfréquences - 2026"
+    smaller: true
+    controls: true
+    scrollable: true
+    plugins:
+      - RevealChalkboard
+---
+
+# Mesures vectorielles : VNA (analyseur de réseau vectoriel)
+
+*(50 minutes - Partie 1)*
+
+## Qu’est-ce qu’un Analyseur de Réseau Vectoriel ?
+
+**Un instrument qui mesure la réponse d’un dispositif (filtre, antenne, circuit, etc.) en amplitude et phase sur une gamme de fréquences.**
+
+-   Le VNA est un instrument qui caractérise la réponse d'un composant (DUT) en termes de réflexion et de transmission.
+-   Il ne mesure pas seulement le signal lui-même, mais comment le signal interagit avec le DUT.
+
+![](figures/VNAZNL.png){fig-align="center" height="200"}
+
+### La grande différence avec l'analyseur de spectre : 
+
+-   Le VNA est un interrogateur actif : **il envoie un signal connu et mesure la réponse.**
+-   L'analyseur de spectre est un observateur passif : **il ne fait que regarder les signaux existants.**
+
+![](figures/VNA_12.png){fig-align="center" height="500"}
+
+## Pour faire quoi ?
+
+![](figures/VNA_2.png){fig-align="center" height="600"}
+
+## Principe de fonctionnement
+
+### Le Principe "Vectoriel" 
+
+![](figures/VNA_4.png){fig-align="center" height="500"}
+
+**Amplitude et Phase**
+
+-   Le VNA est vectoriel car il mesure non seulement l'amplitude des signaux réfléchis et transmis, mais aussi leur phase.
+-   Cette information vectorielle est cruciale pour l'analyse d'impédance et la conception de circuits.
+-   Par exemple, l'impédance (ZL​) d'un composant est calculée à partir de la mesure de S11​ (qui est un nombre complexe avec une amplitude et une phase)
+
+### Explication étape par étape : 
+
+![](figures/VNA_3.png){fig-align="center" height="300"}
+
+-   Le générateur balaye une plage de fréquences.
+-   L’appareil mesure l’amplitude et la phase du signal transmis et réfléchi.
+-   Affichage sur graphique complexe.
+
+**Équation clé :**
+
+Paramètres S : 
+
+-   $S_{11}$ = onde réfléchie / onde incidente
+-   $S_{21}$ = onde transmise / onde incidente
+
+## Paramètres de réglage de base
+
+-   Gamme de fréquences (start/stop) : Adapter à l’objet à mesurer.
+-   Nombre de points de mesure : Plus il est élevé, meilleure est la résolution.
+-   Puissance d’émission : S’assurer qu’elle est adaptée au dispositif testé.
+
+![](figures/VNA_5.png){fig-align="center" height="500"}
+
+## Étalonnage (calibration)
+
+### Pourquoi étalonner
+
+![](figures/Calibrage.png){fig-align="center" height="500"}
+
+### Erreurs de mesures
+
+![](figures/VNA_8.png){fig-align="center" height="400"}
+
+### Plan de mesure (de référence)
+
+![](figures/VNA_9.png){fig-align="center" height="500"}
+
+### Méthodes de calibration
+
+![](figures/VNA_10.png){fig-align="center" height="500"}
+
+### Étalon TOSM
+
+![](figures/VNA_11.png){fig-align="center" height="500"}
+
+## Manipulation pratique pas à pas
+
+![](figures/VNA_6.png){fig-align="center" height="500"}
+
+1.  Allumer l’analyseur et effectuer un preset.
+2.  Régler la bande de fréquence, le nombre de points et la puissance.
+3.  Connecter le dispositif (câble, antenne, DUT).
+4.  Effectuer l'étalonnage (calibration) : 
+    1.  Déconnecter le DUT
+    2.  Réaliser la calibration
+5.  Réaliser la mesure
+    1.  Reconnecter le DUT
+    2.  Observer les courbes $S_{11}$, $S_{21}$, $S_{12}$ et $S_{22}$ .
+    3.  Utiliser les marqueurs pour analyser le comportement du DUT.
+6.  Sauvegarder vos mesures
+    -   par des captures d'écran
+    -   en sauvegardant les paramètres S au format Touchstone (.s1p ou .s2p)
+
+<!-- ![](figures/VNA_7.png){fig-align="center" height="600"} -->
+
+# Démonstration
+
+## NanoVNA
+
+![](figures/Dem_VNA_1.png){fig-align="center" height="700"}
+
+## Mesure d'une antenne "spider"
+
+:::: {.columns}
+
+::: {.column width="40%"}
+<br>
+<br>
+<br>
+![](figures/Dem_spider_1.png){fig-align="center" height="300"}
+:::
+
+::: {.column width="60%"}
+![](figures/Dem_spider_2.png){fig-align="center" height="600"}
+:::
+
+::::
+
+## Mesure avec une antenne boite a 'T'
+
+:::: {.columns}
+
+::: {.column width="40%"}
+<br>
+<br>
+<br>
+![](figures/Dem_T_1.png){fig-align="center" height="300"}
+:::
+
+::: {.column width="60%"}
+![](figures/Dem_T_2.png){fig-align="center" height="600"}
+:::
+
+::::
+
+## Mesure d'une antenne imprimée
+
+:::: {.columns}
+
+::: {.column width="40%"}
+<br>
+<br>
+<br>
+![](figures/Dem_patch_1.png){fig-align="center" height="300"}
+:::
+
+::: {.column width="60%"}
+![](figures/DEm_patch_2.png){fig-align="center" height="600"}
+:::
+
+::::
+
+## Une autre application : Mesure d’un filtre RF
+
+
+### Scénario réel : 
+
+-   « Mesurer si un filtre "atténue bien" hors de la bande utile. Observer $S_{21}$ pour la transmission, $S_{11}$ pour la réflexion. »
+
+![](figures/VNA_13.png){fig-align="center" height="400"}
+
+**Équation complémentaire :**
+
+Perte d’insertion (Insertion Loss) : 
+
+$$ 
+IL = -20\log_{10}(|S_{21}|) 
+$$ 
+
+## Pièges courants et bonnes pratiques
+
+-   Toujours calibrer AVANT la mesure.
+-   Vérifiez votre calibration
+-   Utilisez des câbles et connecteurs de bonne qualité
+-   Utilisez une clé dynamométrique pour serrer les connecteurs
+-   Évitez de déplacer les câbles entre la mesure et la calibration.
+-   Ne pas modifier la bande de fréquence entre la calibration et la mesure
+-   Penser à enregistrer ses résultats pour le rapport !
+
+### Résumé et conseils clés
+
+-   Commencer par une calibration simple (Open-Short-Load-Thru).
+-   Utiliser les marqueurs pour extraire les paramètres clefs (fréquence de coupure, résonance, perte).
+-   **Documenter chaque mesure par une capture d'écran et une photographie de votre montage.**
+
+# Bonnes Pratiques en Laboratoire Hyperfréquence  
+*(Leçon 2 – Partie 3 | Durée : 20 min)*   
+
+## Manipulation des Câbles et Connecteurs
+
+### Problématique
+En hyperfréquence, **chaque discontinuité** (connecteur mal vissé, câble plié, usure mécanique) introduit 
+
+- des **réflexions parasites** (↑ $|\Gamma|$),
+- des **pertes supplémentaires** (↑ insertion loss),
+- des **instabilités de phase** (problématique pour les mesures vectorielles).
+
+### Bonnes pratiques
+
+- Utiliser un **couple de serrage adapté** .
+- Éviter les **plis serrés** ou les **torsions** des câbles coaxiaux.
+- Inspecter visuellement les connecteurs (oxydation, broches tordues).
+- Ne **jamais forcer** un connecteur.
+
+
+### Exemple
+
+![](figures/P3_connecteur_1.png){fig-align="center" height="800"}
+
+<!-- figures extraites de https://www.microwaves101.com/encyclopedias/bad-rf-connector -->
+
+
+## Gestion des pertes et désadaptations
+
+### Impact des pertes
+Les pertes dans les câbles et accessoires :
+
+- réduisent la **puissance mesurée**,
+- dégradent le **rapport signal/bruit (SNR)**,
+- faussent les **paramètres S** si non corrigées.
+
+> **Exemple** : Un câble SMA de 1 m à 2.45 GHz peut introduire **0.5 à 1 dB** de perte.
+
+### Solutions
+- **Minimiser la longueur** des câbles de test.
+- Utiliser des câbles **semi-rigides** ou **faible perte** pour les fréquences > 2 GHz.
+- **Compenser** les pertes via :
+  - la fonction **"Port Extension"** du VNA,
+  - ou une **calibration au plan de référence** du DUT.
+
+### Effet des désadaptations
+
+![](figures/P3_cordons_1.png){fig-align="center" height="700"}
+
+<!-- figure extraite de https://www.microwaves101.com/encyclopedias/cable-length-rule-of-thumb -->
+
+- Éviter les adaptateurs 
+- Respecter la bande de fréquence
+- Utiliser un couple de serrage adapté
+
+
+
+## Blindage
+
+### Pourquoi c’est critique ?
+À haute fréquence, les signaux rayonnent facilement → **diaphonie**, **interférences**, **mesures instables**.
+
+### Recommandations
+- Travailler dans une **zone dédiée RF** (table mise à la terre).
+- Utiliser des **boîtiers blindés** pour les circuits sensibles.
+- Utiliser des **filtres de ligne** ou **ferrites** sur les alimentations.
+
+![](figures/P3_blindage.png){fig-align="center" height="300"}
+
+<!-- figure extraite de https://www.viasion.com/fr/blog/what-is-pcb-shielding-and-why-is-it-necessary/ -->
+
+## Utilisation d’Accessoires Passifs : Atténuateurs, Isolateurs, Circulateurs
+
+### Rôle des accessoires
+| Composant       | Fonction principale                                  | Cas d’usage typique                          |
+|------------------|------------------------------------------------------|----------------------------------------------|
+| **Atténuateur**  | Protéger l’entrée du VNA/SA, améliorer l’adaptation | Mesure de signaux forts (> 0 dBm)            |
+| **Isolateur**    | Bloquer les ondes réfléchies vers la source         | Protection de générateurs ou amplis          |
+| **Circulateur**  | Diriger la puissance dans un sens spécifique        | Systèmes radar, duplexeurs                   |
+
+
+
+## Étalonnage Périodique et Traçabilité
+
+### Rappel fondamental
+> **« Une mesure non calibrée n’est pas une mesure — c’est une observation. »**
+
+### Bonnes pratiques
+- **Recalibrer** le VNA :
+  - après changement de **température** > 5 °C,
+  - après changement de **câble ou accessoire**,
+  - toutes les **2–4 heures** en environnement instable.
+- Conserver un **journal de calibration** (date, kit utilisé, température).
+- Pour les mesures critiques, utiliser des **kits traçables** (ex. Keysight 85033E, calibrés par un laboratoire accrédité COFRAC/ISO 17025).
+
+
+## Résumé Visuel : Checklist des Bonnes Pratiques
+
+* **Connectique** : Couple correct, pas de dommage, pas de torsion  
+* **Câblage** : Câbles courts, faible perte, inspectés   
+* **Accessoires** : Atténuateurs/isolateurs si nécessaire  
+* **Calibrage** : Toujours calibré au plan du DUT, traçabilité assurée  
+
+
+
+

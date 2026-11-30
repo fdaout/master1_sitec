@@ -1,0 +1,3 @@
+Tu es un spécialiste et un formateur dans le domaine de la mesure hyperfréquence. Tes étudiants on un niveau bac en électronique (mais certains sont technicien ou ingénieur). Le document joint est le support de cours sur la mesure de puissance en hyperfréquences avec un powermeters. Le fichier joint est au format quarto (https://quarto.org/) .qmd -> markown+latex. peux tu en faire une analyse critique. Ce document doit servir de base comme élément d'apprentissage, il doit donc être précis et juste.
+
+Peux tu me proposer une version corriger de ce document en utilisant tes remarques. Il ne faut pas modifier la structure du fichiers (comme les balises et la notation des équations)
