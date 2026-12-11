@@ -1,0 +1,221 @@
+# Limites et artefacts courants
+
+## Signaux hors bande 
+
+Des signaux hors bande peuvent se replier (images) si le filtre d’entrée est insuffisant.
+
+## Identifier un signal image : la méthode du décalage d'atténuation
+
+### Principe général
+Un signal **réel** et un **artefact image** réagissent différemment à un décalage faible de $f_{LO}$.
+
+###  Décalage du centre de mesure 
+
+Déplacer légèrement le centre de la mesure, par exemple de +1 MHz.
+
+- Le signal **réel** se déplace de **-1 MHz** sur l'écran.
+- Le signal **image** se déplace de **+1 MHz** (en sens inverse), 
+
+Prenons un exemple concret : un signal réel à 800 MHz et un artefact image à 800 MHz (mais provenant d'un signal réel à 842.8 MHz). Le signal IF est de 21.4 MHz.
+
+Si la fréquence centrale de mesure est initialement à 800 MHz, le LO est réglé à :
+
+$$f_{LO} = f_{RF} + f_{IF} = 800 + 21.4 = 821.4 \text{MHz}$$
+
+La fréquence Image est donnée par :
+$$f_{image} = f_{LO} + f_{IF} = 821.4 + 21.4 = 842.8 \text{MHz}$$
+
+Dans le cas ou on déplace la fréquence centrale de mesure de +1 MHz (i.e. 801 MHz), le LO devient :
+
+$$f_{LO} = 801 + 21.4 = 822.4 \text{MHz}$$
+
+Dans le cas du signal réel, le signal IF est à 22.4 MHz, donc le signal réel se déplace de -1 MHz sur l'écran (**il affiche 800MHz**).
+
+Dans le cas de l'artefact image, le signal IF est à $842.8 - 822.4 = 20.4 \text{MHz}$, donc le signal image se déplace de +1 MHz sur l'écran (**il affiche 802MHz**).
+
+Les deux signaux **s'écartent l'un de l'autre** symétriquement par rapport au centre :
+
+```
+Avant :   [     réel + image     ]
+               ↑ 800 MHz (centre)
+
+Après :   [ image ]       [ réel ]
+            802 MHz       800 MHz
+              ↑               ↑
+         +1 MHz du        −1 MHz du
+           centre          centre
+```
+
+
+
+### Présélecteur ou filtre externe
+
+Placer un **filtre passe-bande** (ou utilise le présélecteur interne s'il en est équipé) centré sur la fréquence du signal supposé réel.
+
+- Signal réel → toujours présent.
+- Artefact image → **disparaît** ou s'atténue fortement.
+
+:::{.callout-note title="Résumé mnémotechnique" icon="false"}
+Je vois un signal suspect → je décale le centre de mesure
+
+* Il reste à la même valeur fréquentielle (800MHz → 800MHz) → signal réel
+* Il change de valeur fréquentielle (800MHz → 802MHz) → image
+:::
+---
+
+## Harmoniques du LO : pourquoi créent-ils des faux signaux ?
+
+### Le problème à la source
+
+Un oscillateur local réel n'est **jamais** un sinus pur. Son signal contient des harmoniques :
+
+$$v_{LO}(t) = A_1\cos(2\pi f_{LO} t) + A_2\cos(4\pi f_{LO} t) + A_3\cos(6\pi f_{LO} t) + \cdots$$
+
+Le mélangeur, qui est un composant **non-linéaire**, va donc créer des produits de mélange avec **chaque harmonique** $n \cdot f_{LO}$ :
+
+$$f_{IF} = |n \cdot f_{LO} - f_{RF}| \quad \text{avec } n = 1, 2, 3, \ldots$$
+
+Un signal RF réel à $f_{RF}$ peut donc tomber en FI via **plusieurs chemins** simultanément, et apparaître à des fréquences affichées erronées.
+
+### Exemple concret
+
+Supposons $f_{IF} = 21,4$ MHz et $f_{LO}$ balaye autour de 821,4 MHz pour afficher 800 MHz.
+
+| Harmonique | Condition de repliement | Fréquence RF "piégée" |
+|---|---|---|
+| $n=1$ | $f_{LO} - f_{IF}$ | **800 MHz**  signal voulu |
+| $n=2$ | $2f_{LO} - f_{IF}$ | 1621,4 MHz → affiché à ~800 MHz  |
+| $n=3$ | $3f_{LO} - f_{IF}$ | 2442,8 MHz → affiché à ~800 MHz  |
+
+Un signal puissant à 1621 MHz peut donc apparaître à 800 MHz sur l'écran alors qu'il n'existe pas à cette fréquence.
+
+---
+
+## Comment distinguer l'artefact ?
+
+### Méthode 1 — Décalage du centre (même réflexe que pour les images)
+
+Décaler le centre de mesure de $+\Delta f$.
+
+- Signal **réel** ($n=1$) : se déplace de $-\Delta f$.
+- Artefact via $n$-ième harmonique : se déplace de $-n \Delta f$.
+
+
+$$\boxed{\Delta f_{\text{affiché}} = -n \Delta f}$$
+
+C'est le test **le plus discriminant** pour identifier l'ordre de l'harmonique responsable.
+
+---
+
+### Méthode 2 — Filtre passe-bas ou passe-bande en entrée
+
+Place un filtre coupe-bande (ou passe-bas) qui atténue la bande suspectée (ici ~1621 MHz).
+
+- L'artefact **disparaît** ou diminue fortement.
+- Le signal réel à 800 MHz **reste inchangé**.
+
+C'est la confirmation définitive.
+
+---
+
+### Résumé des signatures
+
+```
+Signal suspect → décaler le centre de +Δf
+  ├─ bouge de -Δf      → réel  (n = 1) : il affiche la bonne valeur fréquentielle
+  ├─ bouge de -2Δf     → artefact via 2·f_LO
+  ├─ bouge de -3Δf     → artefact via 3·f_LO
+  └─ bouge en sens inverse → image (vu précédemment)
+
+```
+
+> **Signature clé** : un artefact harmonique bouge **dans le même sens** que le signal réel mais **plus vite** (×n). Un signal image bouge en **sens opposé**. C'est ce qui permet de les distinguer l'un de l'autre.
+
+---
+
+### Pourquoi les analyseurs modernes sont moins affectés ?
+
+Les analyseurs récents utilisent plusieurs techniques pour réduire ce problème :
+
+- **Présélecteur accordable** (filtre YIG) : filtre passe-bande qui suit $f_{LO}$ et rejette les fréquences susceptibles de se replier via les harmoniques.
+- **Conversion multiple** : deux ou trois étages de mélange successifs réduisent l'amplitude des harmoniques résiduels.
+- **Algorithmes de détection automatique** : certains instruments décalent automatiquement $f_{LO}$ et comparent les résultats pour marquer les artefacts suspects sur l'écran.
+
+Le présélecteur YIG est l'élément clé — son absence est la principale cause de vulnérabilité aux artefacts harmoniques.
+
+--- 
+
+## Compression : pourquoi y a-t-il distorsion ?
+
+### Le problème à la source
+
+Le mélangeur est un composant non-linéaire **intentionnellement exploité** pour créer le produit $f_{IF} = |f_{RF} - f_{LO}|$. Mais cette non-linéarité a une limite : au-delà d'un certain niveau d'entrée, le composant **sature**.
+
+On modélise la réponse d'un composant non-linéaire par un développement en série :
+
+$$v_{out} = a_1 v_{in} + a_2 v_{in}^2 + a_3 v_{in}^3 + \cdots$$
+
+En régime **linéaire** (signal faible), seul $a_1$ compte → la sortie est proportionnelle à l'entrée, tout va bien.
+
+Quand le signal devient **trop fort**, les termes $a_2$, $a_3$… deviennent significatifs → apparition de produits parasites et **compression du gain**.
+
+---
+
+### Deux effets distincts
+
+#### 1. La compression au sens strict (augmentation des pertes de conversion)
+
+Les pertes de conversion du mélangeur augmentent quand le niveau d'entrée augmente trop. On caractérise cela par le **point de compression à 1 dB (P1dB)** : le niveau d'entrée pour lequel les pertes de conversion augmentent de 1 dB par rapport à sa valeur linéaire.
+
+$$\boxed{P_{1dB} : \text{niveau où } LC_{\text{réel}} = LC_{\text{linéaire}} + 1\text{ dB}}$$
+
+En pratique, les mélangeurs d'analyseurs ont un P1dB typique entre **−10 dBm et +5 dBm** au port RF. L'atténuateur d'entrée sert précisément à rester en-dessous de ce seuil.
+/
+#### 2. L'intermodulation (produits parasites)
+
+Les termes $a_2$ et $a_3$ génèrent des **produits d'intermodulation** (IM). Avec deux signaux $f_1$ et $f_2$ en entrée, le terme $a_3$ crée notamment :
+
+$$f_{IM3} = 2f_1 - f_2 \quad \text{et} \quad 2f_2 - f_1$$
+
+Ces produits du **3ème ordre** sont particulièrement gênants car ils tombent **au voisinage immédiat** des signaux utiles et sont difficiles à filtrer.
+
+Le point d'interception du 3ème ordre **IIP3** (ou **TOI** — Third Order Intercept) caractérise cette limite :
+
+$$\boxed{IIP3 \approx P_{1dB} + 10 \text{ dB}}$$
+
+---
+
+## Comment détecter la compression ?
+
+### Méthode du test d'atténuation 
+
+C'est **le test fondamental**, à faire systématiquement sur tout signal fort.
+
+Ajouter **10 dB d'atténuation** supplémentaire en entrée.
+
+| Signal | Comportement attendu |
+|---|---|
+| **Mesure saine** | Le niveau affiché baisse exactement de **10 dB** |
+| **En compression** | Le niveau affiché baisse de **moins de 10 dB** (ex : −7 dB) |
+| **Produit IM3** | Le niveau baisse de **30 dB** (pente ×3 en puissance) |
+
+Si la différence affichée n'est pas exactement 10 dB → il y a compression.
+
+$$\boxed{\Delta_{\text{affiché}} < 10 \text{ dB} \Rightarrow \text{compression}}$$
+
+---
+
+### Résumé et règle de bonne pratique
+
+```
+Signal fort visible → ajouter 10 dB d'atténuation
+  ├─ niveau baisse de 10 dB exactement → mesure saine 
+  ├─ niveau baisse de moins de 10 dB   → compression 
+  │     → augmenter l'atténuation jusqu'à retrouver Δ = 10 dB
+
+```
+
+> **Règle d'or** : sur un analyseur de spectre, l'atténuateur d'entrée n'est pas là pour "protéger l'entrée" seulement — il est l'outil principal pour **garantir la linéarité de la mesure**. Un signal bien mesuré est un signal mesuré en zone linéaire, quitte à dégrader le plancher de bruit.
+
+
+ 
