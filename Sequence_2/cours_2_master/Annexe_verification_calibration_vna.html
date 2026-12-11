@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>annexe_verification_calibration_vna</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="Annexe_verification_calibration_vna_files/libs/clipboard/clipboard.min.js"></script>
+<script src="Annexe_verification_calibration_vna_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="Annexe_verification_calibration_vna_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="Annexe_verification_calibration_vna_files/libs/quarto-html/popper.min.js"></script>
+<script src="Annexe_verification_calibration_vna_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="Annexe_verification_calibration_vna_files/libs/quarto-html/anchor.min.js"></script>
+<link href="Annexe_verification_calibration_vna_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="Annexe_verification_calibration_vna_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="Annexe_verification_calibration_vna_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="Annexe_verification_calibration_vna_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="Annexe_verification_calibration_vna_files/libs/bootstrap/bootstrap-a33939594c68237aebdca47e330a9b8c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="fullcontent quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+
+
+
+<section id="annexe-vérifier-la-calibration-dun-vna" class="level1">
+<h1>Annexe — Vérifier la calibration d’un VNA</h1>
+<blockquote class="blockquote">
+<p><strong>Objectif de cette annexe</strong> : après avoir réalisé une calibration SOLT, comment s’assurer qu’elle est valide avant de mesurer le DUT ? Les méthodes sont présentées de la plus rapide/simple à la plus rigoureuse.</p>
+</blockquote>
+<hr>
+<section id="partie-1-vérification-en-réflexion-seule-s_11" class="level2">
+<h2 class="anchored" data-anchor-id="partie-1-vérification-en-réflexion-seule-s_11">Partie 1 — Vérification en réflexion seule (<span class="math inline">\(S_{11}\)</span>)</h2>
+<p>Ces méthodes s’appliquent lorsqu’on ne mesure qu’un seul port, par exemple pour une adaptation d’antenne, une impédance d’entrée ou un ROS. Elles supposent qu’une calibration 1 port (SOL : Short–Open–Load) a été effectuée et que le plan de référence a bien été établi au bout des câbles de mesure.</p>
+<hr>
+<section id="méthode-1.1-reconnexion-des-étalons-short-et-open-30-s" class="level3">
+<h3 class="anchored" data-anchor-id="méthode-1.1-reconnexion-des-étalons-short-et-open-30-s">Méthode 1.1 — Reconnexion des étalons Short et Open ~30 s</h3>
+<p><strong>Principe.</strong> On reconnecte les étalons qui ont servi à calibrer et on vérifie que le VNA leur attribue une réponse cohérente avec leur comportement théorique.</p>
+<p><strong>Procédure :</strong></p>
+<ol type="1">
+<li>Sans déplacer ni toucher les câbles, connecter l’étalon <strong>Short</strong> (court-circuit) au port 1.</li>
+<li>Lire la valeur de <span class="math inline">\(|S_{11}|\)</span> en dB et la phase affichée.</li>
+<li>Déconnecter et connecter l’étalon <strong>Open</strong> (circuit ouvert).</li>
+<li>Lire à nouveau <span class="math inline">\(|S_{11}|\)</span> et la phase.</li>
+</ol>
+<p><strong>Valeurs attendues :</strong></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Étalon</th>
+<th><span class="math inline">\(|S_{11}|\)</span> attendu (dB)</th>
+<th>Phase attendue</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Short (court-circuit)</td>
+<td><span class="math inline">\(\approx 0\ \text{dB}\)</span></td>
+<td><span class="math inline">\(180° \pm 2°\)</span></td>
+</tr>
+<tr class="even">
+<td>Open (circuit ouvert)</td>
+<td><span class="math inline">\(\approx 0\ \text{dB}\)</span></td>
+<td><span class="math inline">\(0° \pm 2°\)</span></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Interprétation :</strong></p>
+<ul>
+<li><span class="math inline">\(|S_{11}| \approx 0\ \text{dB}\)</span> et phase cohérente avec l’étalon sur la bande utile → calibration cohérente.</li>
+<li><span class="math inline">\(|S_{11}| &lt; -1\ \text{dB}\)</span> → câble endommagé, connecteur défectueux ou mauvais contact.</li>
+<li>Décalage de phase <span class="math inline">\(&gt; 5°\)</span> → le plan de référence a bougé (câble déplacé après calibration).</li>
+</ul>
+<blockquote class="blockquote">
+<p><strong>Limite principale :</strong> on utilise les mêmes étalons que ceux qui ont servi à calibrer. Une erreur qui aurait affecté la calibration (étalon dégradé) reste invisible.</p>
+</blockquote>
+<hr>
+</section>
+<section id="méthode-1.2-mesure-de-la-charge-adaptée-load-50-ω-1-min" class="level3">
+<h3 class="anchored" data-anchor-id="méthode-1.2-mesure-de-la-charge-adaptée-load-50-ω-1-min">Méthode 1.2 — Mesure de la charge adaptée (Load 50 Ω) ~1 min</h3>
+<p><strong>Principe.</strong> C’est la méthode quantitative la plus utile pour <span class="math inline">\(S_{11}\)</span>. La valeur mesurée sur la charge renseigne surtout sur la <strong>directivité résiduelle</strong> du système après calibration — un indicateur chiffré de la qualité de la calibration.</p>
+<p><strong>Procédure :</strong></p>
+<ol type="1">
+<li>Connecter l’étalon <strong>Load</strong> (charge 50 Ω) au port 1.</li>
+<li>Lire la valeur de <span class="math inline">\(|S_{11}|\)</span> en dB sur toute la bande de fréquences.</li>
+</ol>
+<p><strong>Valeurs de référence :</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Instrument</th>
+<th>Directivité résiduelle typique</th>
+<th>Interprétation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>VNA de laboratoire (Keysight, R&amp;S)</td>
+<td><span class="math inline">\(&lt; -40\ \text{dB}\)</span></td>
+<td>Excellente calibration</td>
+</tr>
+<tr class="even">
+<td>VNA entrée de gamme</td>
+<td><span class="math inline">\(-30\)</span> à <span class="math inline">\(-40\ \text{dB}\)</span></td>
+<td>Calibration correcte</td>
+</tr>
+<tr class="odd">
+<td>NanoVNA</td>
+<td><span class="math inline">\(-25\)</span> à <span class="math inline">\(-35\ \text{dB}\)</span></td>
+<td>Correct pour cet appareil</td>
+</tr>
+<tr class="even">
+<td>Tout instrument — seuil d’alerte</td>
+<td><span class="math inline">\(&gt; -25\ \text{dB}\)</span></td>
+<td>Calibration suspecte : recalibrer</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Interprétation physique.</strong> Si la charge idéale 50 Ω mesure <span class="math inline">\(-35\ \text{dB}\)</span>, toute mesure de <span class="math inline">\(S_{11}\)</span> sur un DUT dont la réflexion est du même ordre de grandeur sera dominée par l’erreur résiduelle.</p>
+<blockquote class="blockquote">
+<p><strong>Limite principale :</strong> on utilise l’étalon Load du même kit. Si cette charge Load est elle-même légèrement dégradée, la directivité mesurée peut être trop optimiste.</p>
+</blockquote>
+<hr>
+</section>
+<section id="méthode-1.3-vérification-sur-le-diagramme-de-smith-30-s" class="level3">
+<h3 class="anchored" data-anchor-id="méthode-1.3-vérification-sur-le-diagramme-de-smith-30-s">Méthode 1.3 — Vérification sur le diagramme de Smith ~30 s</h3>
+<p><strong>Principe.</strong> Contrôle visuel immédiat. Les trois étalons SOL ont des positions attendues et bien identifiées sur le diagramme de Smith.</p>
+<p><strong>Procédure :</strong></p>
+<ol type="1">
+<li>Afficher <span class="math inline">\(S_{11}\)</span> au format <strong>Diagramme de Smith</strong> sur le VNA.</li>
+<li>Connecter successivement Short, Open, Load et observer la position de chaque point.</li>
+</ol>
+<p><strong>Positions attendues :</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Étalon</th>
+<th>Position sur le diagramme de Smith</th>
+<th>Signe d’anomalie</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Short</td>
+<td>Bord gauche — sur le cercle externe</td>
+<td>Point diffus, éloigné du bord ou spirale → plan de référence décalé</td>
+</tr>
+<tr class="even">
+<td>Open</td>
+<td>Bord droit — sur le cercle externe</td>
+<td>Idem</td>
+</tr>
+<tr class="odd">
+<td>Load</td>
+<td>Centre proche de <span class="math inline">\(\Gamma = 0\)</span></td>
+<td>Point décalé du centre → directivité résiduelle élevée</td>
+</tr>
+</tbody>
+</table>
+<p>Le coefficient de réflexion complexe vaut :</p>
+<p><span class="math display">\[
+\Gamma = \frac{Z_{\text{DUT}} - Z_0}{Z_{\text{DUT}} + Z_0}
+\]</span></p>
+<p>avec <span class="math inline">\(Z_0 = 50\ \Omega\)</span>. Une <strong>spirale</strong> autour du point attendu (qui tourne avec la fréquence) trahit souvent une longueur électrique résiduelle non compensée, c’est-à-dire un plan de référence décalé.</p>
+<blockquote class="blockquote">
+<p><strong>Limite principale :</strong> lecture qualitative, non quantifiable directement. La directivité résiduelle n’est pas lisible numériquement sur cette représentation.</p>
+</blockquote>
+<hr>
+</section>
+<section id="méthode-1.4-mesure-dun-dut-de-référence-indépendant-2-à-5-min" class="level3">
+<h3 class="anchored" data-anchor-id="méthode-1.4-mesure-dun-dut-de-référence-indépendant-2-à-5-min">Méthode 1.4 — Mesure d’un DUT de référence indépendant 2 à 5 min</h3>
+<p><strong>Principe.</strong> On utilise un composant dont les caractéristiques <span class="math inline">\(S_{11}\)</span> sont connues <em>a priori</em> et qui est <strong>indépendant du kit d’étalonnage</strong>. C’est l’une des méthodes 1 port les plus utiles pour détecter une erreur dans le kit.</p>
+<p><strong>Exemples de DUT de référence :</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>DUT de référence</th>
+<th><span class="math inline">\(S_{11}\)</span> attendu</th>
+<th>Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Charge 50 Ω de précision (kit différent)</td>
+<td><span class="math inline">\(&lt; -40\ \text{dB}\)</span></td>
+<td>Confirme la directivité résiduelle indépendamment</td>
+</tr>
+<tr class="even">
+<td>Atténuateur 6 dB certifié (en réflexion)</td>
+<td><span class="math inline">\(&lt; -30\ \text{dB}\)</span></td>
+<td>Vérifie l’adaptation résiduelle</td>
+</tr>
+</tbody>
+</table>
+<blockquote class="blockquote">
+<p><strong>Limite principale :</strong> nécessite de disposer d’un composant de référence certifié, distinct du kit utilisé pour calibrer.</p>
+</blockquote>
+<hr>
+</section>
+</section>
+<section id="partie-2-vérification-de-la-calibration-complète-4-paramètres-s" class="level2">
+<h2 class="anchored" data-anchor-id="partie-2-vérification-de-la-calibration-complète-4-paramètres-s">Partie 2 — Vérification de la calibration complète (4 paramètres S)</h2>
+<p>Ces méthodes s’appliquent après une <strong>calibration 2 ports SOLT complète</strong>, avant de mesurer un quadripôle (<span class="math inline">\(S_{11}\)</span>, <span class="math inline">\(S_{21}\)</span>, <span class="math inline">\(S_{12}\)</span>, <span class="math inline">\(S_{22}\)</span>). Les méthodes de la partie 1 restent valables pour les deux ports séparément.</p>
+<hr>
+<section id="méthode-2.1-traversée-directe-through-1-à-2-min" class="level3">
+<h3 class="anchored" data-anchor-id="méthode-2.1-traversée-directe-through-1-à-2-min">Méthode 2.1 — Traversée directe (Through) 1 à 2 min</h3>
+<p><strong>Principe.</strong> On connecte les deux ports directement entre eux et on vérifie que les 4 paramètres S correspondent à une traversée idéale sans pertes.</p>
+<p><strong>Procédure :</strong></p>
+<ol type="1">
+<li>Après la calibration, connecter directement les deux ports entre eux (traversée directe).</li>
+<li>Relever <span class="math inline">\(S_{11}\)</span>, <span class="math inline">\(S_{21}\)</span>, <span class="math inline">\(S_{12}\)</span>, <span class="math inline">\(S_{22}\)</span> sur toute la bande.</li>
+</ol>
+<p><strong>Valeurs attendues pour une traversée idéale :</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Paramètre</th>
+<th>Valeur attendue</th>
+<th>Tolérance pratique</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(S_{21}\)</span> (transmission)</td>
+<td><span class="math inline">\(\approx 0\ \text{dB}\)</span></td>
+<td><span class="math inline">\(\pm 0{,}5\ \text{dB}\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(S_{12}\)</span> (transmission inverse)</td>
+<td><span class="math inline">\(\approx 0\ \text{dB}\)</span></td>
+<td><span class="math inline">\(\pm 0{,}5\ \text{dB}\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(S_{11}\)</span> (réflexion port 1)</td>
+<td><span class="math inline">\(&lt; -30\ \text{dB}\)</span></td>
+<td><span class="math inline">\(&lt; -25\ \text{dB}\)</span> acceptable</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(S_{22}\)</span> (réflexion port 2)</td>
+<td><span class="math inline">\(&lt; -30\ \text{dB}\)</span></td>
+<td><span class="math inline">\(&lt; -25\ \text{dB}\)</span> acceptable</td>
+</tr>
+<tr class="odd">
+<td>Phase de <span class="math inline">\(S_{21}\)</span></td>
+<td>Linéaire avec <span class="math inline">\(f\)</span></td>
+<td>Pas de rupture de phase</td>
+</tr>
+</tbody>
+</table>
+<p>En exprimant <span class="math inline">\(S_{21}\)</span> en valeur linéaire, la perte d’insertion résiduelle vaut :</p>
+<p><span class="math display">\[
+IL_{\text{résiduel}} = -20 \log_{10}(|S_{21}|)
+\quad \text{doit être} &lt; 0{,}5\ \text{dB}
+\]</span></p>
+<p><strong>Erreurs types et causes :</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symptôme</th>
+<th>Cause probable</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(S_{21} &lt; -1\ \text{dB}\)</span> sur toute la bande</td>
+<td>Mauvais contact au connecteur Through</td>
+<td>Revérifier le connecteur, recalibrer</td>
+</tr>
+<tr class="even">
+<td>Ondulations (<em>ripple</em>) sur <span class="math inline">\(S_{21}\)</span></td>
+<td>Câble déplacé après calibration</td>
+<td>Recalibrer sans toucher les câbles</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(S_{11}\)</span> ou <span class="math inline">\(S_{22} &gt; -20\ \text{dB}\)</span></td>
+<td>Kit dégradé, mauvaise adaptation résiduelle</td>
+<td>Inspecter les étalons, recalibrer</td>
+</tr>
+<tr class="even">
+<td>Phase de <span class="math inline">\(S_{21}\)</span> non linéaire</td>
+<td>Connexion intermittente</td>
+<td>Inspecter et remplacer le câble</td>
+</tr>
+</tbody>
+</table>
+<blockquote class="blockquote">
+<p><strong>Limite principale :</strong> on utilise le même Through qu’à la calibration. Une erreur sur l’étalon Through lui-même ne sera pas détectée.</p>
+</blockquote>
+<hr>
+</section>
+<section id="méthode-2.2-vérification-de-la-réciprocité-s_21-vs-s_12-1-min" class="level3">
+<h3 class="anchored" data-anchor-id="méthode-2.2-vérification-de-la-réciprocité-s_21-vs-s_12-1-min">Méthode 2.2 — Vérification de la réciprocité (<span class="math inline">\(S_{21}\)</span> vs <span class="math inline">\(S_{12}\)</span>) ~1 min</h3>
+<p><strong>Principe.</strong> Tout composant <strong>passif</strong> linéaire et réciproque vérifie, en première approximation :</p>
+<p><span class="math display">\[
+S_{21} = S_{12}
+\]</span></p>
+<p>comme grandeurs complexes, à l’incertitude de mesure près. Cette propriété découle du théorème de réciprocité de Lorentz pour les milieux linéaires passifs.</p>
+<p><strong>Procédure :</strong></p>
+<ol type="1">
+<li>Mesurer le DUT normalement (quadripôle passif).</li>
+<li>Afficher simultanément <span class="math inline">\(|S_{21}|\)</span> et <span class="math inline">\(|S_{12}|\)</span> sur le même graphique (amplitude et phase).</li>
+<li>Comparer les deux courbes.</li>
+</ol>
+<p><strong>Critères d’interprétation :</strong></p>
+<p><span class="math display">\[
+\left| |S_{21}| - |S_{12}| \right| &lt; 0{,}2\ \text{dB}
+\quad \text{et} \quad
+|\angle S_{21} - \angle S_{12}| &lt; 3°
+\]</span></p>
+<p>→ calibration 2 ports cohérente pour un DUT passif.</p>
+<p>Si l’écart dépasse <span class="math inline">\(0{,}5\ \text{dB}\)</span> ou <span class="math inline">\(5°\)</span> en phase, la calibration est asymétrique : un des deux ports est moins bien calibré que l’autre.</p>
+<blockquote class="blockquote">
+<p><strong>Important :</strong> cette méthode n’est valable que pour un DUT <strong>passif</strong> (câble, filtre, atténuateur). Un amplificateur ou un isolateur ne sont pas réciproques par nature — <span class="math inline">\(S_{12} \neq S_{21}\)</span> est alors attendu et ne signifie pas une erreur de calibration.</p>
+</blockquote>
+<blockquote class="blockquote">
+<p><strong>Avantage principal :</strong> ne nécessite aucun accessoire supplémentaire, applicable directement sur la mesure du DUT.</p>
+</blockquote>
+<hr>
+</section>
+<section id="méthode-2.3-atténuateur-certifié-comme-dut-de-référence-3-à-5-min" class="level3">
+<h3 class="anchored" data-anchor-id="méthode-2.3-atténuateur-certifié-comme-dut-de-référence-3-à-5-min">Méthode 2.3 — Atténuateur certifié comme DUT de référence 3 à 5 min</h3>
+<p><strong>Principe.</strong> On utilise un atténuateur de précision certifié (valeur connue et traçable) comme DUT indépendant du kit de calibration.</p>
+<p><strong>Procédure :</strong></p>
+<ol type="1">
+<li>Connecter un atténuateur certifié (par exemple <span class="math inline">\(10\ \text{dB}\)</span>) entre les deux ports.</li>
+<li>Mesurer les 4 paramètres S.</li>
+<li>Comparer aux valeurs certifiées.</li>
+</ol>
+<p><strong>Exemple — atténuateur <span class="math inline">\(10\ \text{dB}\)</span> symétrique :</strong></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Paramètre</th>
+<th>Valeur attendue</th>
+<th>Tolérance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(S_{21}\)</span></td>
+<td><span class="math inline">\(-10\ \text{dB}\)</span></td>
+<td><span class="math inline">\(\pm 0{,}3\ \text{dB}\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(S_{12}\)</span></td>
+<td><span class="math inline">\(-10\ \text{dB}\)</span></td>
+<td><span class="math inline">\(\pm 0{,}3\ \text{dB}\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(S_{11}\)</span></td>
+<td><span class="math inline">\(&lt; -20\ \text{dB}\)</span></td>
+<td>Dépend de l’atténuateur</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(S_{22}\)</span></td>
+<td><span class="math inline">\(&lt; -20\ \text{dB}\)</span></td>
+<td>Dépend de l’atténuateur</td>
+</tr>
+</tbody>
+</table>
+<p>L’erreur de transmission résiduelle mesurée est :</p>
+<p><span class="math display">\[
+\varepsilon_{S_{21}} = |S_{21}^{\text{mesuré}}| - |S_{21}^{\text{certifié}}|
+\quad \text{doit être} &lt; 0{,}3\ \text{dB}
+\]</span></p>
+<p>Si cet écart dépasse <span class="math inline">\(0{,}5\ \text{dB}\)</span>, la calibration en transmission est suspecte (erreur de réponse en fréquence non corrigée, étalon Through dégradé lors de la calibration).</p>
+<blockquote class="blockquote">
+<p><strong>Avantage principal :</strong> totalement indépendant du kit d’étalonnage, avec une valeur de référence traçable. Détecte une erreur que la méthode Through (2.1) ne verrait pas.</p>
+</blockquote>
+<blockquote class="blockquote">
+<p><strong>Limite principale :</strong> nécessite un atténuateur de précision certifié disponible au laboratoire.</p>
+</blockquote>
+<hr>
+</section>
+<section id="méthode-2.4-kit-de-vérification-certifié-verification-kit-5-à-15-min" class="level3">
+<h3 class="anchored" data-anchor-id="méthode-2.4-kit-de-vérification-certifié-verification-kit-5-à-15-min">Méthode 2.4 — Kit de vérification certifié (<em>Verification Kit</em>) 5 à 15 min</h3>
+<p><strong>Principe.</strong> Un <em>verification kit</em> est un ensemble d’étalons distincts du kit de calibration, dont les paramètres S ont été mesurés et certifiés par le fabricant à l’usine. On compare les valeurs mesurées aux valeurs certifiées (fichiers Touchstone <code>.s1p</code> / <code>.s2p</code> fournis).</p>
+<p><strong>Procédure :</strong></p>
+<ol type="1">
+<li>Après la calibration 2 ports avec le kit principal, mesurer chaque étalon du kit de vérification.</li>
+<li>Pour chaque étalon, relever les 4 paramètres S sur toute la bande.</li>
+<li>Charger les fichiers de référence certifiés et calculer les écarts.</li>
+</ol>
+<p><strong>Critères d’acceptation typiques (métrologie de laboratoire) :</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Paramètre</th>
+<th>Critère d’acceptation</th>
+<th>Si hors critère</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(S_{11}\)</span>, <span class="math inline">\(S_{22}\)</span></td>
+<td>Écart <span class="math inline">\(&lt; 1\ \text{dB}\)</span></td>
+<td>Recalibrer, inspecter les connecteurs</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(S_{21}\)</span>, <span class="math inline">\(S_{12}\)</span></td>
+<td>Écart <span class="math inline">\(&lt; 0{,}3\ \text{dB}\)</span></td>
+<td>Recalibrer, vérifier câbles et étalon Through</td>
+</tr>
+<tr class="odd">
+<td>Phase de <span class="math inline">\(S_{21}\)</span>, <span class="math inline">\(S_{12}\)</span></td>
+<td>Écart <span class="math inline">\(&lt; 5°\)</span></td>
+<td>Plan de référence incorrect</td>
+</tr>
+</tbody>
+</table>
+<p>L’écart global peut être exprimé par un <strong>écart vectoriel complexe</strong> entre la mesure et la référence :</p>
+<p><span class="math display">\[
+E_{ij} =
+\sqrt{
+\left( \text{Re}(S_{ij}^{\text{mes}}) - \text{Re}(S_{ij}^{\text{réf}}) \right)^2
++
+\left( \text{Im}(S_{ij}^{\text{mes}}) - \text{Im}(S_{ij}^{\text{réf}}) \right)^2
+}
+\]</span></p>
+<blockquote class="blockquote">
+<p><strong>Avantage principal :</strong> seule méthode offrant une vérification complètement indépendante et traçable métrologiquement. Obligatoire pour les mesures de production ou de certification.</p>
+</blockquote>
+<blockquote class="blockquote">
+<p><strong>Limite principale :</strong> nécessite un kit de vérification certifié (coûteux, typiquement quelques centaines à quelques milliers d’euros). Réservé aux environnements de métrologie ou de production.</p>
+</blockquote>
+<hr>
+</section>
+</section>
+<section id="synthèse-tableau-comparatif" class="level2">
+<h2 class="anchored" data-anchor-id="synthèse-tableau-comparatif">Synthèse — Tableau comparatif</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Méthode</th>
+<th>Paramètres vérifiés</th>
+<th>Durée</th>
+<th>Acce/ssoire requis</th>
+<th>Indépendance vis-à-vis du kit</th>
+<th>Usage recommandé</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1.1 Short / Open</td>
+<td><span class="math inline">\(S_{11}\)</span> (qualitatif)</td>
+<td>30 s</td>
+<td>Étalons du kit</td>
+<td>Non</td>
+<td>Vérification rapide en début de mesure</td>
+</tr>
+<tr class="even">
+<td>1.2 Charge Load</td>
+<td><span class="math inline">\(S_{11}\)</span> (directivité)</td>
+<td>1 min</td>
+<td>Étalon Load</td>
+<td>Non</td>
+<td>Quantification de la qualité de calibration</td>
+</tr>
+<tr class="odd">
+<td>1.3 Diagramme de Smith</td>
+<td><span class="math inline">\(S_{11}\)</span> (visuel)</td>
+<td>30 s</td>
+<td>Étalons du kit</td>
+<td>Non</td>
+<td>Diagnostic visuel rapide</td>
+</tr>
+<tr class="even">
+<td>1.4 DUT de référence 1 port</td>
+<td><span class="math inline">\(S_{11}\)</span></td>
+<td>2–5 min</td>
+<td>Charge/CC indépendant</td>
+<td>Partielle</td>
+<td>Vérification indépendante du kit</td>
+</tr>
+<tr class="odd">
+<td>2.1 Through direct</td>
+<td><span class="math inline">\(S_{11}\)</span>, <span class="math inline">\(S_{21}\)</span>, <span class="math inline">\(S_{12}\)</span>, <span class="math inline">\(S_{22}\)</span></td>
+<td>1–2 min</td>
+<td>Étalon Through</td>
+<td>Non</td>
+<td>Vérification globale avant toute mesure 2 ports</td>
+</tr>
+<tr class="even">
+<td>2.2 Réciprocité <span class="math inline">\(S_{21} = S_{12}\)</span></td>
+<td><span class="math inline">\(S_{21}\)</span>, <span class="math inline">\(S_{12}\)</span> (cohérence)</td>
+<td>1 min</td>
+<td>Aucun</td>
+<td>Totale</td>
+<td>Validation directement sur le DUT passif</td>
+</tr>
+<tr class="odd">
+<td>2.3 Atténuateur certifié</td>
+<td><span class="math inline">\(S_{21}\)</span>, <span class="math inline">\(S_{12}\)</span>, <span class="math inline">\(S_{11}\)</span>, <span class="math inline">\(S_{22}\)</span></td>
+<td>3–5 min</td>
+<td>Atténuateur certifié</td>
+<td>Totale</td>
+<td>Vérification quantitative indépendante</td>
+</tr>
+<tr class="even">
+<td>2.4 Kit de vérification</td>
+<td><span class="math inline">\(S_{11}\)</span>, <span class="math inline">\(S_{21}\)</span>, <span class="math inline">\(S_{12}\)</span>, <span class="math inline">\(S_{22}\)</span></td>
+<td>5–15 min</td>
+<td>Kit certifié séparé</td>
+<td>Totale + traçable</td>
+<td>Métrologie, production, certification</td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+<section id="recommandation-pratique" class="level2">
+<h2 class="anchored" data-anchor-id="recommandation-pratique">Recommandation pratique</h2>
+<p>En conditions de mesure, appliquer systématiquement dans cet ordre :</p>
+<ol type="1">
+<li><strong>Méthodes 1.1 + 1.2</strong> (Short/Open + Load) — 1 min — immédiatement après toute calibration.</li>
+<li><strong>Méthode 2.1</strong> (Through direct) — 2 min — avant chaque mesure d’un quadripôle.</li>
+<li><strong>Méthode 2.2</strong> (réciprocité) — 1 min — après la mesure du DUT passif, pour valider la cohérence.</li>
+</ol>
+<blockquote class="blockquote">
+<p><strong>Règle d’or :</strong> si une vérification échoue, <strong>recalibrer</strong> — ne pas tenter de corriger manuellement. Une recalibration prend 5 minutes ; invalider a posteriori toutes les mesures d’une séance coûte beaucoup plus cher.</p>
+</blockquote>
+</section>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

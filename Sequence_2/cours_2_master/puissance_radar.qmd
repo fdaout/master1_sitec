@@ -1,0 +1,628 @@
+---
+title: "Puissances d'un signal radar impulsionnel"
+lang: fr-FR
+author: "F. Daout"
+date: 06/18/2026
+date-format: long
+format:
+  revealjs:
+    slide-number: true
+    chalkboard:
+      boardmarkerWidth: 2
+      chalkWidth: 1
+      chalkEffect: 0.25
+    preview-links: auto
+    footer: "CFD - Mesures Hyperfréquences - 2026"
+    smaller: true
+    controls: true
+    scrollable: true
+    plugins:
+      - RevealChalkboard
+jupyter: python3
+---
+
+# Signal radar impulsionnel
+
+Signal étudié :
+
+$$u(t) = A \cdot \Pi\!\left(\frac{t}{\tau}\right) \cdot \cos(2\pi f_0 t)$$
+
+avec $f_0 = 1\ \text{GHz}$, $\tau = 10\ \text{ns}$, $T_{rep} = 100\ \text{ns}$, amplitude $A$ (V)
+
+## Définition du signal et paramètres
+
+### Paramètres du signal
+
+| Paramètre | Symbole | Valeur |
+|---|---|---|
+| Fréquence porteuse | $f_0$ | $1\ \text{GHz}$ |
+| Durée d'impulsion | $\tau$ | $10\ \text{ns}$ |
+| Période de répétition | $T_{rep}$ | $100\ \text{ns}$ |
+| Fréquence de répétition | $F_{rep} = 1/T_{rep}$ | $10\ \text{MHz}$ |
+| Rapport cyclique | $\delta = \tau / T_{rep}$ | $0.1\ (10\ \%)$ |
+| Amplitude | $A$ | variable (V) |
+
+### Rapport cyclique 
+
+$$\delta = \frac{\tau}{T_{rep}} = \frac{10\ \text{ns}}{100\ \text{ns}} = 0.1$$
+
+::: {.callout-note title="Signification physique" icon="false"}
+Le cycle de service $\delta = 10\ \%$ signifie que le signal RF est **actif seulement 10 % du temps**.
+C'est ce rapport qui lie toutes les grandeurs de puissance entre elles.
+:::
+
+---
+
+```{python}
+#| label: fig-signal
+#| fig-cap: "Signal radar impulsionnel sur 3 périodes de répétition"
+#| echo: false
+#| eval: true
+
+import numpy as np
+import matplotlib.pyplot as plt
+import matplotlib.patches as patches
+
+# --- Paramètres ---
+f0    = 1e9       # Hz
+tau   = 10e-9     # s
+Trep  = 100e-9    # s
+delta = tau / Trep
+A     = 1.0       # V (amplitude normalisée)
+R     = 50        # Ω
+
+# Échantillonnage : pas assez fin pour voir les oscillations GHz
+# → on représente l'enveloppe + une version sous-échantillonnée pour illustration
+N = 10000
+t = np.linspace(0, 3 * Trep, N)
+
+def pulse_train(t, A, tau, Trep):
+    """Signal impulsionnel : CW pendant tau, zéro ensuite, répété à Trep."""
+    u = np.zeros_like(t)
+    for k in range(-1, 5):
+        t0 = k * Trep
+        mask = (t >= t0) & (t < t0 + tau)
+        u[mask] = A * np.cos(2 * np.pi * f0 * t[mask])
+    return u
+
+# Enveloppe rectangulaire
+def enveloppe(t, A, tau, Trep):
+    env = np.zeros_like(t)
+    for k in range(-1, 5):
+        t0 = k * Trep
+        mask = (t >= t0) & (t < t0 + tau)
+        env[mask] = A
+    return env
+
+u   = pulse_train(t, A, tau, Trep)
+env = enveloppe(t, A, tau, Trep)
+t_ns = t * 1e9
+
+fig, ax = plt.subplots(figsize=(11, 4.5))
+
+# signal RF (affiché sous-échantillonné pour la lisibilité)
+step = max(1, N // 2000)
+ax.plot(t_ns[::step], u[::step], color="#534AB7", linewidth=0.8,
+        alpha=0.7, label=r"$u(t) = A\cdot\Pi(t/\tau)\cdot\cos(2\pi f_0 t)$")
+
+# enveloppe
+ax.plot(t_ns,  env, color="#D85A30", linewidth=2.2,
+        linestyle="-", label=r"Enveloppe $E(t) = A$ (pendant $\tau$), $0$ sinon")
+ax.plot(t_ns, -env, color="#D85A30", linewidth=2.2, linestyle="-")
+
+# annotations tau et Trep sur la première impulsion
+ax.annotate("", xy=(tau*1e9, -1.3*A), xytext=(0, -1.3*A),
+            arrowprops=dict(arrowstyle="<->", color="#0F6E56", lw=1.5))
+ax.text(tau*1e9/2, -1.45*A, r"$\tau = 10\ \mathrm{ns}$",
+        ha="center", fontsize=10, color="#0F6E56")
+
+ax.annotate("", xy=(Trep*1e9, -1.7*A), xytext=(0, -1.7*A),
+            arrowprops=dict(arrowstyle="<->", color="#5F5E5A", lw=1.5))
+ax.text(Trep*1e9/2, -1.85*A, r"$T_{rep} = 100\ \mathrm{ns}$",
+        ha="center", fontsize=10, color="#5F5E5A")
+
+ax.text(tau*1e9 + 2, 0.6*A,
+        r"$\delta = \tau/T_{rep} = 10\ \%$",
+        fontsize=11, color="#D85A30",
+        bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="#D85A30", alpha=0.8))
+
+ax.set_xlabel("Temps (ns)", fontsize=12)
+ax.set_ylabel("Tension (V)", fontsize=12)
+ax.set_title(r"Signal radar impulsionnel — $f_0 = 1\ \mathrm{GHz}$, "
+             r"$\tau = 10\ \mathrm{ns}$, $T_{rep} = 100\ \mathrm{ns}$", fontsize=13)
+ax.legend(fontsize=10, loc="upper right")
+ax.set_ylim(-2.1*A, 1.8*A)
+ax.set_xlim(-2, 3 * Trep * 1e9 + 2)
+ax.grid(True, alpha=0.3)
+plt.tight_layout()
+plt.show()
+```
+
+## Puissance instantanée $p(t)$
+
+### Expression
+
+$$p(t) = \frac{u^2(t)}{R} = \frac{A^2}{R} \cdot \Pi\!\left(\frac{t}{\tau}\right) \cdot \cos^2(2\pi f_0 t)$$
+
+En développant $\cos^2(\theta) = \dfrac{1+\cos(2\theta)}{2}$ :
+
+$$p(t) = \frac{A^2}{2R}\left[1 + \cos(4\pi f_0 t)\right] \cdot \Pi\!\left(\frac{t}{\tau}\right)$$
+
+::: {.callout-note title="Puissance instantanée" icon="false"}
+- **Pendant l'impulsion** ($0 \le t < \tau$) : $p(t)$ oscille entre $0$ et $\dfrac{A^2}{R}$ à la fréquence $2f_0$
+- **Hors impulsion** ($\tau \le t < T_{rep}$) : $p(t) = 0$
+:::
+
+---
+
+```{python}
+#| label: fig-pinstant
+#| fig-cap: "Puissance instantanée p(t) du signal impulsionnel"
+#| echo: false
+#| eval: true
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+f0 = 1e9 ; tau = 10e-9 ; Trep = 100e-9 ; A = 1.0 ; R = 50
+N = 10000
+t = np.linspace(0, 3 * Trep, N)
+t_ns = t * 1e9
+
+def pulse_power(t, A, tau, Trep, R):
+    p = np.zeros_like(t)
+    for k in range(-1, 5):
+        t0 = k * Trep
+        mask = (t >= t0) & (t < t0 + tau)
+        p[mask] = (A * np.cos(2 * np.pi * f0 * t[mask]))**2 / R
+    return p
+
+p      = pulse_power(t, A, tau, Trep, R)
+P_peak = A**2 / R
+P_avg_pulse = A**2 / (2 * R)   # pendant l'impulsion
+
+step = max(1, N // 2000)
+fig, ax = plt.subplots(figsize=(11, 4.5))
+
+ax.fill_between(t_ns[::step], p[::step] * 1e3, alpha=0.25, color="#1D9E75")
+ax.plot(t_ns[::step], p[::step] * 1e3, color="#0F6E56", linewidth=0.9)
+
+# niveaux
+ax.axhline(P_peak * 1e3, color="#D85A30", linewidth=1.8, linestyle="--",
+           label=rf"$A^2/R = {P_peak*1e3:.1f}\ \mathrm{{mW}}$ (max instantané)")
+ax.axhline(P_avg_pulse * 1e3, color="#534AB7", linewidth=1.8, linestyle=":",
+           label=rf"$A^2/(2R) = {P_avg_pulse*1e3:.1f}\ \mathrm{{mW}}$ (moy. pendant impulsion)")
+
+# annotation zéro hors impulsion
+ax.text(55, 1.5, "p(t) = 0\nhors impulsion", ha="center",
+        fontsize=9, color="#5F5E5A",
+        bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="#B4B2A9", alpha=0.8))
+
+ax.set_xlabel("Temps (ns)", fontsize=12)
+ax.set_ylabel("Puissance (mW)", fontsize=12)
+ax.set_title(r"Puissance instantanée $p(t)$ — oscillation à $2f_0$ pendant $\tau$, nulle ailleurs",
+             fontsize=13)
+ax.legend(fontsize=10, loc="upper right")
+ax.set_ylim(-1, P_peak * 1e3 * 1.4)
+ax.set_xlim(-2, 3 * Trep * 1e9 + 2)
+ax.grid(True, alpha=0.3)
+plt.tight_layout()
+plt.show()
+```
+
+## Puissance moyenne $P_{avg}$
+
+### Calcul
+
+La puissance moyenne est intégrée sur **une période de répétition complète** $T_{rep}$ :
+
+$$P_{avg} = \frac{1}{T_{rep}} \int_0^{T_{rep}} p(t)\, dt
+= \frac{1}{T_{rep}} \int_0^{\tau} \frac{A^2 \cos^2(2\pi f_0 t)}{R}\, dt
++ \underbrace{\frac{1}{T_{rep}} \int_\tau^{T_{rep}} 0\, dt}_{= 0}$$
+
+En développant $\cos^2$ et en supposant $\tau \gg 1/f_0$ (many RF cycles per pulse) :
+
+$$P_{avg} = \frac{A^2}{R \cdot T_{rep}} \int_0^{\tau} \frac{1 + \cos(4\pi f_0 t)}{2}\, dt
+= \frac{A^2}{2R} \cdot \frac{\tau}{T_{rep}}
++ \underbrace{\frac{A^2}{2R \cdot T_{rep}} \left[\frac{\sin(4\pi f_0 t)}{4\pi f_0}\right]_0^\tau}_{\approx 0 \text{ car } f_0 \tau \gg 1}$$
+
+::: {.callout-important title="Puissance moyenne" icon="false"}
+$$\boxed{P_{avg} = \frac{A^2}{2R} \cdot \delta}$$
+
+avec $\delta = \tau / T_{rep} = 0.1$. Pour $A = 1\ \text{V}$, $R = 50\ \Omega$ :
+$P_{avg} = 10\ \text{mW} \times 0.1 = 1\ \text{mW} = 0\ \text{dBm}$
+:::
+
+::: {.callout-note title="Interprétation" icon="false"}
+La puissance moyenne est réduite d'un facteur $\delta = 10$ par rapport
+à un CW de même amplitude. Le powermeter à capteur thermique mesure directement cette grandeur.
+:::
+
+## Puissance crête $P_{peak}$
+
+### Calcul
+
+Le maximum absolu de $p(t)$ est atteint quand $\cos(2\pi f_0 t) = \pm 1$, pendant l'impulsion :
+
+$$P_{peak} = \frac{A^2 \cdot \max[\cos^2(2\pi f_0 t)]}{R} = \frac{A^2}{R}$$
+
+::: {.callout-important title="Puissance ctête" icon="false"}
+$$\boxed{P_{peak} = \frac{A^2}{R}}$$
+
+Pour $A = 1\ \text{V}$, $R = 50\ \Omega$ : $P_{peak} = 20\ \text{mW} = 13\ \text{dBm}$
+:::
+
+### Rapport crête sur moyenne
+
+$$\frac{P_{peak}}{P_{avg}} = \frac{A^2/R}{A^2 \cdot \delta / (2R)} = \frac{2}{\delta} = \frac{2}{0.1} = 20$$
+
+$$CF_{dB} = 10\log_{10}\!\left(\frac{2}{\delta}\right) = 10\log_{10}(20) \approx 13\ \text{dB}$$
+
+::: {.callout-note title="Crest factor" icon="false"}
+Le crest factor est **13 dB** contre seulement 3 dB pour un CW de même amplitude.
+L'impulsionnel "cache" la puissance crête derrière une puissance moyenne très faible.
+:::
+
+## Puissance impulsionnelle $P_p$
+
+### Calcul
+
+La puissance impulsionnelle est la puissance **moyennée sur la seule durée de l'impulsion** :
+
+$$P_p = \frac{1}{\tau} \int_0^{\tau} p(t)\, dt = \frac{1}{\tau} \int_0^{\tau} \frac{A^2 \cos^2(2\pi f_0 t)}{R}\, dt$$
+
+Le calcul est identique à celui de $P_{avg}$ mais normalisé par $\tau$ au lieu de $T_{rep}$ :
+
+$$P_p = \frac{A^2}{2R} \cdot \underbrace{\frac{\tau}{\tau}}_{=1} = \frac{A^2}{2R}$$
+
+::: {.callout-important title="Puissance impulsionnelle" icon="false"}
+$$\boxed{P_p = \frac{A^2}{2R}}$$
+
+Pour $A = 1\ \text{V}$, $R = 50\ \Omega$ : $P_p = 10\ \text{mW} = 10\ \text{dBm}$
+:::
+
+### Relation avec $P_{avg}$
+
+On vérifie immédiatement la relation fondamentale :
+
+$$P_p = \frac{P_{avg}}{\delta} = \frac{A^2 \delta / (2R)}{\delta} = \frac{A^2}{2R} \quad \checkmark$$
+
+::: {.callout-note title="Interprétation" icon="false"}
+$P_p$ est la puissance qu'aurait un **signal CW de même amplitude** $A$.
+Elle ne dépend pas de $\delta$, uniquement de l'amplitude pendant l'impulsion.
+:::
+
+## PEP — *Peak Envelope Power*
+
+### Calcul
+
+Le PEP est la puissance moyenne calculée **au moment du pic d'enveloppe**, sur un cycle RF.
+
+L'enveloppe du signal impulsionnel vaut $A$ pendant l'impulsion et $0$ hors impulsion :
+
+$$E(t) = \begin{cases} A & 0 \le t < \tau \\ 0 & \tau \le t < T_{rep} \end{cases}$$
+
+Le pic d'enveloppe est $A_{peak} = A$. La puissance moyenne sur un cycle RF à cet instant :
+
+$$PEP = \frac{A_{peak}^2}{2R} = \frac{A^2}{2R}$$
+
+::: {.callout-important title="PEP" icon="false"}
+$$\boxed{PEP = \frac{A^2}{2R} = P_p}$$
+
+Pour $A = 1\ \text{V}$, $R = 50\ \Omega$ : $PEP = 10\ \text{mW} = -20\ \text{dBm}$
+
+Pour une impulsion rectangulaire, **PEP = $P_p$**. Cette égalité ne tient plus pour
+des signaux à enveloppe variable (AM, chirp, SSB).
+:::
+
+---
+
+```{python}
+#| label: fig-pep
+#| fig-cap: "Enveloppe du signal impulsionnel et illustration du PEP"
+#| echo: false
+#| eval: true
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+f0 = 1e9 ; tau = 10e-9 ; Trep = 100e-9 ; A = 1.0 ; R = 50
+N = 10000
+t = np.linspace(0, 3 * Trep, N)
+t_ns = t * 1e9
+
+def pulse_train(t, A, tau, Trep):
+    u = np.zeros_like(t)
+    for k in range(-1, 5):
+        t0 = k * Trep
+        mask = (t >= t0) & (t < t0 + tau)
+        u[mask] = A * np.cos(2 * np.pi * f0 * t[mask])
+    return u
+
+def enveloppe(t, A, tau, Trep):
+    env = np.zeros_like(t)
+    for k in range(-1, 5):
+        t0 = k * Trep
+        mask = (t >= t0) & (t < t0 + tau)
+        env[mask] = A
+    return env
+
+u   = pulse_train(t, A, tau, Trep)
+env = enveloppe(t, A, tau, Trep)
+
+P_avg  = A**2 * (tau / Trep) / (2 * R)
+P_p    = A**2 / (2 * R)
+PEP    = A**2 / (2 * R)
+P_peak = A**2 / R
+
+step = max(1, N // 2000)
+
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(11, 7), sharex=True)
+fig.subplots_adjust(hspace=0.08)
+
+# --- signal + enveloppe ---
+ax1.plot(t_ns[::step], u[::step], color="#534AB7", linewidth=0.9,
+         alpha=0.7, label=r"$u(t)$")
+ax1.plot(t_ns,  env, color="#D85A30", linewidth=2.5,
+         label=r"Enveloppe $E(t)$")
+ax1.plot(t_ns, -env, color="#D85A30", linewidth=2.5)
+ax1.axhline(0, color="gray", linewidth=0.5, linestyle="--")
+
+# annotation pic enveloppe
+ax1.annotate(r"$A_{peak} = A$" + "\n→ PEP calculé ici",
+             xy=(tau * 1e9 / 2, A), xytext=(tau * 1e9 + 8, A * 0.7),
+             fontsize=10, color="#D85A30",
+             arrowprops=dict(arrowstyle="->", color="#D85A30", lw=1.2))
+
+ax1.set_ylabel("Tension (V)", fontsize=12)
+ax1.set_ylim(-1.6 * A, 1.6 * A)
+ax1.legend(fontsize=10, loc="upper right")
+ax1.set_title("Signal impulsionnel, enveloppe et niveaux de puissance", fontsize=13)
+ax1.grid(True, alpha=0.3)
+
+# --- puissance + niveaux ---
+p = np.zeros_like(t)
+for k in range(-1, 5):
+    t0 = k * Trep
+    mask = (t >= t0) & (t < t0 + tau)
+    p[mask] = (A * np.cos(2 * np.pi * f0 * t[mask]))**2 / R
+
+ax2.fill_between(t_ns[::step], p[::step] * 1e3, alpha=0.2, color="#1D9E75")
+ax2.plot(t_ns[::step], p[::step] * 1e3, color="#0F6E56", linewidth=0.9,
+         label=r"$p(t)$ (mW)")
+
+ax2.axhline(P_avg  * 1e3, color="#888780", linewidth=2.0, linestyle="-.",
+            label=rf"$P_{{avg}} = A^2\delta/(2R) = {P_avg*1e3:.1f}\ \mathrm{{mW}}$")
+ax2.axhline(P_p    * 1e3, color="#0F6E56", linewidth=2.0, linestyle="--",
+            label=rf"$P_p = PEP = A^2/(2R) = {P_p*1e3:.1f}\ \mathrm{{mW}}$")
+ax2.axhline(P_peak * 1e3, color="#D85A30", linewidth=2.0, linestyle="--",
+            label=rf"$P_{{peak}} = A^2/R = {P_peak*1e3:.1f}\ \mathrm{{mW}}$")
+
+ax2.set_xlabel("Temps (ns)", fontsize=12)
+ax2.set_ylabel("Puissance (mW)", fontsize=12)
+ax2.legend(fontsize=9, loc="upper right")
+ax2.grid(True, alpha=0.3)
+ax2.set_ylim(-0.5, P_peak * 1e3 * 1.5)
+ax2.set_xlim(-2, 3 * Trep * 1e9 + 2)
+
+plt.tight_layout()
+plt.show()
+```
+
+## Synthèse et comparaison avec le CW
+
+### Tableau récapitulatif ($A = 1\ \text{V}$, $R = 50\ \Omega$, $\delta = 0.1$)
+
+| Grandeur | Expression générale | Valeur numérique | en dBm |
+|---|---|---|---|
+| $P_{avg}$ | $\dfrac{A^2}{2R}\cdot\delta$ | $1\ \text{mW}$ | $\mathbf{0\ \text{dBm}}$ |
+| $P_{peak}$ | $\dfrac{A^2}{R}$ | $20\ \text{mW}$ | $\mathbf{13\ \text{dBm}}$ |
+| $P_p$ | $\dfrac{A^2}{2R}$ | $10\ \text{mW}$ | $\mathbf{10\ \text{dBm}}$ |
+| $PEP$ | $\dfrac{A^2}{2R}$ | $10\ \text{mW}$ | $\mathbf{10\ \text{dBm}}$ |
+| Crest factor | $\dfrac{2}{\delta}$ | $20$ | $\mathbf{13\ \text{dB}}$ |
+
+::: {.callout-important title="Interprétation" icon="false"}
+Contrairement au CW, **les cinq grandeurs sont toutes différentes** pour un signal impulsionnel.
+Le facteur de crête de **13 dB** (contre 3 dB pour un CW) illustre à quel point
+la puissance crête est "cachée" derrière une faible puissance moyenne.
+:::
+
+---
+
+```{python}
+#| label: fig-synthese
+#| fig-cap: "Comparaison des niveaux de puissance — signal impulsionnel vs CW de même amplitude"
+#| echo: false
+#| eval: true
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+R = 50 ; A = 1.0 ; delta = 0.1
+
+def W_to_dBm(P):
+    return 10 * np.log10(P / 1e-3)
+
+niveaux_pulse = {
+    r"$P_{avg}^{pulse}$" : (A**2 * delta / (2*R), "#888780", "-.",  "Signal impulsionnel"),
+    r"$P_p = PEP$"       : (A**2 / (2*R),         "#0F6E56", "--",  "Signal impulsionnel"),
+    r"$P_{peak}$"        : (A**2 / R,              "#D85A30", "--",  "Signal impulsionnel"),
+}
+niveaux_CW = {
+    r"$P_{avg}^{CW} = P_p^{CW} = PEP^{CW}$" : (A**2 / (2*R), "#534AB7", ":", "CW même amplitude"),
+    r"$P_{peak}^{CW}$"                        : (A**2 / R,     "#3C3489", ":", "CW même amplitude"),
+}
+
+fig, ax = plt.subplots(figsize=(10, 6))
+
+# colonnes gauche = impulsionnel, droite = CW
+x_pulse = 0.25
+x_cw    = 0.72
+
+for label, (P, color, ls, grp) in niveaux_pulse.items():
+    val = W_to_dBm(P)
+    ax.axhline(val, xmin=0.05, xmax=0.55, color=color, linewidth=2.2,
+               linestyle=ls)
+    ax.text(x_pulse, val + 0.4, f"{label} = {val:.1f} dBm",
+            ha="center", fontsize=10, color=color,
+            transform=ax.get_yaxis_transform())
+
+for label, (P, color, ls, grp) in niveaux_CW.items():
+    val = W_to_dBm(P)
+    ax.axhline(val, xmin=0.55, xmax=0.97, color=color, linewidth=2.2,
+               linestyle=ls)
+    ax.text(x_cw, val + 0.4, f"{label} = {val:.1f} dBm",
+            ha="center", fontsize=10, color=color,
+            transform=ax.get_yaxis_transform())
+
+# titres des colonnes
+ax.text(x_pulse, 1.02, "Signal impulsionnel\n($\\delta = 10\\ \\%$)",
+        ha="center", fontsize=11, transform=ax.transAxes,
+        color="#2C2C2A", fontweight="bold")
+ax.text(x_cw, 1.02, "CW (même amplitude $A$)",
+        ha="center", fontsize=11, transform=ax.transAxes,
+        color="#2C2C2A", fontweight="bold")
+
+# séparateur vertical
+ax.axvline(0.55, color="#D3D1C7", linewidth=1, linestyle="-")
+           #transform=ax.transAxes)
+
+# accolade crest factor impulsionnel
+P_avg_p  = A**2 * delta / (2*R)
+P_peak_p = A**2 / R
+ax.annotate("", xy=(0.52, W_to_dBm(P_peak_p)),
+            xytext=(0.52, W_to_dBm(P_avg_p)),
+            xycoords=("axes fraction", "data"),
+            textcoords=("axes fraction", "data"),
+            arrowprops=dict(arrowstyle="<->", color="#D85A30", lw=1.8))
+ax.text(0.54, (W_to_dBm(P_peak_p) + W_to_dBm(P_avg_p)) / 2,
+        "13 dB", transform=ax.get_yaxis_transform(),
+        color="#D85A30", fontsize=10, va="center")
+
+# accolade crest factor CW
+P_avg_cw  = A**2 / (2*R)
+P_peak_cw = A**2 / R
+ax.annotate("", xy=(0.98, W_to_dBm(P_peak_cw)),
+            xytext=(0.98, W_to_dBm(P_avg_cw)),
+            xycoords=("axes fraction", "data"),
+            textcoords=("axes fraction", "data"),
+            arrowprops=dict(arrowstyle="<->", color="#3C3489", lw=1.8))
+ax.text(1.0, (W_to_dBm(P_peak_cw) + W_to_dBm(P_avg_cw)) / 2,
+        "3 dB", transform=ax.get_yaxis_transform(),
+        color="#3C3489", fontsize=10, va="center")
+
+ax.set_xlim(0, 1)
+ax.set_ylim(W_to_dBm(P_avg_p) - 4, W_to_dBm(P_peak_p) + 4)
+ax.set_xticks([])
+ax.set_ylabel("Puissance (dBm)", fontsize=12)
+#ax.set_title(r"Comparaison des niveaux — impulsionnel vs CW, même amplitude $A = 1\ \mathrm{V}$, $R = 50\ \Omega$",
+#             fontsize=12)
+ax.grid(True, axis="y", alpha=0.3)
+plt.tight_layout()
+plt.show()
+```
+
+## Effet du rapport cyclique $\delta$
+
+```{python}
+#| label: fig-delta
+#| fig-cap: "Évolution des puissances en fonction du cycle de service δ"
+#| echo: false
+#| eval: true
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+R = 50 ; A = 1.0
+delta_vals = np.linspace(0.01, 1.0, 500)
+
+P_avg   = A**2 / (2*R) * delta_vals
+P_p     = np.full_like(delta_vals, A**2 / (2*R))
+PEP     = np.full_like(delta_vals, A**2 / (2*R))
+P_peak  = np.full_like(delta_vals, A**2 / R)
+CF_dB   = 10 * np.log10(2 / delta_vals)
+
+def W_to_dBm(P):
+    return 10 * np.log10(np.maximum(P, 1e-15) / 1e-3)
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
+
+# --- gauche : puissances en dBm vs delta ---
+ax1.plot(delta_vals * 100, W_to_dBm(P_avg),  color="#888780", linewidth=2.2,
+         linestyle="-.",  label=r"$P_{avg} = A^2\delta/(2R)$")
+ax1.plot(delta_vals * 100, W_to_dBm(P_p),    color="#0F6E56", linewidth=2.2,
+         linestyle="--",  label=r"$P_p = PEP = A^2/(2R)$")
+ax1.plot(delta_vals * 100, W_to_dBm(P_peak), color="#D85A30", linewidth=2.2,
+         linestyle="--",  label=r"$P_{peak} = A^2/R$")
+
+# point de fonctionnement delta = 10%
+delta_op = 0.1
+ax1.axvline(delta_op * 100, color="#534AB7", linewidth=1.5,
+            linestyle=":", alpha=0.8, label=r"$\delta = 10\ \%$ (notre cas)")
+ax1.scatter([delta_op * 100], [W_to_dBm(A**2 * delta_op / (2*R))],
+            color="#888780", s=60, zorder=5)
+ax1.scatter([delta_op * 100], [W_to_dBm(A**2 / (2*R))],
+            color="#0F6E56", s=60, zorder=5)
+ax1.scatter([delta_op * 100], [W_to_dBm(A**2 / R)],
+            color="#D85A30", s=60, zorder=5)
+
+# point delta = 100% (CW)
+ax1.axvline(100, color="#B4B2A9", linewidth=1, linestyle=":", alpha=0.6)
+ax1.text(98, W_to_dBm(A**2 / R) - 2, "CW\n$\\delta=1$", ha="right",
+         fontsize=9, color="#5F5E5A")
+
+ax1.set_xlabel("Rapport cyclique $\\delta$ (%)", fontsize=12)
+ax1.set_ylabel("Puissance (dBm)", fontsize=12)
+ax1.set_title("Puissances vs $\\delta$", fontsize=13)
+ax1.legend(fontsize=9)
+ax1.grid(True, alpha=0.3)
+
+# --- droite : crest factor vs delta ---
+ax2.plot(delta_vals * 100, CF_dB, color="#D85A30", linewidth=2.5,
+         label=r"$CF = 10\log_{10}(2/\delta)$")
+ax2.scatter([delta_op * 100], [10 * np.log10(2 / delta_op)],
+            color="#D85A30", s=80, zorder=5,
+            label=rf"$\delta = 10\%$ → CF = {10*np.log10(2/delta_op):.1f} dB")
+ax2.scatter([100], [10 * np.log10(2)],
+            color="#534AB7", s=80, zorder=5,
+            label=rf"CW ($\delta = 1$) → CF = {10*np.log10(2):.1f} dB")
+
+ax2.axhline(10 * np.log10(2), color="#534AB7", linewidth=1.2,
+            linestyle=":", alpha=0.7)
+ax2.axvline(delta_op * 100, color="#534AB7", linewidth=1.5,
+            linestyle=":", alpha=0.8)
+
+ax2.set_xlabel("Rapport cyclique $\\delta$ (%)", fontsize=12)
+ax2.set_ylabel("Crest factor (dB)", fontsize=12)
+ax2.set_title(r"Facteur de crête $CF = 10\log_{10}(2/\delta)$", fontsize=13)
+ax2.legend(fontsize=10)
+ax2.grid(True, alpha=0.3)
+
+plt.tight_layout()
+plt.show()
+```
+
+::: {.callout-note title="Interprétation" icon="false"}
+**Lecture du graphe :** quand $\delta \to 1$ (CW), $P_{avg} \to P_p = PEP$ et $CF \to 3\ \text{dB}$.
+Plus $\delta$ est petit (impulsions courtes et/ou rares), plus la puissance moyenne chute
+et plus le facteur de crête est élevé.
+:::
+
+## Conclusion
+
+::: {.callout-tip title="À retenir" icon="false"}
+
+**Pour un signal radar impulsionnel** ($f_0 = 1\ \text{GHz}$, $\tau = 10\ \text{ns}$, $T_{rep} = 100\ \text{ns}$, $\delta = 0.1$) :
+
+$$P_{avg} = \frac{A^2}{2R}\cdot\delta \qquad P_p = \frac{A^2}{2R} \qquad PEP = \frac{A^2}{2R} \qquad P_{peak} = \frac{A^2}{R}$$
+
+Relation fondamentale :
+
+$$P_{avg} = P_p \cdot \delta = PEP \cdot \delta$$
+
+Les **quatre grandeurs sont distinctes**, contrairement au CW.
+
+Le facteur de crête vaut $CF = 10\log_{10}(2/\delta) = 13\ \text{dB}$, soit **10 dB de plus** qu'un CW de même amplitude.
+
+Un powermeter à capteur thermique mesure $P_{avg}$. Pour accéder à $P_p$, il faut diviser par $\delta$ (connu a priori ou mesuré séparément).
+:::

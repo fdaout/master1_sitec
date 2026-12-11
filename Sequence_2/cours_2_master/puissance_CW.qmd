@@ -1,0 +1,465 @@
+---
+title: "Puissances d'un signal CW — calculs détaillés"
+lang: fr-FR
+author: "F. Daout"
+date: 06/18/2026
+date-format: long
+format:
+  revealjs:
+    slide-number: true
+    chalkboard:
+      boardmarkerWidth: 2
+      chalkWidth: 1
+      chalkEffect: 0.25
+    preview-links: auto
+    footer: "CFD - Mesures Hyperfréquences - 2026"
+    smaller: true
+    controls: true
+    scrollable: true
+    plugins:
+      - RevealChalkboard
+jupyter: python3
+---
+
+# Puissances d'un signal CW
+
+Signal étudié : $u(t) = \cos(2\pi f_0 t)$ sur une charge $R = 50\ \Omega$
+
+## Signal et puissance instantanée
+
+### Expression de la puissance instantanée
+
+La puissance instantanée dissipée dans une résistance $R$ est :
+
+$$p(t) = \frac{u^2(t)}{R} = \frac{\cos^2(2\pi f_0 t)}{R}$$
+
+En appliquant l'identité trigonométrique $\cos^2(\theta) = \dfrac{1 + \cos(2\theta)}{2}$ :
+
+$$p(t) = \frac{1}{2R}\left[1 + \cos(4\pi f_0 t)\right]$$
+
+::: {.callout-note title="Puissance instantanée" icon="false"}
+**Observations :**
+
+- $p(t)$ oscille **toujours positivement** entre $0$ et $\dfrac{1}{R}$
+- Sa fréquence est le **double** de celle du signal : $2f_0$
+- Elle n'est jamais négative (la résistance consomme toujours de l'énergie)
+:::
+
+---
+
+```{python}
+#| label: fig-signal
+#| fig-cap: "Signal CW u(t) et puissance instantanée p(t) sur R = 50 Ω"
+#| echo: false
+#| eval: true
+
+import numpy as np
+import matplotlib.pyplot as plt
+import matplotlib.gridspec as gridspec
+
+R = 50          # Ω
+f0 = 1e9        # 1 GHz (pour les calculs, on travaille en période normalisée)
+T = 1 / f0
+N_periodes = 3
+t = np.linspace(0, N_periodes * T, 3000)
+
+u = np.cos(2 * np.pi * f0 * t)
+p = u**2 / R
+
+t_ns = t * 1e9  # affichage en nanosecondes
+
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 6), sharex=True)
+fig.subplots_adjust(hspace=0.1)
+
+# --- u(t) ---
+ax1.plot(t_ns, u, color="#534AB7", linewidth=2, label=r"$u(t) = \cos(2\pi f_0 t)$")
+ax1.axhline(0, color="gray", linewidth=0.5, linestyle="--")
+ax1.axhline(1,  color="#534AB7", linewidth=1, linestyle=":", alpha=0.6, label="Enveloppe = 1 V (constante)")
+ax1.axhline(-1, color="#534AB7", linewidth=1, linestyle=":", alpha=0.6)
+ax1.set_ylabel("Tension (V)", fontsize=12)
+ax1.set_ylim(-1.4, 1.6)
+ax1.set_yticks([-1, 0, 1])
+ax1.legend(loc="upper right", fontsize=10)
+ax1.text(N_periodes * T * 1e9 * 0.75, 1.1, "enveloppe = 1 V", color="#534AB7",
+         fontsize=9, ha="center")
+ax1.set_title(r"Signal CW : $u(t) = \cos(2\pi f_0 t)$", fontsize=13)
+ax1.grid(True, alpha=0.3)
+
+# --- p(t) ---
+P_avg  = 1 / (2 * R)
+P_peak = 1 / R
+
+ax2.fill_between(t_ns, p, alpha=0.25, color="#1D9E75", label=r"$p(t) = u^2(t)/R$")
+ax2.plot(t_ns, p, color="#0F6E56", linewidth=2)
+ax2.axhline(P_avg,  color="#0F6E56", linewidth=1.8, linestyle="--",
+            label=rf"$P_{{avg}} = 1/(2R) = {P_avg*1e3:.1f}\ \mathrm{{mW}}$")
+ax2.axhline(P_peak, color="#D85A30", linewidth=1.8, linestyle="--",
+            label=rf"$P_{{peak}} = 1/R = {P_peak*1e3:.1f}\ \mathrm{{mW}}$")
+
+ax2.set_xlabel(r"Temps (ns)", fontsize=12)
+ax2.set_ylabel("Puissance (W)", fontsize=12)
+ax2.set_ylim(-0.002, 0.026)
+ax2.set_yticks([0, P_avg, P_peak])
+ax2.set_yticklabels(["0", r"$\frac{1}{2R}$", r"$\frac{1}{R}$"], fontsize=11)
+ax2.legend(loc="upper right", fontsize=10)
+ax2.set_title(r"Puissance instantanée $p(t) = \cos^2(2\pi f_0 t)/R$ — fréquence $2f_0$",
+              fontsize=13)
+ax2.grid(True, alpha=0.3)
+
+# annotation fréquence 2f0
+mid_t = N_periodes * T / 2 * 1e9
+ax2.annotate("fréquence $2f_0$", xy=(mid_t, P_avg * 0.3),
+             xytext=(mid_t, -0.001), ha="center", fontsize=9,
+             color="#5F5E5A", arrowprops=dict(arrowstyle="-", color="#B4B2A9"))
+
+plt.tight_layout()
+plt.show()
+```
+
+## Puissance moyenne $P_{avg}$
+
+### Calcul
+
+$$P_{avg} = \frac{1}{T} \int_0^T p(t)\, dt = \frac{1}{T} \int_0^T \frac{\cos^2(2\pi f_0 t)}{R}\, dt$$
+
+En substituant $\cos^2(\theta) = \dfrac{1 + \cos(2\theta)}{2}$ :
+
+$$P_{avg} = \frac{1}{RT} \int_0^T \frac{1 + \cos(4\pi f_0 t)}{2}\, dt
+= \frac{1}{2R}\underbrace{\frac{1}{T}\int_0^T dt}_{= 1}
++ \frac{1}{2R}\underbrace{\frac{1}{T}\int_0^T \cos(4\pi f_0 t)\, dt}_{= 0}$$
+
+::: {.callout-important title="Puissance moyenne" icon="false"}
+$$\boxed{P_{avg} = \frac{1}{2R}}$$
+
+Pour $R = 50\ \Omega$ et une amplitude unité : $P_{avg} = 10\ \text{mW} = 10\ \text{dBm}$
+:::
+
+
+
+---
+
+```{python}
+#| label: fig-pavg
+#| fig-cap: "Convergence de la moyenne temporelle vers P_avg = 1/(2R)"
+#| echo: false
+#| eval: true
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+R = 50
+f0 = 1e9
+T = 1 / f0
+t = np.linspace(0, 5 * T, 5000)
+
+u = np.cos(2 * np.pi * f0 * t)
+p = u**2 / R
+
+# Moyenne cumulée
+p_mean_cumul = np.cumsum(p) / np.arange(1, len(p) + 1)
+P_avg_theorique = 1 / (2 * R)
+
+fig, ax = plt.subplots(figsize=(10, 4))
+
+ax.plot(t * 1e9, p * 1e3, color="#0F6E56", linewidth=1.2,
+        alpha=0.5, label=r"$p(t)$ (mW)")
+ax.plot(t * 1e9, p_mean_cumul * 1e3, color="#534AB7", linewidth=2.2,
+        label=r"Moyenne cumulée $\frac{1}{t}\int_0^t p(\tau)d\tau$")
+ax.axhline(P_avg_theorique * 1e3, color="#D85A30", linewidth=2,
+           linestyle="--",
+           label=rf"$P_{{avg}} = 1/(2R) = {P_avg_theorique*1e3:.1f}\ \mathrm{{mW}}$")
+
+ax.set_xlabel("Temps (ns)", fontsize=12)
+ax.set_ylabel("Puissance (mW)", fontsize=12)
+ax.set_title("Convergence de la moyenne temporelle vers $P_{avg} = 1/(2R)$", fontsize=13)
+ax.legend(fontsize=10)
+ax.grid(True, alpha=0.3)
+ax.set_ylim(-2, 25)
+plt.tight_layout()
+plt.show()
+```
+
+## Puissance crête $P_{peak}$
+
+### Calcul
+
+Le maximum de $p(t)$ est atteint lorsque $\cos(2\pi f_0 t) = \pm 1$ :
+
+$$P_{peak} = \frac{\max\!\left[u^2(t)\right]}{R} = \frac{1^2}{R}$$
+
+::: {.callout-important title="Puissance crête" icon="false"}
+$$\boxed{P_{peak} = \frac{1}{R} = 2\,P_{avg}}$$
+:::
+
+### Facteur de crête (*crest factor*)
+
+Le facteur de crête est le rapport entre la puissance crête et la puissance moyenne :
+
+$$CF = \frac{P_{peak}}{P_{avg}} = \frac{1/R}{1/(2R)} = 2 \quad \Rightarrow \quad CF_{dB} = 10 \log_{10}(2) \approx 3\ \text{dB}$$
+
+::: {.callout-note title="Facteur de crête" icon="false"}
+**Le facteur de crête de 3 dB est une signature caractéristique du signal CW sinusoïdal.** 
+Dès que le signal est modulé (AM, impulsionnel, numérique), ce facteur augmente significativement.
+:::
+
+---
+
+```{python}
+#| label: fig-peak
+#| fig-cap: "Visualisation de P_peak et du facteur de crête sur un signal CW"
+#| echo: false
+#| eval: true
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+R = 50
+f0 = 1e9
+T = 1 / f0
+t = np.linspace(0, 3 * T, 3000)
+
+u = np.cos(2 * np.pi * f0 * t)
+p = u**2 / R
+P_avg  = 1 / (2 * R)
+P_peak = 1 / R
+t_ns = t * 1e9
+
+fig, ax = plt.subplots(figsize=(10, 5))
+
+ax.fill_between(t_ns, p * 1e3, alpha=0.2, color="#1D9E75")
+ax.plot(t_ns, p * 1e3, color="#0F6E56", linewidth=2,
+        label=r"$p(t)$ (mW)")
+ax.axhline(P_avg  * 1e3, color="#0F6E56", linewidth=2, linestyle="--",
+           label=rf"$P_{{avg}} = {P_avg*1e3:.1f}\ \mathrm{{mW}}\ (10\ \mathrm{{dBm}})$")
+ax.axhline(P_peak * 1e3, color="#D85A30", linewidth=2, linestyle="--",
+           label=rf"$P_{{peak}} = {P_peak*1e3:.1f}\ \mathrm{{mW}}\ (13\ \mathrm{{dBm}})$")
+
+# accolade facteur de crête
+x_cf = 3 * T * 1e9 * 0.92
+ax.annotate("", xy=(x_cf, P_peak * 1e3), xytext=(x_cf, P_avg * 1e3),
+            arrowprops=dict(arrowstyle="<->", color="#D85A30", lw=1.5))
+ax.text(x_cf + 0.05, (P_avg + P_peak) / 2 * 1e3, "×2\n(+3 dB)",
+        color="#D85A30", fontsize=10, va="center")
+
+ax.set_xlabel("Temps (ns)", fontsize=12)
+ax.set_ylabel("Puissance (mW)", fontsize=12)
+ax.set_title(r"$P_{peak}$, $P_{avg}$ et facteur de crête du signal CW", fontsize=13)
+ax.legend(fontsize=10)
+ax.grid(True, alpha=0.3)
+ax.set_ylim(-1, 23)
+plt.tight_layout()
+plt.show()
+```
+
+## Puissance impulsionnelle $P_p$ et PEP
+
+### Puissance impulsionnelle $P_p$
+
+Pour un signal **CW continu**, le signal est toujours actif. Le rapport cyclique est :
+
+$$\delta = \frac{\tau}{T} = 1$$
+
+La puissance impulsionnelle se calcule par :
+
+$$P_p = \frac{P_{avg}}{\delta} = \frac{P_{avg}}{1}$$
+
+::: {.callout-important title="Puissance impulsionnelle" icon="false"}
+$$\boxed{P_p = P_{avg} = \frac{1}{2R}}$$
+
+La notion de Pulse Power n'apporte aucune information supplémentaire pour un signal CW.
+:::
+
+### PEP — *Peak Envelope Power*
+
+Le PEP est défini (IEEE) comme la **puissance moyenne délivrée à la charge au moment du pic d'enveloppe**, calculée sur un cycle RF à cet instant.
+
+Pour $u(t) = \cos(2\pi f_0 t)$, l'enveloppe est **constante et égale à 1** :
+
+$$E(t) = A_{env}(t) = 1 \quad \forall t$$
+
+Le pic d'enveloppe vaut $A_{peak} = 1$, donc :
+
+$$PEP = \frac{A_{peak}^2}{2R} = \frac{1^2}{2R}$$
+
+::: {.callout-important icon="false"}
+$$\boxed{PEP = P_{avg} = \frac{1}{2R}}$$
+
+Pour un CW, PEP = $P_p$ = $P_{avg}$ car l'enveloppe ne varie pas.
+:::
+
+---
+
+```{python}
+#| label: fig-enveloppe
+#| fig-cap: "Enveloppe constante du signal CW — illustration du PEP"
+#| echo: false
+#| eval: true
+
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.signal import hilbert
+
+R = 50
+f0 = 1e9
+T = 1 / f0
+t = np.linspace(0, 4 * T, 4000)
+t_ns = t * 1e9
+
+u = np.cos(2 * np.pi * f0 * t)
+
+# enveloppe analytique via transformée de Hilbert
+analytic = hilbert(u)
+enveloppe = np.abs(analytic)
+
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 6), sharex=True)
+fig.subplots_adjust(hspace=0.1)
+
+# --- signal + enveloppe ---
+ax1.plot(t_ns, u, color="#534AB7", linewidth=1.5,
+         label=r"$u(t) = \cos(2\pi f_0 t)$", alpha=0.8)
+ax1.plot(t_ns,  enveloppe, color="#D85A30", linewidth=2.5,
+         linestyle="-", label="Enveloppe $E(t) = 1$ (constante)")
+ax1.plot(t_ns, -enveloppe, color="#D85A30", linewidth=2.5, linestyle="-")
+ax1.axhline(0, color="gray", linewidth=0.5, linestyle="--")
+ax1.set_ylabel("Tension (V)", fontsize=12)
+ax1.set_ylim(-1.5, 1.7)
+ax1.legend(fontsize=10)
+ax1.set_title("Signal CW et son enveloppe (constante → PEP = $P_{avg}$)", fontsize=13)
+ax1.grid(True, alpha=0.3)
+
+# text annotation enveloppe
+ax1.text(2 * T * 1e9, 1.15, r"$E(t) = A_{peak} = 1\ \mathrm{V}\ \forall t$",
+         color="#D85A30", fontsize=10, ha="center")
+
+# --- puissance p(t) et niveaux ---
+p = u**2 / R
+P_avg  = 1 / (2 * R)
+P_peak = 1 / R
+PEP    = P_avg   # pour le CW
+
+ax2.fill_between(t_ns, p * 1e3, alpha=0.2, color="#1D9E75")
+ax2.plot(t_ns, p * 1e3, color="#0F6E56", linewidth=1.5)
+ax2.axhline(P_avg  * 1e3, color="#0F6E56", linewidth=2.2, linestyle="--",
+            label=rf"$P_{{avg}} = P_p = PEP = {P_avg*1e3:.1f}\ \mathrm{{mW}}$")
+ax2.axhline(P_peak * 1e3, color="#D85A30", linewidth=2.2, linestyle="--",
+            label=rf"$P_{{peak}} = {P_peak*1e3:.1f}\ \mathrm{{mW}}$")
+
+ax2.set_xlabel("Temps (ns)", fontsize=12)
+ax2.set_ylabel("Puissance (mW)", fontsize=12)
+ax2.legend(fontsize=10)
+ax2.grid(True, alpha=0.3)
+ax2.set_ylim(-1, 23)
+ax2.set_title(r"Puissance instantanée — $P_{avg} = P_p = PEP$ pour un signal CW",
+              fontsize=13)
+
+plt.tight_layout()
+plt.show()
+```
+
+## Synthèse — tableau récapitulatif
+
+### Résumé des calculs
+
+| Grandeur | Expression | $R = 50\ \Omega$, $A = 1\ \text{V}$ | en dBm |
+|---|---|---|---|
+| $P_{avg}$ | $\dfrac{1}{2R}$ | $10\ \text{mW}$ | $10\ \text{dBm}$ |
+| $P_{peak}$ | $\dfrac{1}{R} = 2\,P_{avg}$ | $20\ \text{mW}$ | $13\ \text{dBm}$ |
+| $P_p$ | $P_{avg} / \delta = P_{avg}$ | $10\ \text{mW}$ | $10\ \text{dBm}$ |
+| $PEP$ | $\dfrac{A_{peak}^2}{2R} = P_{avg}$ | $10\ \text{mW}$ | $10\ \text{dBm}$ |
+| Crest factor | $P_{peak}/P_{avg} = 2$ | — | $3\ \text{dB}$ |
+
+::: {.callout-important title="Onde CW - Puissance" icon="false"}
+Pour un signal CW sinusoïdal, les cinq grandeurs se ramènent à **deux valeurs distinctes** :
+
+- $P_{avg} = P_p = PEP = \dfrac{1}{2R}$
+- $P_{peak} = \dfrac{1}{R} = 2\,P_{avg}\ (+3\ \text{dB})$
+
+Dès que le signal est modulé ou pulsé, ces cinq grandeurs **deviennent toutes différentes**.
+:::
+
+---
+
+```{python}
+#| label: fig-synthese
+#| fig-cap: "Synthèse graphique — niveaux de puissance du signal CW sur un diagramme en dBm"
+#| echo: false
+#| eval: true
+
+import numpy as np
+import matplotlib.pyplot as plt
+import matplotlib.patches as mpatches
+
+R = 50
+P_avg  = 1 / (2 * R)
+P_peak = 1 / R
+
+def W_to_dBm(P):
+    return 10 * np.log10(P / 1e-3)
+
+P_avg_dBm  = W_to_dBm(P_avg)
+P_peak_dBm = W_to_dBm(P_peak)
+
+fig, ax = plt.subplots(figsize=(9, 5))
+
+# --- barres horizontales de niveau ---
+niveaux = {
+    r"$P_{avg} = P_p = PEP$": (P_avg_dBm,  "#0F6E56", "--"),
+    r"$P_{peak}$"            : (P_peak_dBm, "#D85A30", "--"),
+}
+
+for label, (val, color, ls) in niveaux.items():
+    ax.axhline(val, color=color, linewidth=2.2, linestyle=ls, label=f"{label} = {val:.1f} dBm")
+
+# --- accolade crest factor ---
+ax.annotate("", xy=(0.85, P_peak_dBm), xytext=(0.85, P_avg_dBm),
+            xycoords=("axes fraction", "data"),
+            textcoords=("axes fraction", "data"),
+            arrowprops=dict(arrowstyle="<->", color="#D85A30", lw=1.8))
+ax.text(0.88, (P_avg_dBm + P_peak_dBm) / 2, "3 dB\n(×2 en W)",
+        transform=ax.get_yaxis_transform(), color="#D85A30",
+        fontsize=10, va="center")
+
+# --- annotation valeurs ---
+ax.text(0.02, P_avg_dBm  + 0.3, r"$-20\ \mathrm{dBm}\ (10\ \mathrm{mW})$",
+        transform=ax.get_yaxis_transform(), color="#0F6E56", fontsize=10)
+ax.text(0.02, P_peak_dBm + 0.3, r"$-17\ \mathrm{dBm}\ (20\ \mathrm{mW})$",
+        transform=ax.get_yaxis_transform(), color="#D85A30", fontsize=10)
+
+# --- axe log de puissance à droite ---
+ax2 = ax.twinx()
+ax2.set_ylim(ax.get_ylim())
+yticks_dBm = [P_avg_dBm, P_peak_dBm]
+ax2.set_yticks(yticks_dBm)
+ax2.set_yticklabels([f"{W_to_dBm(P_avg)*1:.1f} dBm", f"{W_to_dBm(P_peak)*1:.1f} dBm"],
+                    fontsize=10)
+ax2.tick_params(axis="y", colors="#888780")
+
+ax.set_xlim(0, 1)
+ax.set_ylim(P_avg_dBm - 5, P_peak_dBm + 5)
+ax.set_xticks([])
+ax.set_ylabel("Puissance (dBm)", fontsize=12)
+ax.set_title("Niveaux de puissance du signal CW — $u(t) = \\cos(2\\pi f_0 t)$, $R = 50\\ \\Omega$",
+             fontsize=13)
+ax.legend(fontsize=11, loc="lower right")
+ax.grid(True, axis="y", alpha=0.3)
+plt.tight_layout()
+plt.show()
+```
+
+## Conclusion
+
+::: {.callout-tip title="À retenir" icon="false"}
+
+**Pour un signal CW** $u(t) = \cos(2\pi f_0 t)$ sur $R = 50\ \Omega$ :
+
+1. La puissance instantanée $p(t)$ oscille entre $0$ et $\frac{1}{R}$ à la fréquence **$2f_0$**.
+
+2. La puissance moyenne se calcule analytiquement :
+$$P_{avg} = \frac{1}{2R} = \frac{U_{eff}^2}{R} \quad \text{avec} \quad U_{eff} = \frac{A}{\sqrt{2}} = \frac{1}{\sqrt{2}}\ \text{V}$$
+
+3. $P_{avg} = P_p = PEP$ car **l'enveloppe est constante** et le cycle de service vaut 1.
+
+4. Le facteur de crête est de **3 dB** — c'est la valeur de référence pour tout signal CW sinusoïdal.
+
+5. Pour un signal **modulé ou pulsé**, ces cinq grandeurs deviennent toutes différentes et leur distinction devient indispensable.
+:::
