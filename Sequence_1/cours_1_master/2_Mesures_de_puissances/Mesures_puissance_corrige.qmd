@@ -365,7 +365,7 @@ La précision de la mesure dépend de plusieurs facteurs :
 
 - Fréquence : 2–8GHz
 - Insertion Loss max : 1.5dB
-- Isolation minimale : 17 dB
+- Isolation minimale : 15 dB
 - Puissance max : 10W (forward), 2W (reverse)
 - VSWR : 1.6
 - Connecteurs : SMA-Femelle ou N-Femelle
