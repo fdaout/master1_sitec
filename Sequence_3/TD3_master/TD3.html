@@ -6,21 +6,27 @@
 <script src="TD3_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="TD3_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="TD3_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="TD3_files/libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.7.32">
+<link href="TD3_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.10.18">
 
   <meta name="author" content="F. Daout">
-  <title>TD3 - Radar Doppler RaCoVa</title>
+  <title>TD3 - Performances du radar doppler RaCoVa</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
   <link rel="stylesheet" href="TD3_files/libs/revealjs/dist/reset.css">
   <link rel="stylesheet" href="TD3_files/libs/revealjs/dist/reveal.css">
   <style>
-    code{white-space: pre-wrap;}
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: min(4vw, 1.5em);}
-    div.column{flex: auto; overflow-x: auto;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     ul.task-list{list-style: none;}
     ul.task-list li input[type="checkbox"] {
@@ -29,7 +35,7 @@
       vertical-align: middle;
     }
   </style>
-  <link rel="stylesheet" href="TD3_files/libs/revealjs/dist/theme/quarto-f563837468303362081e247dddd440d0.css">
+  <link rel="stylesheet" href="TD3_files/libs/revealjs/dist/theme/quarto-2740581606dc327e82f18f789b69d8a0.css">
   <link href="TD3_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="TD3_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="TD3_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -130,20 +136,19 @@
     <div class="slides">
 
 <section id="title-slide" class="quarto-title-block center">
-  <h1 class="title">TD3 - Radar Doppler RaCoVa</h1>
+  <h1 class="title">TD3 - Performances du radar doppler RaCoVa</h1>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
-F. Daout 
+F. Daout
 </div>
 </div>
 </div>
 
-  <p class="date">23 janvier 2026</p>
 </section>
 <section id="objectifs" class="slide level2">
-<h2>🎯 Objectifs</h2>
+<h2>Objectifs</h2>
 <p>À la fin de ce TD, vous devrez être capable de :</p>
 <ul>
 <li>Appréhender l’architecture fonctionnelle d’un système radar Doppler.</li>
@@ -227,7 +232,7 @@ F. Daout
 
 </section>
 <section id="puissance-transmise-au-pied-dantenne-p_tx" class="slide level2 scrollable">
-<h2>1️⃣ Puissance transmise au pied d’antenne (<span class="math inline">\(P_{TX}\)</span>)</h2>
+<h2>1- Puissance transmise au pied d’antenne (<span class="math inline">\(P_{TX}\)</span>)</h2>
 <div id="fig-perfo1" class="quarto-float quarto-figure quarto-figure-center" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig">
 <div aria-describedby="fig-perfo1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -245,7 +250,7 @@ Figure&nbsp;1: Puissance transmise au pied d’antenne (<span class="math inline
 </ol>
 </section>
 <section id="calcul-de-la-puissance-reçue-p_rx" class="slide level2 scrollable">
-<h2>2️⃣ Calcul de la puissance reçue (<span class="math inline">\(P_{RX}\)</span>)</h2>
+<h2>2- Calcul de la puissance reçue (<span class="math inline">\(P_{RX}\)</span>)</h2>
 <div id="fig-perfo2" class="quarto-float quarto-figure quarto-figure-center" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig">
 <div aria-describedby="fig-perfo2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -258,7 +263,12 @@ Figure&nbsp;2: Calcul de la puissance reçue (<span class="math inline">\(P_{RX}
 </div>
 <p>L’équation radar est une formule fondamentale qui relie la puissance reçue par le radar aux caractéristiques du système radar, de la cible, et de la distance. Pour une cible ponctuelle et en espace libre, la puissance reçue au pied d’antenne (<span class="math inline">\(P_{RX}\)</span>) est donnée par:</p>
 <p><span class="math display">\[
-P_{RX}(W) = \frac{P_{TX}(W) \cdot G_T \cdot G_R \cdot \sigma \cdot \lambda^2}{(4\pi)^3 \cdot d^4}
+\boxed{
+\begin{aligned}
+P_{RX}(\mathrm{dBm}) &amp;= P_{TX}(\mathrm{dBm}) + G_{T}(\mathrm{dBi}) + G_{R}(\mathrm{dBi}) + \sigma(\mathrm{dBm}^{2}) \\
+                    &amp;\quad + 20\,\log(\lambda(\mathrm{m})) - 33 - 40\,\log(D(\mathrm{m}))
+\end{aligned}
+}
 \]</span></p>
 <p>Où :</p>
 <ul>
@@ -267,28 +277,24 @@ P_{RX}(W) = \frac{P_{TX}(W) \cdot G_T \cdot G_R \cdot \sigma \cdot \lambda^2}{(4
 <li><span class="math inline">\(G_R\)</span> est le gain de l’antenne de réception.</li>
 <li><span class="math inline">\(\sigma\)</span> est la Surface Équivalente Radar (SER) de la cible.</li>
 <li><span class="math inline">\(\lambda\)</span> est la longueur d’onde du signal (<span class="math inline">\(c/f_e\)</span>, où <span class="math inline">\(c\)</span> est la vitesse de la lumière et <span class="math inline">\(f_e\)</span> la fréquence).</li>
-<li><span class="math inline">\(d\)</span> est la distance entre le radar et la cible.</li>
+<li><span class="math inline">\(D\)</span> est la distance entre le radar et la cible.</li>
 </ul>
-<p>En dBm, l’équation devient plus pratique :</p>
-<p><span class="math display">\[
-P_{RX}(dBm) = P_{TX}(dBm) + G_T(dBi) + G_R(dBi) + 20 \log_{10}(\lambda) + \sigma(dBm²) -33 -40\log_{10}(d)
-\]</span></p>
 <p>On considère dans la suite que le gain de l’antenne d’émission et de d’antenne de réception sont de 3 dBi.</p>
 <p><strong>Questions</strong></p>
 <ol start="2" type="1">
 <li><strong>Déterminer l’unité de la SER ?</strong></li>
 <li><strong>En supposant que <span class="math inline">\(\sigma=\pi r²\)</span> (on suppose ici que la cible est une sphère de rayon <span class="math inline">\(r\)</span>), déterminer la valeur de <span class="math inline">\(\sigma\)</span> en dBm2 pour une cible de rayon 1cm et 1m.</strong></li>
-<li><strong>Déterminer la puissance reçue en pied d’antenne (récepteur) quant :</strong></li>
-</ol>
+<li><strong>Déterminer la puissance reçue en pied d’antenne (récepteur) quant :</strong>
 <ul>
 <li><strong>La sphère est de rayon 1cm à la distance de 50m</strong></li>
 <li><strong>La sphère est de rayon 1m à une distance de 50m</strong></li>
 <li><strong>La sphère est de rayon 1cm à la distance de 1m</strong></li>
 <li><strong>La sphère est de rayon 1m à une distance de 1m</strong></li>
-</ul>
+</ul></li>
+</ol>
 </section>
 <section id="sensibilité-du-récepteur-radar-p_se" class="slide level2 scrollable">
-<h2>3️⃣ Sensibilité du récepteur radar (<span class="math inline">\(P_{se}\)</span>)</h2>
+<h2>3- Sensibilité du récepteur radar (<span class="math inline">\(P_{se}\)</span>)</h2>
 <div id="fig-perfo4" class="quarto-float quarto-figure quarto-figure-center" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig">
 <div aria-describedby="fig-perfo4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -308,7 +314,7 @@ Figure&nbsp;3: Sensibilité du récepteur
 </ol>
 </section>
 <section id="analyse-des-résultats" class="slide level2 scrollable">
-<h2>4️⃣ Analyse des résultats</h2>
+<h2>4- Analyse des résultats</h2>
 <div id="fig-perfo3" class="quarto-float quarto-figure quarto-figure-center" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig">
 <div aria-describedby="fig-perfo3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -523,7 +529,7 @@ Figure&nbsp;4: Radar RaCoVa
         margin: 0.1,
 
         math: {
-          mathjax: 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js',
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
           config: 'TeX-AMS_HTML-full',
           tex2jax: {
             inlineMath: [['\\(','\\)']],
@@ -597,13 +603,14 @@ Figure&nbsp;4: Radar RaCoVa
           e.clearSelection();
         }
         const getTextToCopy = function(trigger) {
-            const codeEl = trigger.previousElementSibling.cloneNode(true);
-            for (const childEl of codeEl.children) {
-              if (isCodeAnnotation(childEl)) {
-                childEl.remove();
-              }
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
             }
-            return codeEl.innerText;
+          }
+          return codeEl.innerText;
         }
         const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
           text: getTextToCopy
