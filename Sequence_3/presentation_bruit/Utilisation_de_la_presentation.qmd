@@ -1,0 +1,45 @@
+# Installation et utilisation de la présentation interactive
+
+## A installer sur le PC
+
+### environnement des programmes TPi
+
+```bash
+conda create -n gnuradio python=3.11 gnuradio -c conda-forge 
+```
+
+**Pour tester cet environnement**
+
+```bash
+conda activate gnuradio
+python -c "from gnuradio import gr"
+```
+
+**Pour effacer cet environnement**
+
+```bash
+conda deactivate
+conda remove -n gnuradio --all
+```
+
+### Environnement du serveur
+
+```bash
+conda create -n serveur python=3.11 flask flask-cors
+```
+
+## Utilisation 
+
+1. **Lancez le serveur** dans un terminal :
+   ```bash
+   conda activate serveur
+   python server.py
+   ```
+   Ne pas fermer cette fenêtre
+
+2. **Compilez la présentation** (si nécessaire):
+   ```bash
+   quarto render presentation.qmd
+   ```
+
+3. **Ouvrez la présentation** et cliquez sur les boutons !

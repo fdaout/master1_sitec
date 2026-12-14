@@ -6,8 +6,8 @@
 <script src="Cour_3_master_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="Cour_3_master_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="Cour_3_master_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="Cour_3_master_files/libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.7.32">
+<link href="Cour_3_master_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.10.18">
 
   <meta name="author" content="F. Daout">
   <title>Spécificités des Mesures Hyperfréquence – Leçon 3</title>
@@ -17,10 +17,16 @@
   <link rel="stylesheet" href="Cour_3_master_files/libs/revealjs/dist/reset.css">
   <link rel="stylesheet" href="Cour_3_master_files/libs/revealjs/dist/reveal.css">
   <style>
-    code{white-space: pre-wrap;}
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: min(4vw, 1.5em);}
-    div.column{flex: auto; overflow-x: auto;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     ul.task-list{list-style: none;}
     ul.task-list li input[type="checkbox"] {
@@ -29,7 +35,7 @@
       vertical-align: middle;
     }
   </style>
-  <link rel="stylesheet" href="Cour_3_master_files/libs/revealjs/dist/theme/quarto-f563837468303362081e247dddd440d0.css">
+  <link rel="stylesheet" href="Cour_3_master_files/libs/revealjs/dist/theme/quarto-2740581606dc327e82f18f789b69d8a0.css">
   <link href="Cour_3_master_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="Cour_3_master_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="Cour_3_master_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -135,15 +141,14 @@
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
-F. Daout 
+F. Daout
 </div>
 </div>
 </div>
 
-  <p class="date">23 janvier 2026</p>
 </section>
 <section id="objectifs" class="slide level2">
-<h2>🎯 Objectifs</h2>
+<h2>Objectifs</h2>
 <ul>
 <li><strong>Comprendre et appliquer l’équation radar</strong></li>
 <li><strong>Maîtriser le concept de bruit et son impact sur la détection des signaux</strong></li>
@@ -158,7 +163,7 @@ F. Daout
 </ul>
 </section>
 <section id="sommaire" class="slide level2">
-<h2>📑Sommaire</h2>
+<h2>Sommaire</h2>
 <ul>
 <li><strong>Équation radar</strong></li>
 <li><strong>Bruit et sensibilité d’un récepteur</strong>
@@ -182,7 +187,6 @@ F. Daout
 <section>
 <section id="équation-radar" class="title-slide slide level1 center">
 <h1>Équation radar</h1>
-<p><em>(30 minutes - Partie 1)</em></p>
 <div class="quarto-figure quarto-figure-center">
 <figure>
 <p><img data-src="figures/radar0.png" class="quarto-figure quarto-figure-center" height="300"></p>
@@ -211,7 +215,18 @@ P_{r}=\frac{P_{e}G_{e}G_{r}\lambda^{2}\sigma}{(4\pi)^{3}D^{4}}
 <li><span class="math inline">\(D\)</span> : Distance (m)</li>
 </ul>
 <p><span class="math display">\[
-P_{r}(dBm)=P_{e}(dBm)+G_{e}(dBi)+G_{r}(dBi)+\sigma(dBm^{2})+16.6 -20~log(f(MHz))-40~log(D(m))
+\begin{aligned}
+P_{r}(\mathrm{dBm}) &amp;= P_{e}(\mathrm{dBm}) + G_{e}(\mathrm{dBi}) + G_{r}(\mathrm{dBi}) + \sigma(\mathrm{dBm}^{2}) \\
+                    &amp;\quad + 20\,\log(\lambda(\mathrm{m})) - 33 - 40\,\log(D(\mathrm{m}))
+\end{aligned}
+\]</span></p>
+<p><span class="math display">\[
+\boxed{
+\begin{aligned}
+P_{r}(\mathrm{dBm}) &amp;= P_{e}(\mathrm{dBm}) + G_{e}(\mathrm{dBi}) + G_{r}(\mathrm{dBi}) + \sigma(\mathrm{dBm}^{2}) \\
+                    &amp;\quad + 20\,\log(\lambda(\mathrm{m})) - 33 - 40\,\log(D(\mathrm{m}))
+\end{aligned}
+}
 \]</span></p>
 </section>
 <section id="exemple-dapplication" class="slide level2">
@@ -260,14 +275,104 @@ D\ge\frac{2L^{2}}{\lambda}
 <p><img data-src="figures/bruit0.png" class="quarto-figure quarto-figure-center" height="200"></p>
 </figure>
 </div>
-<p><em>(1H30 - Partie 2)</em></p>
+</section>
+<section id="objectifs-1" class="slide level2">
+<h2>Objectifs</h2>
+<ul>
+<li><strong>Maîtriser le concept de bruit et son impact sur la détection des signaux.</strong></li>
+<li><strong>Définir et calculer le rapport signal sur bruit (RSB ou SNR).</strong></li>
+<li><strong>Caractériser la dégradation du RSB par le facteur de bruit (NF).</strong></li>
+<li><strong>Appliquer la formule d’association des quadripôles pour le calcul du facteur de bruit total.</strong></li>
+<li><strong>Définir et calculer la sensibilité d’un récepteur.</strong></li>
+</ul>
 </section>
 <section id="détection-dun-signal-rapport-signal-sur-bruit" class="slide level2">
 <h2>Détection d’un signal : rapport signal sur bruit</h2>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="figures/bruit1.png" class="quarto-figure quarto-figure-center" height="600"></p>
+<p><img data-src="figures/bruit1.png" class="quarto-figure quarto-figure-center" height="500"></p>
 </figure>
+</div>
+</section>
+<section id="démonstration-rsb" class="slide level2">
+<h2>Démonstration RSB</h2>
+<p>Cliquez sur le bouton pour lancer démonstration:</p>
+<button onclick="launchDemo1()" style="
+  background-color: #4CAF50;
+  border: none;
+  color: white;
+  padding: 15px 32px;
+  text-align: center;
+  font-size: 18px;
+  margin: 20px 0;
+  cursor: pointer;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+  transition: all 0.3s ease;
+" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+Lancer TP1_RSB.py
+</button>
+<div id="status-demo1" style="
+  margin-top: 20px;
+  padding: 15px;
+  border-radius: 5px;
+  font-family: 'Courier New', monospace;
+  display: none;
+">
+
+</div>
+<script>
+function launchDemo1() {
+  const status = document.getElementById('status-demo1');
+  status.style.display = 'block';
+  status.style.backgroundColor = '#fff3cd';
+  status.style.color = '#856404';
+  status.innerHTML = '⏳ Lancement du terminal et exécution de TP1.py...';
+  
+  // Appel au serveur local pour exécuter le script
+  fetch('http://localhost:8000/launch', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({script: 'launch_tp1.sh'})
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      status.style.backgroundColor = '#d4edda';
+      status.style.color = '#155724';
+      status.innerHTML = '✅ ' + data.message;
+    } else {
+      status.style.backgroundColor = '#f8d7da';
+      status.style.color = '#721c24';
+      status.innerHTML = '❌ Erreur : ' + data.message;
+    }
+  })
+  .catch(error => {
+    status.style.backgroundColor = '#f8d7da';
+    status.style.color = '#721c24';
+    status.innerHTML = '❌ Erreur de connexion : ' + error.message + '<br><small>Vérifiez que le serveur est lancé</small>';
+  });
+}
+</script>
+<div class="quarto-layout-panel" data-layout="[ 50, 50 ]">
+<div class="quarto-layout-row">
+<div id="first" class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="figures/manip_demo_1.png" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+<div id="second" class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="figures/anim1.png" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
 </div>
 </section>
 <section id="définition-du-rapport-signal-sur-bruit-rsb-ou-snr" class="slide level2">
@@ -276,32 +381,135 @@ D\ge\frac{2L^{2}}{\lambda}
 <p><span class="math display">\[
 RSB(\text{dB})= 10 \log_{10}(\frac{P_{S}(\text{W})}{P_{B}(\text{W})})=P_{S}(\text{dBm})-P_{B}(\text{dBm})
 \]</span></p>
-<p><strong>Exercice d’application :</strong></p>
+<div title="**Exercice d'application :**">
+<div class="callout callout-tip no-icon callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<p><strong><strong>Exercice d’application :</strong></strong></p>
+</div>
+<div class="callout-content">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="figures/Bruit2.png" class="quarto-figure quarto-figure-center" height="300"></p>
+<p><img data-src="figures/Bruit2.png" class="quarto-figure quarto-figure-center" height="600"></p>
 </figure>
 </div>
 <ul>
-<li>Déterminez le RSB (SNR) du signal ci-dessus.</li>
+<li>Déterminez le RSB (SNR) du signal ci-contre.</li>
 <li>Quelle est la puissance du bruit ?</li>
 <li>Quelle est la puissance du signal pour avoir un SNR de 6 dB ?</li>
 <li>La sensibilité est définie pour un RSB de 0 dB, quelle est la sensibilité du récepteur ?</li>
 </ul>
+</div>
+</div>
+</div>
+</div>
 </section>
 <section id="expression-de-la-puissance-de-bruit-thermique" class="slide level2">
 <h2>Expression de la puissance de bruit thermique</h2>
+<p><br></p>
 <p><strong>Pour une température <span class="math inline">\(T\)</span>=290°K (17°C)</strong></p>
 <p><span class="math display">\[
-P_b(\text{dBm}) = -174(\text{dBm/Hz}) + 10\log_{10}(B_n\text{(Hz)})
+P_{be}(\text{dBm}) = -174(\text{dBm/Hz}) + 10\log_{10}(B_n\text{(Hz)})
 \]</span></p>
 <p>avec <strong><span class="math inline">\(B_n\)</span> la bande passante équivalente de bruit.</strong></p>
-<p><strong>Exercice d’application</strong></p>
+<p><br></p>
+<div title="**Exercice d'application**">
+<div class="callout callout-tip no-icon callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<p><strong><strong>Exercice d’application</strong></strong></p>
+</div>
+<div class="callout-content">
 <ul>
 <li>Calculez la puissance de bruit pour une bande passante équivalente de 10 GHz.</li>
 <li>Quelle est la puissance du bruit pour une bande passante de 100 kHz ?</li>
 <li>Que faut-il faire pour diminuer la puissance du bruit ?</li>
 </ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="démonstration-bruit-et-filtrage" class="slide level2">
+<h2>Démonstration bruit et filtrage</h2>
+<p>Cliquez sur le bouton pour lancer démonstration :</p>
+<button onclick="launchDemo2()" style="
+  background-color: #4CAF50;
+  border: none;
+  color: white;
+  padding: 15px 32px;
+  text-align: center;
+  font-size: 18px;
+  margin: 20px 0;
+  cursor: pointer;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+  transition: all 0.3s ease;
+" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+Lancer TP2_Pbe.py
+</button>
+<div id="status-demo2" style="
+  margin-top: 20px;
+  padding: 15px;
+  border-radius: 5px;
+  font-family: 'Courier New', monospace;
+  display: none;
+">
+
+</div>
+<script>
+function launchDemo2() {
+  const status = document.getElementById('status-demo2');
+  status.style.display = 'block';
+  status.style.backgroundColor = '#fff3cd';
+  status.style.color = '#856404';
+  status.innerHTML = '⏳ Lancement du terminal et exécution de TP2.py...';
+  
+  // Appel au serveur local pour exécuter le script
+  fetch('http://localhost:8000/launch', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({script: 'launch_tp2.sh'})
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      status.style.backgroundColor = '#d4edda';
+      status.style.color = '#155724';
+      status.innerHTML = '✅ ' + data.message;
+    } else {
+      status.style.backgroundColor = '#f8d7da';
+      status.style.color = '#721c24';
+      status.innerHTML = '❌ Erreur : ' + data.message;
+    }
+  })
+  .catch(error => {
+    status.style.backgroundColor = '#f8d7da';
+    status.style.color = '#721c24';
+    status.innerHTML = '❌ Erreur de connexion : ' + error.message + '<br><small>Vérifiez que le serveur est lancé</small>';
+  });
+}
+</script>
+<div class="quarto-layout-panel" data-layout="[ 50, 50 ]">
+<div class="quarto-layout-row">
+<div id="first" class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="figures/manip_demo2.png" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+<div id="second" class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="figures/anim2.png" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
 </section>
 <section id="puissance-de-bruit-et-importance-du-filtrage" class="slide level2">
 <h2>Puissance de bruit et importance du filtrage</h2>
@@ -310,23 +518,38 @@ P_b(\text{dBm}) = -174(\text{dBm/Hz}) + 10\log_{10}(B_n\text{(Hz)})
 <p><img data-src="figures/Bruit3.png" class="quarto-figure quarto-figure-center" height="300"></p>
 </figure>
 </div>
-<p><strong>Questions :</strong></p>
+<div title="**Exercice d'application**">
+<div class="callout callout-tip no-icon callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<p><strong><strong>Exercice d’application</strong></strong></p>
+</div>
+<div class="callout-content">
 <ul>
 <li>Pourquoi la puissance du signal ne change-t-elle pas ?</li>
 <li>Pourquoi la puissance du bruit est-elle modifiée ?</li>
 <li>Que peut-on dire du RSB ?</li>
 <li>Que faut-il faire pour améliorer le RSB d’un récepteur ?</li>
 </ul>
+</div>
+</div>
+</div>
+</div>
 </section>
 <section id="récepteur-dégradation-du-snr" class="slide level2">
 <h2>Récepteur = dégradation du SNR</h2>
-<p>Quel est l’effet d’un récepteur ?</p>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="figures/bruit4.png" class="quarto-figure quarto-figure-center" height="400"></p>
+<p><img data-src="figures/ampli_new.png" class="quarto-figure quarto-figure-center" height="600"></p>
 </figure>
 </div>
-<p><strong>Questions :</strong></p>
+<div title="**Exercice d'application**">
+<div class="callout callout-tip no-icon callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<p><strong><strong>Exercice d’application</strong></strong></p>
+</div>
+<div class="callout-content">
 <ul>
 <li>Quelle est la température en degrés Celsius ?</li>
 <li>Déterminez le RSB d’entrée.</li>
@@ -335,12 +558,16 @@ P_b(\text{dBm}) = -174(\text{dBm/Hz}) + 10\log_{10}(B_n\text{(Hz)})
 <li>Quelle est la quantité de bruit ajoutée par le récepteur ?</li>
 <li>Quelle est la valeur de la dégradation ?</li>
 </ul>
+</div>
+</div>
+</div>
+</div>
 </section>
 <section id="facteur-de-bruit-dun-récepteur" class="slide level2">
 <h2>Facteur de bruit d’un récepteur</h2>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="figures/bruit5.png" class="quarto-figure quarto-figure-center" height="400"></p>
+<p><img data-src="figures/ampli_new.png" class="quarto-figure quarto-figure-center" height="300"></p>
 </figure>
 </div>
 <p>Comment caractériser la dégradation du RSB ? <span class="math display">\[
@@ -355,20 +582,116 @@ NF (\text{dB}) = RSB_e (\text{dB}) - RSB_s (\text{dB})
 <li><span class="math inline">\(P_{ss}\)</span> : la puissance du signal en sortie.</li>
 <li><span class="math inline">\(P_{bs}\)</span> : la puissance de bruit en sortie.</li>
 </ul>
-<p><strong>Questions :</strong></p>
+<div title="**Exercice d'application**">
+<div class="callout callout-tip no-icon callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<p><strong><strong>Exercice d’application</strong></strong></p>
+</div>
+<div class="callout-content">
 <ul>
 <li>Déterminez le facteur de bruit de ce récepteur.</li>
 <li>Quel niveau de signal d’entrée est nécessaire pour un RSB de sortie de 10 dB pour un récepteur avec <span class="math inline">\(NF=6dB\)</span> et <span class="math inline">\(B=0.1\)</span> MHz ?</li>
 </ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="démonstration-nf" class="slide level2">
+<h2>Démonstration NF</h2>
+<p>Cliquez sur le bouton pour lancer démonstration:</p>
+<button onclick="launchDemo3()" style="
+  background-color: #4CAF50;
+  border: none;
+  color: white;
+  padding: 15px 32px;
+  text-align: center;
+  font-size: 18px;
+  margin: 20px 0;
+  cursor: pointer;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+  transition: all 0.3s ease;
+" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+Lancer TP3_NF.py
+</button>
+<div id="status-demo3" style="
+  margin-top: 20px;
+  padding: 15px;
+  border-radius: 5px;
+  font-family: 'Courier New', monospace;
+  display: none;
+">
+
+</div>
+<script>
+function launchDemo3() {
+  const status = document.getElementById('status-demo3');
+  status.style.display = 'block';
+  status.style.backgroundColor = '#fff3cd';
+  status.style.color = '#856404';
+  status.innerHTML = '⏳ Lancement du terminal et exécution de TP1.py...';
+  
+  // Appel au serveur local pour exécuter le script
+  fetch('http://localhost:8000/launch', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({script: 'launch_tp3.sh'})
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      status.style.backgroundColor = '#d4edda';
+      status.style.color = '#155724';
+      status.innerHTML = '✅ ' + data.message;
+    } else {
+      status.style.backgroundColor = '#f8d7da';
+      status.style.color = '#721c24';
+      status.innerHTML = '❌ Erreur : ' + data.message;
+    }
+  })
+  .catch(error => {
+    status.style.backgroundColor = '#f8d7da';
+    status.style.color = '#721c24';
+    status.innerHTML = '❌ Erreur de connexion : ' + error.message + '<br><small>Vérifiez que le serveur est lancé</small>';
+  });
+}
+</script>
+<div class="quarto-layout-panel" data-layout="[ 50, 50 ]">
+<div class="quarto-layout-row">
+<div id="first" class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="figures/manip_demo3.png" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+<div id="second" class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="figures/anim_3.png" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
 </section>
 <section id="exercices-dapplication" class="slide level2">
 <h2>Exercices d’application</h2>
 <h3 id="exercice-1">Exercice 1</h3>
+<div class="quarto-layout-panel" data-layout="[ 50, 50 ]">
+<div class="quarto-layout-row">
+<div id="first-column" class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="figures/bruit61.png" class="quarto-figure quarto-figure-center" height="400"></p>
+<p><img data-src="figures/exo_1.png" class="quarto-figure quarto-figure-center"></p>
 </figure>
 </div>
+</div>
+<div id="second-column" class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
 <p><strong>Déterminez :</strong></p>
 <ul>
 <li>Le RSB de sortie.</li>
@@ -376,19 +699,30 @@ NF (\text{dB}) = RSB_e (\text{dB}) - RSB_s (\text{dB})
 <li>La puissance du bruit en entrée et en sortie.</li>
 <li>La valeur de Bn (bande passante équivalente de bruit).</li>
 </ul>
+</div>
+</div>
+</div>
 <h3 id="exercice-2">Exercice 2</h3>
+<div class="quarto-layout-panel" data-layout="[ 50, 50 ]">
+<div class="quarto-layout-row">
+<div id="first-column" class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="figures/bruit62.png" class="quarto-figure quarto-figure-center" height="400"></p>
+<p><img data-src="figures/bruit62.png" class="quarto-figure quarto-figure-center"></p>
 </figure>
 </div>
+</div>
+<div id="second-column" class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
 <p><strong>Déterminez :</strong></p>
 <ul>
-<li><p>Le gain du quadripôle.</p></li>
-<li><p>Le facteur de bruit du quadripôle.</p></li>
-<li><p>La bande passante équivalente de bruit.</p></li>
-<li><p>Quels seraient les niveaux de bruit si Bn était multiplié par 10 ? Cela a-t-il une incidence sur le NF ?</p></li>
+<li>Le gain du quadripôle.</li>
+<li>Le facteur de bruit du quadripôle.</li>
+<li>La bande passante équivalente de bruit.</li>
+<li>Quels seraient les niveaux de bruit si Bn était multiplié par 10 ? Cela a-t-il une incidence sur le NF ?</li>
 </ul>
+</div>
+</div>
+</div>
 </section>
 <section id="facteur-de-bruit-dun-atténuateur" class="slide level2">
 <h2>Facteur de bruit d’un atténuateur</h2>
@@ -398,7 +732,13 @@ NF (\text{dB}) = RSB_e (\text{dB}) - RSB_s (\text{dB})
 <p><img data-src="figures/bruit8.png" class="quarto-figure quarto-figure-center" height="150"></p>
 </figure>
 </div>
-<p><strong>Questions :</strong></p>
+<div title="**Exercice d'application**">
+<div class="callout callout-tip no-icon callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<p><strong><strong>Exercice d’application</strong></strong></p>
+</div>
+<div class="callout-content">
 <ul>
 <li>Quelle est la puissance du bruit en entrée (<span class="math inline">\(T=17^{\circ}C\)</span>) ?</li>
 <li>Quel est le RSB d’entrée ?</li>
@@ -408,6 +748,91 @@ NF (\text{dB}) = RSB_e (\text{dB}) - RSB_s (\text{dB})
 <li>Déduisez-en le facteur de bruit d’un atténuateur.</li>
 <li>Quel est le facteur de bruit d’un atténuateur de 5 dB ?</li>
 </ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="démonstration-nf-atténuateur" class="slide level2">
+<h2>Démonstration NF atténuateur</h2>
+<p>Cliquez sur le bouton pour lancer démonstration:</p>
+<button onclick="launchDemo4()" style="
+  background-color: #4CAF50;
+  border: none;
+  color: white;
+  padding: 15px 32px;
+  text-align: center;
+  font-size: 18px;
+  margin: 20px 0;
+  cursor: pointer;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+  transition: all 0.3s ease;
+" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+Lancer TP4_att.py
+</button>
+<div id="status-demo4" style="
+  margin-top: 20px;
+  padding: 15px;
+  border-radius: 5px;
+  font-family: 'Courier New', monospace;
+  display: none;
+">
+
+</div>
+<script>
+function launchDemo4() {
+  const status = document.getElementById('status-demo4');
+  status.style.display = 'block';
+  status.style.backgroundColor = '#fff3cd';
+  status.style.color = '#856404';
+  status.innerHTML = '⏳ Lancement du terminal et exécution de TP1.py...';
+  
+  // Appel au serveur local pour exécuter le script
+  fetch('http://localhost:8000/launch', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({script: 'launch_tp4.sh'})
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      status.style.backgroundColor = '#d4edda';
+      status.style.color = '#155724';
+      status.innerHTML = '✅ ' + data.message;
+    } else {
+      status.style.backgroundColor = '#f8d7da';
+      status.style.color = '#721c24';
+      status.innerHTML = '❌ Erreur : ' + data.message;
+    }
+  })
+  .catch(error => {
+    status.style.backgroundColor = '#f8d7da';
+    status.style.color = '#721c24';
+    status.innerHTML = '❌ Erreur de connexion : ' + error.message + '<br><small>Vérifiez que le serveur est lancé</small>';
+  });
+}
+</script>
+<div class="quarto-layout-panel" data-layout="[ 50, 50 ]">
+<div class="quarto-layout-row">
+<div id="first" class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="figures/manip_demo4.png" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+<div id="second" class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="figures/anim_4.png" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
 </section>
 <section id="association-de-quadripôles" class="slide level2">
 <h2>Association de quadripôles</h2>
@@ -424,7 +849,13 @@ f_{1-n}=f_1+\frac{f_2-1}{g_1}+\frac{f_3-1}{g_1g_2}+...+\frac{f_n-1}{g_1g_2...g_{
 <li><span class="math inline">\(f = 10^{NF_{dB}/10}\)</span> : Facteur de bruit <strong>exprimé en linéaire</strong></li>
 <li><span class="math inline">\(g = 10^{G_{dB}/10}\)</span> : Gain exprimé en linéaire (&lt;1 si pertes)</li>
 </ul>
-<h3 id="exercice-dapplication-n1">Exercice d’application N°1</h3>
+<div title="Exercice d'application">
+<div class="callout callout-tip no-icon callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<p><strong>Exercice d’application</strong></p>
+</div>
+<div class="callout-content">
 <div class="quarto-figure quarto-figure-center">
 <figure>
 <p><img data-src="figures/bruit10.png" class="quarto-figure quarto-figure-center" height="300"></p>
@@ -435,9 +866,13 @@ f_{1-n}=f_1+\frac{f_2-1}{g_1}+\frac{f_3-1}{g_1g_2}+...+\frac{f_n-1}{g_1g_2...g_{
 <li>Déterminez le facteur de bruit et le gain de l’ensemble.</li>
 <li>Conclusion ?</li>
 </ul>
+</div>
+</div>
+</div>
+</div>
 </section>
-<section id="exercice-dapplication-n2" class="slide level2">
-<h2>Exercice d’application N°2</h2>
+<section id="exercice-dapplication-n3" class="slide level2">
+<h2>Exercice d’application N°3</h2>
 <p>Examen UPMC M2 CIRF (Circuits Intégrés Radio Fréquence 2008)</p>
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -462,6 +897,7 @@ f_{1-n}=f_1+\frac{f_2-1}{g_1}+\frac{f_3-1}{g_1g_2}+...+\frac{f_n-1}{g_1g_2...g_{
 <p><img data-src="figures/bruit12.png" class="quarto-figure quarto-figure-center" height="200"></p>
 </figure>
 </div>
+<p><strong>Comment définir la sensibilité d’un récepteur</strong></p>
 <p><strong>La sensibilité d’un récepteur est la puissance du signal en entrée du récepteur (<span class="math inline">\(P_{se}\)</span>) qui permet d’avoir un rapport signal sur bruit en sortie fixé (<span class="math inline">\(RSB_s\)</span>).</strong></p>
 <p><strong>Exemple :</strong></p>
 <p>Soit un récepteur ayant les caractéristiques suivantes :</p>
@@ -483,11 +919,21 @@ f_{1-n}=f_1+\frac{f_2-1}{g_1}+\frac{f_3-1}{g_1g_2}+...+\frac{f_n-1}{g_1g_2...g_{
 <p><img data-src="figures/bruit13.png" class="quarto-figure quarto-figure-center" height="400"></p>
 </figure>
 </div>
-<p><strong>Questions :</strong></p>
+<div title="**Exercice d'application**">
+<div class="callout callout-tip no-icon callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<p><strong><strong>Exercice d’application</strong></strong></p>
+</div>
+<div class="callout-content">
 <ul>
 <li>Quelle est la bande passante équivalente de bruit pour un filtre passe-bande du deuxième ordre pour une bande passante à 3 dB de 10 MHz ?</li>
 <li>Quelle est la puissance du bruit ?</li>
 </ul>
+</div>
+</div>
+</div>
+</div>
 
 </section></section>
     </div>
@@ -681,7 +1127,7 @@ f_{1-n}=f_1+\frac{f_2-1}{g_1}+\frac{f_3-1}{g_1g_2}+...+\frac{f_n-1}{g_1g_2...g_{
         margin: 0.1,
 
         math: {
-          mathjax: 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js',
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
           config: 'TeX-AMS_HTML-full',
           tex2jax: {
             inlineMath: [['\\(','\\)']],
@@ -755,13 +1201,14 @@ f_{1-n}=f_1+\frac{f_2-1}{g_1}+\frac{f_3-1}{g_1g_2}+...+\frac{f_n-1}{g_1g_2...g_{
           e.clearSelection();
         }
         const getTextToCopy = function(trigger) {
-            const codeEl = trigger.previousElementSibling.cloneNode(true);
-            for (const childEl of codeEl.children) {
-              if (isCodeAnnotation(childEl)) {
-                childEl.remove();
-              }
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
             }
-            return codeEl.innerText;
+          }
+          return codeEl.innerText;
         }
         const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
           text: getTextToCopy

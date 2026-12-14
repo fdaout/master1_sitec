@@ -2,8 +2,8 @@
 title: "Spécificités des Mesures Hyperfréquence – Leçon 3"
 lang: fr-FR
 author: "F. Daout"
-date: 01/23/2026
-date-format: long
+#date: 01/23/2026
+#date-format: long
 format:
   revealjs: 
     slide-number: true
@@ -20,7 +20,7 @@ format:
       - RevealChalkboard
 ---
 
-## 🎯 Objectifs
+## Objectifs
 
 *   **Comprendre et appliquer l'équation radar** 
 *   **Maîtriser le concept de bruit et son impact sur la détection des signaux** 
@@ -33,7 +33,7 @@ format:
 
 * Déterminer les performances du radar RaCoVa
 
-## 📑Sommaire 
+## Sommaire 
 
 * **Équation radar**
 * **Bruit et sensibilité d'un récepteur**
@@ -51,8 +51,6 @@ format:
   * Déterminer sa portée
 
 # Équation radar
-
-*(30 minutes - Partie 1)*
 
 ![](figures/radar0.png){fig-align="center" height="300"}
 
@@ -75,11 +73,14 @@ $$
 * $\lambda=\frac{c}{f}$ Longueur d'onde (m) 
 * $D$ : Distance (m)
 
-
 $$
-P_{r}(dBm)=P_{e}(dBm)+G_{e}(dBi)+G_{r}(dBi)+\sigma(dBm^{2})+16.6 -20~log(f(MHz))-40~log(D(m))
+\boxed{
+\begin{aligned}
+P_{r}(\mathrm{dBm}) &= P_{e}(\mathrm{dBm}) + G_{e}(\mathrm{dBi}) + G_{r}(\mathrm{dBi}) + \sigma(\mathrm{dBm}^{2}) \\
+                    &\quad + 20\,\log(\lambda(\mathrm{m})) - 33 - 40\,\log(D(\mathrm{m}))
+\end{aligned}
+}
 $$ 
-
 
 ## Exemple d'application
 
@@ -118,12 +119,140 @@ $$
 
 ![](figures/bruit0.png){fig-align="center" height="200"}
 
-*(1H30 - Partie 2)*
+
+## Objectifs
+
+*   **Maîtriser le concept de bruit et son impact sur la détection des signaux.** 
+*   **Définir et calculer le rapport signal sur bruit (RSB ou SNR).** 
+*   **Caractériser la dégradation du RSB par le facteur de bruit (NF).** 
+*   **Appliquer la formule d'association des quadripôles pour le calcul du facteur de bruit total.** 
+*   **Définir et calculer la sensibilité d'un récepteur.** 
 
 
 ## Détection d'un signal : rapport signal sur bruit 
 
-![](figures/bruit1.png){fig-align="center" height="600"}
+![](figures/bruit1.png){fig-align="center" height="500"}
+
+## Démonstration RSB
+
+Cliquez sur le bouton pour lancer démonstration:
+
+```{python}
+#| echo: false
+#| output: asis
+
+import os
+import platform
+
+# Détection du système d'exploitation
+system = platform.system()
+
+if system == "Windows":
+    script_content = """
+@echo off
+call conda activate gnuradio
+python TP1_RSB.py
+"""
+    script_file = "launch_tp1.bat"
+else:  # Linux ou macOS
+    script_content = """#!/bin/bash
+source ~/miniconda3/etc/profile.d/conda.sh
+conda activate gnuradio
+python TP1_RSB.py
+"""
+    script_file = "launch_tp1.sh"
+
+# Créer le script de lancement
+with open(script_file, 'w') as f:
+    f.write(script_content)
+
+# Rendre exécutable sur Unix
+if system != "Windows":
+    os.chmod(script_file, 0o755)
+
+# HTML avec bouton
+html_button = f"""
+<button onclick="launchDemo1()" style="
+  background-color: #4CAF50;
+  border: none;
+  color: white;
+  padding: 15px 32px;
+  text-align: center;
+  font-size: 18px;
+  margin: 20px 0;
+  cursor: pointer;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+  transition: all 0.3s ease;
+" onmouseover="this.style.transform='scale(1.05)'" 
+   onmouseout="this.style.transform='scale(1)'">
+   Lancer TP1_RSB.py
+</button>
+
+<div id="status-demo1" style="
+  margin-top: 20px;
+  padding: 15px;
+  border-radius: 5px;
+  font-family: 'Courier New', monospace;
+  display: none;
+"></div>
+
+<script>
+function launchDemo1() {{
+  const status = document.getElementById('status-demo1');
+  status.style.display = 'block';
+  status.style.backgroundColor = '#fff3cd';
+  status.style.color = '#856404';
+  status.innerHTML = '⏳ Lancement du terminal et exécution de TP1.py...';
+  
+  // Appel au serveur local pour exécuter le script
+  fetch('http://localhost:8000/launch', {{
+    method: 'POST',
+    headers: {{
+      'Content-Type': 'application/json',
+    }},
+    body: JSON.stringify({{script: '{script_file}'}})
+  }})
+  .then(response => response.json())
+  .then(data => {{
+    if (data.success) {{
+      status.style.backgroundColor = '#d4edda';
+      status.style.color = '#155724';
+      status.innerHTML = '✅ ' + data.message;
+    }} else {{
+      status.style.backgroundColor = '#f8d7da';
+      status.style.color = '#721c24';
+      status.innerHTML = '❌ Erreur : ' + data.message;
+    }}
+  }})
+  .catch(error => {{
+    status.style.backgroundColor = '#f8d7da';
+    status.style.color = '#721c24';
+    status.innerHTML = '❌ Erreur de connexion : ' + error.message + '<br><small>Vérifiez que le serveur est lancé</small>';
+  }});
+}}
+</script>
+"""
+
+print(html_button)
+
+```
+
+::::{layout="[ 50, 50 ]"}
+
+::: {#first}
+
+![](figures/manip_demo_1.png){fig-align="center" height="300"}
+
+:::
+
+::: {#second}
+
+![](figures/anim1.png){fig-align="center" height="300"}
+:::
+
+::::
+
 
 ## Définition du rapport signal sur bruit (RSB ou SNR) 
 
@@ -134,56 +263,183 @@ $$
 RSB(\text{dB})= 10 \log_{10}(\frac{P_{S}(\text{W})}{P_{B}(\text{W})})=P_{S}(\text{dBm})-P_{B}(\text{dBm}) 
 $$
 
+:::::{.callout-tip title="**Exercice d'application :**" icon="false"}
 
-**Exercice d'application :**
+![](figures/Bruit2.png){fig-align="center" height="600"}
 
-![](figures/Bruit2.png){fig-align="center" height="300"}
 
-* Déterminez le RSB (SNR) du signal ci-dessus.
+* Déterminez le RSB (SNR) du signal ci-contre.
 * Quelle est la puissance du bruit ? 
 * Quelle est la puissance du signal pour avoir un SNR de 6 dB ? 
 * La sensibilité est définie pour un RSB de 0 dB, quelle est la sensibilité du récepteur ? 
 
 
+
+:::::
+
+
 ## Expression de la puissance de bruit thermique
 
+<br>
 
 **Pour une température $T$=290°K (17°C)**
 
 $$
-P_b(\text{dBm}) = -174(\text{dBm/Hz}) + 10\log_{10}(B_n\text{(Hz)})
+P_{be}(\text{dBm}) = -174(\text{dBm/Hz}) + 10\log_{10}(B_n\text{(Hz)})
 $$
 
 avec **$B_n$ la bande passante équivalente de bruit.**
 
+<br>
 
-**Exercice d'application**
+:::{.callout-tip title="**Exercice d'application**" icon="false"}
+
 
 * Calculez la puissance de bruit pour une bande passante équivalente de 10 GHz.
 * Quelle est la puissance du bruit pour une bande passante de 100 kHz ?
 * Que faut-il faire pour diminuer la puissance du bruit ?
+:::
 
+## Démonstration bruit et filtrage
+
+Cliquez sur le bouton pour lancer démonstration :
+
+```{python}
+#| echo: false
+#| output: asis
+
+import os
+import platform
+
+# Détection du système d'exploitation
+system = platform.system()
+
+if system == "Windows":
+    script_content = """
+@echo off
+call conda activate gnuradio
+python TP2_Pbe.py
+"""
+    script_file = "launch_tp2.bat"
+else:  # Linux ou macOS
+    script_content = """#!/bin/bash
+source ~/miniconda3/etc/profile.d/conda.sh
+conda activate gnuradio
+python TP2_Pbe.py
+"""
+    script_file = "launch_tp2.sh"
+
+# Créer le script de lancement
+with open(script_file, 'w') as f:
+    f.write(script_content)
+
+# Rendre exécutable sur Unix
+if system != "Windows":
+    os.chmod(script_file, 0o755)
+
+# HTML avec bouton
+html_button = f"""
+<button onclick="launchDemo2()" style="
+  background-color: #4CAF50;
+  border: none;
+  color: white;
+  padding: 15px 32px;
+  text-align: center;
+  font-size: 18px;
+  margin: 20px 0;
+  cursor: pointer;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+  transition: all 0.3s ease;
+" onmouseover="this.style.transform='scale(1.05)'" 
+   onmouseout="this.style.transform='scale(1)'">
+   Lancer TP2_Pbe.py
+</button>
+
+<div id="status-demo2" style="
+  margin-top: 20px;
+  padding: 15px;
+  border-radius: 5px;
+  font-family: 'Courier New', monospace;
+  display: none;
+"></div>
+
+<script>
+function launchDemo2() {{
+  const status = document.getElementById('status-demo2');
+  status.style.display = 'block';
+  status.style.backgroundColor = '#fff3cd';
+  status.style.color = '#856404';
+  status.innerHTML = '⏳ Lancement du terminal et exécution de TP2.py...';
+  
+  // Appel au serveur local pour exécuter le script
+  fetch('http://localhost:8000/launch', {{
+    method: 'POST',
+    headers: {{
+      'Content-Type': 'application/json',
+    }},
+    body: JSON.stringify({{script: '{script_file}'}})
+  }})
+  .then(response => response.json())
+  .then(data => {{
+    if (data.success) {{
+      status.style.backgroundColor = '#d4edda';
+      status.style.color = '#155724';
+      status.innerHTML = '✅ ' + data.message;
+    }} else {{
+      status.style.backgroundColor = '#f8d7da';
+      status.style.color = '#721c24';
+      status.innerHTML = '❌ Erreur : ' + data.message;
+    }}
+  }})
+  .catch(error => {{
+    status.style.backgroundColor = '#f8d7da';
+    status.style.color = '#721c24';
+    status.innerHTML = '❌ Erreur de connexion : ' + error.message + '<br><small>Vérifiez que le serveur est lancé</small>';
+  }});
+}}
+</script>
+"""
+
+print(html_button)
+
+```
+
+::::{layout="[ 50, 50 ]"}
+
+::: {#first}
+
+![](figures/manip_demo2.png){fig-align="center" height="300"}
+:::
+
+::: {#second}
+
+![](figures/anim2.png){fig-align="center" height="300"}
+:::
+
+::::
 
 
 ## Puissance de bruit et importance du filtrage 
 
 ![](figures/Bruit3.png){fig-align="center" height="300"}
 
-**Questions :**
+:::{.callout-tip title="**Exercice d'application**" icon="false"}
+
 
 * Pourquoi la puissance du signal ne change-t-elle pas ? 
 * Pourquoi la puissance du bruit est-elle modifiée ? 
 * Que peut-on dire du RSB ? 
 * Que faut-il faire pour améliorer le RSB d'un récepteur ? 
 
+:::
+
 
 ## Récepteur = dégradation du SNR
 
-Quel est l'effet d'un récepteur ? 
+![](figures/ampli_new.png){fig-align="center" height="600"}
 
-![](figures/bruit4.png){fig-align="center" height="400"}
-
-**Questions :**
+:::{.callout-tip title="**Exercice d'application**" icon="false"}
 
 * Quelle est la température en degrés Celsius ? 
 * Déterminez le RSB d'entrée. 
@@ -192,11 +448,11 @@ Quel est l'effet d'un récepteur ?
 * Quelle est la quantité de bruit ajoutée par le récepteur ? 
 * Quelle est la valeur de la dégradation ? 
 
-
+:::
 
 ## Facteur de bruit d'un récepteur 
 
-![](figures/bruit5.png){fig-align="center" height="400"}
+![](figures/ampli_new.png){fig-align="center" height="300"}
 
 Comment caractériser la dégradation du RSB ?
 $$
@@ -212,18 +468,146 @@ Avec
 * $P_{ss}$ : la puissance du signal en sortie.
 * $P_{bs}$ : la puissance de bruit en sortie.
 
-
-**Questions :**
+:::{.callout-tip title="**Exercice d'application**" icon="false"}
 
 * Déterminez le facteur de bruit de ce récepteur.
 * Quel niveau de signal d'entrée est nécessaire pour un RSB de sortie de 10 dB pour un récepteur avec $NF=6dB$ et $B=0.1$ MHz ?
 
+:::
+
+## Démonstration NF
+
+Cliquez sur le bouton pour lancer démonstration:
+
+```{python}
+#| echo: false
+#| output: asis
+
+import os
+import platform
+
+# Détection du système d'exploitation
+system = platform.system()
+
+if system == "Windows":
+    script_content = """
+@echo off
+call conda activate gnuradio
+python TP3_NF.py
+"""
+    script_file = "launch_tp3.bat"
+else:  # Linux ou macOS
+    script_content = """#!/bin/bash
+source ~/miniconda3/etc/profile.d/conda.sh
+conda activate gnuradio
+python TP3_NF.py
+"""
+    script_file = "launch_tp3.sh"
+
+# Créer le script de lancement
+with open(script_file, 'w') as f:
+    f.write(script_content)
+
+# Rendre exécutable sur Unix
+if system != "Windows":
+    os.chmod(script_file, 0o755)
+
+# HTML avec bouton
+html_button = f"""
+<button onclick="launchDemo3()" style="
+  background-color: #4CAF50;
+  border: none;
+  color: white;
+  padding: 15px 32px;
+  text-align: center;
+  font-size: 18px;
+  margin: 20px 0;
+  cursor: pointer;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+  transition: all 0.3s ease;
+" onmouseover="this.style.transform='scale(1.05)'" 
+   onmouseout="this.style.transform='scale(1)'">
+   Lancer TP3_NF.py
+</button>
+
+<div id="status-demo3" style="
+  margin-top: 20px;
+  padding: 15px;
+  border-radius: 5px;
+  font-family: 'Courier New', monospace;
+  display: none;
+"></div>
+
+<script>
+function launchDemo3() {{
+  const status = document.getElementById('status-demo3');
+  status.style.display = 'block';
+  status.style.backgroundColor = '#fff3cd';
+  status.style.color = '#856404';
+  status.innerHTML = '⏳ Lancement du terminal et exécution de TP1.py...';
+  
+  // Appel au serveur local pour exécuter le script
+  fetch('http://localhost:8000/launch', {{
+    method: 'POST',
+    headers: {{
+      'Content-Type': 'application/json',
+    }},
+    body: JSON.stringify({{script: '{script_file}'}})
+  }})
+  .then(response => response.json())
+  .then(data => {{
+    if (data.success) {{
+      status.style.backgroundColor = '#d4edda';
+      status.style.color = '#155724';
+      status.innerHTML = '✅ ' + data.message;
+    }} else {{
+      status.style.backgroundColor = '#f8d7da';
+      status.style.color = '#721c24';
+      status.innerHTML = '❌ Erreur : ' + data.message;
+    }}
+  }})
+  .catch(error => {{
+    status.style.backgroundColor = '#f8d7da';
+    status.style.color = '#721c24';
+    status.innerHTML = '❌ Erreur de connexion : ' + error.message + '<br><small>Vérifiez que le serveur est lancé</small>';
+  }});
+}}
+</script>
+"""
+
+print(html_button)
+
+```
+
+
+::::{layout="[ 50, 50 ]"}
+
+::: {#first}
+
+![](figures/manip_demo3.png){fig-align="center" height="300"}
+:::
+
+::: {#second}
+
+![](figures/anim_3.png){fig-align="center" height="300"}
+:::
+
+::::
 
 ## Exercices d'application 
 
 ### Exercice 1
 
-![](figures/bruit61.png){fig-align="center" height="400"}
+:::: {layout="[ 50, 50 ]"}
+
+::: {#first-column}
+
+![](figures/exo_1.png){fig-align="center" height="400"}
+
+:::
+
+::: {#second-column}
 
 **Déterminez :** 
 
@@ -232,26 +616,44 @@ Avec
 * La puissance du bruit en entrée et en sortie. 
 * La valeur de Bn (bande passante équivalente de bruit).
 
+:::
+
+::::
+
 ### Exercice 2
 
+:::: {layout="[ 50, 50 ]"}
+
+::: {#first-column}
+
 ![](figures/bruit62.png){fig-align="center" height="400"}
+
+:::
+
+::: {#second-column}
 
 **Déterminez :** 
 
 * Le gain du quadripôle.
 * Le facteur de bruit du quadripôle.
 * La bande passante équivalente de bruit.
-
 * Quels seraient les niveaux de bruit si Bn était multiplié par 10 ? Cela a-t-il une incidence sur le NF ?
 
+:::
+
+::::
 
 ## Facteur de bruit d'un atténuateur
 
 **Effet d'un atténuateur sur le bruit**
 
+
 ![](figures/bruit8.png){fig-align="center" height="150"}
 
-**Questions :**
+
+
+::: {.callout-tip title="**Exercice d'application**" icon="false"}
+
 
 * Quelle est la puissance du bruit en entrée ($T=17^{\circ}C$) ? 
 * Quel est le RSB d'entrée ? 
@@ -261,7 +663,131 @@ Avec
 * Déduisez-en le facteur de bruit d'un atténuateur. 
 * Quel est le facteur de bruit d'un atténuateur de 5 dB ?
 
+:::
+
+
+
 ---
+## Démonstration NF atténuateur
+
+Cliquez sur le bouton pour lancer démonstration:
+
+```{python}
+#| echo: false
+#| output: asis
+
+import os
+import platform
+
+# Détection du système d'exploitation
+system = platform.system()
+
+if system == "Windows":
+    script_content = """
+@echo off
+call conda activate gnuradio
+python TP4_att.py
+"""
+    script_file = "launch_tp4.bat"
+else:  # Linux ou macOS
+    script_content = """#!/bin/bash
+source ~/miniconda3/etc/profile.d/conda.sh
+conda activate gnuradio
+python TP4_att.py
+"""
+    script_file = "launch_tp4.sh"
+
+# Créer le script de lancement
+with open(script_file, 'w') as f:
+    f.write(script_content)
+
+# Rendre exécutable sur Unix
+if system != "Windows":
+    os.chmod(script_file, 0o755)
+
+# HTML avec bouton
+html_button = f"""
+<button onclick="launchDemo4()" style="
+  background-color: #4CAF50;
+  border: none;
+  color: white;
+  padding: 15px 32px;
+  text-align: center;
+  font-size: 18px;
+  margin: 20px 0;
+  cursor: pointer;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+  transition: all 0.3s ease;
+" onmouseover="this.style.transform='scale(1.05)'" 
+   onmouseout="this.style.transform='scale(1)'">
+   Lancer TP4_att.py
+</button>
+
+<div id="status-demo4" style="
+  margin-top: 20px;
+  padding: 15px;
+  border-radius: 5px;
+  font-family: 'Courier New', monospace;
+  display: none;
+"></div>
+
+<script>
+function launchDemo4() {{
+  const status = document.getElementById('status-demo4');
+  status.style.display = 'block';
+  status.style.backgroundColor = '#fff3cd';
+  status.style.color = '#856404';
+  status.innerHTML = '⏳ Lancement du terminal et exécution de TP1.py...';
+  
+  // Appel au serveur local pour exécuter le script
+  fetch('http://localhost:8000/launch', {{
+    method: 'POST',
+    headers: {{
+      'Content-Type': 'application/json',
+    }},
+    body: JSON.stringify({{script: '{script_file}'}})
+  }})
+  .then(response => response.json())
+  .then(data => {{
+    if (data.success) {{
+      status.style.backgroundColor = '#d4edda';
+      status.style.color = '#155724';
+      status.innerHTML = '✅ ' + data.message;
+    }} else {{
+      status.style.backgroundColor = '#f8d7da';
+      status.style.color = '#721c24';
+      status.innerHTML = '❌ Erreur : ' + data.message;
+    }}
+  }})
+  .catch(error => {{
+    status.style.backgroundColor = '#f8d7da';
+    status.style.color = '#721c24';
+    status.innerHTML = '❌ Erreur de connexion : ' + error.message + '<br><small>Vérifiez que le serveur est lancé</small>';
+  }});
+}}
+</script>
+"""
+
+print(html_button)
+
+```
+
+
+::::{layout="[ 50, 50 ]"}
+
+::: {#first}
+
+![](figures/manip_demo4.png){fig-align="center" height="300"}
+:::
+
+::: {#second}
+
+![](figures/anim_4.png){fig-align="center" height="300"}
+:::
+
+::::
+
 
 ## Association de quadripôles
 
@@ -277,8 +803,7 @@ $$
 * $f = 10^{NF_{dB}/10}$ : Facteur de bruit **exprimé en linéaire**
 * $g = 10^{G_{dB}/10}$ : Gain exprimé en linéaire (<1 si pertes)
 
-
-### Exercice d'application N°1
+:::{.callout-tip title="Exercice d'application" icon="false"}
 
 ![](figures/bruit10.png){fig-align="center" height="300"}
 
@@ -287,8 +812,9 @@ $$
 * Déterminez le facteur de bruit et le gain de l'ensemble. 
 * Conclusion ? 
 
+:::
 
-## Exercice d'application N°2
+## Exercice d'application N°3
 
 Examen UPMC M2 CIRF (Circuits Intégrés Radio Fréquence 2008) 
 
@@ -311,6 +837,7 @@ On considère le récepteur RF de la figure ci-dessus. La bande passante de ce s
 
 ![](figures/bruit12.png){fig-align="center" height="200"}
 
+**Comment définir la sensibilité d’un récepteur**
 
 
 **La sensibilité d’un récepteur est la puissance du signal en entrée du récepteur ($P_{se}$) qui permet d’avoir un rapport signal sur bruit en sortie fixé ($RSB_s$).**
@@ -335,7 +862,8 @@ La sensibilité de ce récepteur pour un RSB de 10 dB est de -79 dBm.
 
 ![](figures/bruit13.png){fig-align="center" height="400"}
 
-**Questions :**
+:::{.callout-tip title="**Exercice d'application**" icon="false"}
 
 * Quelle est la bande passante équivalente de bruit pour un filtre passe-bande du deuxième ordre pour une bande passante à 3 dB de 10 MHz ? 
 * Quelle est la puissance du bruit ? 
+:::
