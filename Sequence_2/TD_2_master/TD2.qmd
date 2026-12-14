@@ -2,8 +2,8 @@
 title: "TD2 - Radar Doppler RaCoVa"
 lang: fr-FR
 author: "F. Daout"
-date: 01/20/2026
-date-format: long
+#date: 01/20/2026
+#date-format: long
 format:
   revealjs: 
     slide-number: true
@@ -20,7 +20,7 @@ format:
       - RevealChalkboard
 ---
 
-# 🎯 Objectifs
+# Objectifs
 
 * Appréhender le rôle et le fonctionnement des composants du radar RaCoVa. 
 * Identifier les caractéristiques clés de ces composants
