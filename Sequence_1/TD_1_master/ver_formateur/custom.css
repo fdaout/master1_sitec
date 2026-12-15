@@ -1,0 +1,40 @@
+/* custom.css — à placer à la racine du projet, à côté de TD1.qmd */
+
+div.callout {
+  border-radius: 6px;
+  border-left-width: 6px !important;
+  border-left-style: solid !important;
+  margin: 1.2rem 0;
+}
+
+/* Note (bleu) */
+div.callout-note {
+  border-left-color: #4c72b0 !important;
+  background-color: #eef3fa !important;
+}
+div.callout-note .callout-icon::before {
+  background-color: #4c72b0;
+}
+
+/* Tip (vert) */
+div.callout-tip {
+  border-left-color: #55a868 !important;
+  background-color: #eef7ef !important;
+}
+div.callout-tip .callout-icon::before {
+  background-color: #55a868;
+}
+
+/* Important (rouge) */
+div.callout-important {
+  border-left-color: #c44e52 !important;
+  background-color: #fbeaea !important;
+}
+div.callout-important .callout-icon::before {
+  background-color: #c44e52;
+}
+
+/* Titre du callout un peu plus marqué */
+div.callout .callout-title {
+  font-weight: 600;
+}

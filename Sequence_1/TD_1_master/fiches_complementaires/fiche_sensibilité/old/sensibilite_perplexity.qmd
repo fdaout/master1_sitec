@@ -1,0 +1,272 @@
+---
+title: "Radar Doppler : sensibilité, précision et durée d'observation"
+author: "Franck Daout"
+format:
+  html:
+    toc: true
+    number-sections: true
+lang: fr
+---
+
+# Objectifs pédagogiques
+
+Dans ce document, nous allons :
+
+- Relier la **précision sur la vitesse** mesurée par un radar Doppler à la **durée d’observation** du signal.
+- Utiliser la **FFT** pour exprimer la **résolution fréquentielle** en fonction du temps d’observation.
+- Déduire la **précision en vitesse** à partir de la **sensibilité** du capteur (radar Doppler).
+- Proposer un **exercice d’application** avec correction détaillée et analyse pédagogique.
+- Donner quelques **pistes pour aller plus loin**.
+
+Ce support vise un public de niveau **Bac +2 en électronique**.
+
+# Rappel : Doppler et sensibilité
+
+Pour un radar Doppler simple, la fréquence Doppler $f_d$ est liée à la vitesse radiale $V$ par :
+
+$$
+f_d = \frac{2 f}{c} V
+$$
+
+où :
+
+- $f_d$ : fréquence Doppler (Hz)  
+- $V$ : vitesse radiale de la cible (m/s)  
+- $f$ : fréquence porteuse du radar (Hz)  
+- $c$ : célérité de la lumière (m/s)
+
+La relation est **linéaire** : si la vitesse double, la fréquence Doppler double.
+
+La **sensibilité en fréquence vis‑à‑vis de la vitesse** est la dérivée :
+
+$$
+S_{f/V} = \frac{\partial f_d}{\partial V} = \frac{2 f}{c}
+$$
+
+Interprétation :
+
+> Si la vitesse varie de 1 m/s, la fréquence Doppler varie de $\dfrac{2 f}{c}$ Hz.
+
+La **sensibilité en vitesse vis‑à‑vis de la fréquence** (l’inverse) est :
+
+$$
+V = \frac{c}{2 f} f_d
+$$
+
+d’où :
+
+$$
+S_{V/f} = \frac{\partial V}{\partial f_d} = \frac{c}{2 f}
+$$
+
+Interprétation :
+
+> Si la fréquence Doppler varie de 1 Hz, la vitesse estimée varie de $\dfrac{c}{2 f}$ m/s.
+
+Cette grandeur $S_{V/f}$ sera centrale : elle permet de transformer une précision en fréquence en précision en vitesse.
+
+# FFT, durée d'observation et résolution en fréquence
+
+## Hypothèses de l’étude
+
+On considère le traitement suivant :
+
+- Le signal FI est limité à une fréquence max de **1 kHz**.
+- On échantillonne à **$f_e = 8$ kHz** (plus large que 2 kHz → respect de Nyquist).
+- On utilise une FFT de **$N = 8 \times 1024$ points** (soit $N = 8192$ points).
+
+La **durée d’observation** $T_{\text{obs}}$ est liée à $N$ et $f_e$ par :
+
+$$
+T_{\text{obs}} = \frac{N}{f_e}
+$$
+
+Avec $N = 8192$ et $f_e = 8000$ Hz :
+
+$$
+T_{\text{obs}} = \frac{8192}{8000} \approx 1{,}024 \text{ s}
+$$
+
+La **résolution fréquentielle** de la FFT (écart entre deux raies) est alors :
+
+$$
+\Delta f = \frac{1}{T_{\text{obs}}}
+$$
+
+Donc, avec $T_{\text{obs}} \approx 1{,}024$ s :
+
+$$
+\Delta f \approx \frac{1}{1{,}024} \approx 0{,}976 \text{ Hz}
+$$
+
+En pratique, on peut retenir **$\Delta f \approx 1$ Hz**. [web:11]
+
+> Idée à transmettre aux étudiants : plus on observe longtemps, plus les “marches” de fréquence de la FFT sont fines.
+
+## De la résolution en fréquence à la précision en vitesse
+
+La plus petite variation de fréquence que l’on peut distinguer est liée à $\Delta f$.  
+On peut estimer la **précision en fréquence** $\sigma_{f_d}$ typiquement de l’ordre de $\Delta f$ (ou un peu mieux avec des algorithmes d’interpolation, mais on reste simple ici).
+
+La **précision (incertitude) en vitesse** $\sigma_V$ est liée à la précision en fréquence par :
+
+$$
+\sigma_V = S_{V/f} \cdot \sigma_{f_d} = \frac{c}{2 f} \sigma_{f_d}
+$$
+
+On voit donc que :
+
+- Une meilleure **résolution fréquentielle** (donc une plus grande durée d’observation) améliore la **précision en vitesse**.
+- Une **porteuse plus élevée** (grand $f$) diminue $S_{V/f}$ et améliore aussi la précision en vitesse.
+
+# Exercice guidé : précision de 10 % sur la vitesse
+
+Nous allons maintenant formuler un exercice à proposer aux étudiants, puis donner une correction détaillée et un commentaire pédagogique.
+
+## Enoncé de l’exercice (version étudiant)
+
+On considère un radar Doppler continu. Le signal FI issu du mélangeur est limité à 1 kHz. On traite ce signal par FFT.
+
+Données :
+
+- Fréquence d’échantillonnage : $f_e = 8$ kHz  
+- Nombre de points FFT : $N = 8 \times 1024$  
+- Durée d’observation : $T_{\text{obs}} = N / f_e$  
+- Résolution fréquentielle : $\Delta f = 1 / T_{\text{obs}}$  
+- Relation Doppler : $f_d = \dfrac{2 f}{c} V$  
+- Célérité de la lumière : $c = 3{,}0 \times 10^8$ m/s  
+- Fréquence porteuse radar : $f = 10$ GHz
+
+On souhaite mesurer la vitesse d’une cible de vitesse $V = 10$ m/s et obtenir une **précision relative** de 10 % sur cette vitesse.
+
+1. Calculer la fréquence Doppler $f_d$ associée à une vitesse de 10 m/s.  
+2. Calculer la durée d’observation $T_{\text{obs}}$ pour $N = 8 \times 1024$ et $f_e = 8$ kHz.  
+3. En déduire la résolution fréquentielle $\Delta f$.  
+4. En supposant que la précision sur $f_d$ est de l’ordre de $\Delta f$, calculer la précision en vitesse $\sigma_V$ (en m/s).  
+5. En déduire la précision relative sur la vitesse $\sigma_V / V$.  
+6. La précision relative obtenue est‑elle meilleure ou moins bonne que 10 % ?  
+7. En déduire si la durée d’observation est suffisante ou si elle devrait être augmentée ou diminuée pour atteindre l’objectif de 10 %.
+
+## Correction détaillée
+
+### 1. Fréquence Doppler pour $V = 10$ m/s
+
+On utilise :
+
+$$
+f_d = \frac{2 f}{c} V
+$$
+
+Avec $f = 10$ GHz $= 10 \times 10^9$ Hz, $c = 3 \times 10^8$ m/s, $V = 10$ m/s :
+
+$$
+f_d = \frac{2 \times 10 \times 10^9}{3 \times 10^8} \times 10
+      = \frac{20 \times 10^{9}}{3 \times 10^{8}} \times 10
+      = \frac{20}{3} \times 10 \text{ Hz}
+      \approx 66{,}7 \times 10
+      \approx 667 \text{ Hz}
+$$
+
+Donc, pour 10 m/s, on a **$f_d \approx 667$ Hz** (dans la bande FI).
+
+### 2. Durée d’observation
+
+$$
+T_{\text{obs}} = \frac{N}{f_e} = \frac{8192}{8000} \approx 1{,}024 \text{ s}
+$$
+
+### 3. Résolution fréquentielle
+
+$$
+\Delta f = \frac{1}{T_{\text{obs}}} \approx \frac{1}{1{,}024} \approx 0{,}976 \text{ Hz}
+$$
+
+On peut arrondir à :
+
+> **$\Delta f \approx 1$ Hz**
+
+### 4. Précision en vitesse
+
+On prend $\sigma_{f_d} \approx \Delta f \approx 1$ Hz.
+
+La sensibilité vitesse / fréquence est :
+
+$$
+S_{V/f} = \frac{c}{2 f} = \frac{3 \times 10^8}{2 \times 10 \times 10^9}
+       = \frac{3 \times 10^8}{2 \times 10^{10}}
+       = 0{,}015 \text{ m/s par Hz}
+$$
+
+Donc :
+
+$$
+\sigma_V = S_{V/f} \cdot \sigma_{f_d} \approx 0{,}015 \times 1 = 0{,}015 \text{ m/s}
+$$
+
+### 5. Précision **relative** sur la vitesse
+
+$$
+\frac{\sigma_V}{V} = \frac{0{,}015}{10} = 0{,}0015 = 0{,}15 \%
+$$
+
+La précision relative est **d’environ 0,15 %**.
+
+### 6. Comparaison avec l’objectif de 10 %
+
+On visait **10 %** de précision relative, on obtient **0,15 %**.  
+La précision obtenue est donc **bien meilleure** que nécessaire.
+
+### 7. Durée d’observation suffisante ?
+
+Comme la précision relative est très meilleure que les 10 % demandés, la durée d’observation de 1,024 s est **plus que suffisante**.
+
+En fait, pour atteindre “juste” 10 %, on pourrait :
+
+- soit réduire la durée d’observation (donc réduire $N$ ou augmenter $f_e$ à $N$ constant),  
+- soit garder 1,024 s mais accepter une précision plus modeste.
+
+Dans un contexte pratique, on ajuste $T_{\text{obs}}$ pour trouver un **compromis** entre :
+
+- précision en vitesse (plus $T_{\text{obs}}$ est grand, meilleure elle est),  
+- réactivité de la mesure (plus $T_{\text{obs}}$ est grand, plus la mesure est lente).
+
+# Analyse pédagogique
+
+## Idée clé à faire passer
+
+- La **sensibilité** d’un capteur (ici $S_{V/f}$) permet de relier une erreur en fréquence à une erreur en vitesse.
+- Avec une FFT, la **résolution en fréquence** est liée directement au **temps d’observation** : $\Delta f \approx 1 / T_{\text{obs}}$. [web:11]
+- En combinant les deux, on montre aux étudiants que :
+
+  - **Augmenter la durée d’observation** améliore la **précision** de la grandeur mesurée (ici la vitesse).
+  - Mais cela se paye en **temps de réponse** du système (la mesure est plus lente).
+
+## Points d’insistance pour des Bac +2
+
+- Bien insister sur la notion de **pente** : sensibilité = dérivée = pente de la courbe “sortie vs entrée”.
+- Faire visualiser que la FFT fournit des “marches” de fréquence espacées de $\Delta f$.
+- Montrer numériquement que **1 Hz** d’erreur de fréquence ne fait qu’environ **1,5 cm/s** d’erreur de vitesse à 10 GHz.
+- Revenir plusieurs fois sur le **compromis durée d’observation / précision / réactivité**.
+
+## Variante d’exercice
+
+On peut proposer, en devoir ou en prolongement :
+
+> Reprendre l’exercice en supposant que la fréquence porteuse est de 2,45 GHz au lieu de 10 GHz, avec le même traitement (même $N$, même $f_e$).  
+> Calculer à nouveau la précision relative sur la vitesse et commenter l’influence de la fréquence porteuse sur la précision de la mesure.
+
+Cela montrera que **travailler à plus haute fréquence porteuse** permet, à résolution fréquentielle identique, d’obtenir une **meilleure précision en vitesse**.
+
+# Pour aller plus loin
+
+Quelques pistes de prolongement :
+
+- **Cours en ligne sur l’effet Doppler et les radars** (niveau L/IUT) : ressources type IUTenligne ou cours universitaires sur le Doppler radar et l’intégration cohérente. [web:11][web:16]  
+- Documentation sur la **résolution fréquentielle** d’une FFT et le rôle des **fenêtres de pondération** (rectangulaire, Hanning, etc.).
+- Initiation à des **méthodes avancées d’estimation fréquentielle** (interpolation de pics FFT, MUSIC, ESPRIT) pour montrer que l’on peut dépasser la simple limite $\Delta f = 1 / T_{\text{obs}}$.
+
+Ces prolongements peuvent faire l’objet de fiches séparées pour des étudiants de niveau plus avancé (L3 ou Master).
+
+---
+
+> Remarque pour l’enseignant : le même schéma de raisonnement peut être réutilisé pour **d’autres capteurs** (accéléromètre, capteur de température, etc.) en remplaçant simplement la relation “grandeur physique → fréquence” par la relation adaptée (“grandeur → tension”, “grandeur → courant”, etc.). Cela aide les étudiants à généraliser la notion de **sensibilité** et de **précision** au‑delà du cas particulier du radar Doppler.

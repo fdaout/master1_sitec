@@ -1,0 +1,535 @@
+---
+title: "TD1 - Radar Doppler RaCoVa"
+subtitle: "Version formateur : corrigé annoté et guide d'encadrement"
+lang: fr-FR
+author: "Document formateur — usage interne"
+date: 07/07/2026
+date-format: long
+format:
+  html:
+    toc: false
+    toc-depth: 3
+    number-sections: false
+    theme: cosmo
+    css: custom.css
+    embed-resources: true
+    fig-align: center
+---
+
+::: {.callout-important}
+## À propos de ce document
+Ce document est la **version formateur** du `TD1.qmd` remis aux étudiants. Il contient :
+
+- le corrigé complet et détaillé de chaque question ;
+- des **notes pédagogiques** (💡) expliquant l'objectif de chaque question, la manière de guider les étudiants sans donner la réponse, et le temps à ne pas dépasser ;
+- des **points de vigilance** (⚠️) sur les erreurs les plus fréquentes ;
+- des **compléments et liens utiles** (🔗) pour un formateur qui n'est pas spécialiste hyperfréquence/radar ;
+- en annexe, le code Python qui génère les schémas utilisés dans le TD étudiant.
+
+Il est conçu pour permettre à **n'importe quel encadrant**, même sans expérience radar, de superviser cette séance avec assurance : vous n'avez pas besoin de refaire les calculs vous-même pendant le TD, ils sont tous ici.
+:::
+
+## Comment utiliser ce document pendant la séance
+
+- Gardez ce document ouvert sur un deuxième écran ou imprimé — ne le montrez pas aux étudiants.
+- Les temps indiqués sont ceux du document étudiant ; ce sont des **plafonds**, pas des objectifs. Si un groupe est bloqué depuis plus de 5 min sur une question, donnez l'indice associé (déjà présent dans le document étudiant en callout dépliable) plutôt que la réponse.
+- La partie SER (dernière partie) est explicitement **optionnelle** : ne sacrifiez jamais les parties 1 à 4 pour la traiter. S'il ne reste que 10 minutes, donnez-la à faire en autonomie/à la maison et passez directement à la synthèse orale.
+- Prévoyez 5 minutes en fin de séance pour reboucler collectivement sur le cahier des charges (partie 1) : "Qu'avons-nous vérifié aujourd'hui parmi les chiffres annoncés en introduction ?"
+
+# Mise en contexte : le radar RaCoVa
+
+::: {.callout-tip}
+## Note pédagogique
+Cette partie n'a pas de question à corriger, mais elle est **la plus importante pour l'adhésion des étudiants** — c'est elle qui répond à "à quoi ça sert ?". Ne la sautez pas même si le temps presse. Prenez 5 minutes pour :
+
+1. Passer la vidéo sur l'effet Doppler (ou la présenter au tableau si pas de vidéoprojecteur).
+2. Faire lire le cahier des charges à voix haute et demander : "à votre avis, pourquoi 2,45 GHz et pas 1 GHz ou 10 GHz ?" (pas de bonne réponse attendue à ce stade, l'idée est de susciter la curiosité — la réponse partielle viendra en partie 2, question 2).
+3. Montrer le schéma-bloc global et dire explicitement : "on va allumer ce schéma petit bout par petit bout".
+:::
+
+::: {.callout-tip}
+## 🔗 Compléments pour le formateur (non spécialiste)
+- **Effet Doppler (vulgarisation) :** la vidéo ScienceClic mentionnée dans le TD étudiant est disponible sur YouTube ("L'effet Doppler" — ScienceClic). 
+- **Datasheets des composants réels du radar RaCoVa** (utile si un étudiant demande "c'est quoi vraiment ce VCO/mélangeur ?") :
+  - VCO Mini-Circuits ZX95-2705+
+  - Mélangeur Pulsar X2L-10-411
+  - Amplificateur Mini-Circuits ZX60-3018G+
+
+  Ces références figurent sur le schéma de la partie "Analyse du radar RaCoVa" de votre présentation de projet ; une recherche du nom de référence + "datasheet" sur le site du fabricant (minicircuits.com, pulsarmicrowave.com) donne accès à la fiche technique complète (bande de fréquence, gain, niveaux de puissance admissibles).
+- **Radar Doppler grand public :** pour ancrer encore plus concrètement, le radar de contrôle routier et le radar météorologique fonctionnent sur exactement ce principe (fréquence beaucoup plus élevée pour la météo, ~5-10 GHz).
+:::
+
+# L'effet Doppler et la fréquence reçue
+
+::: {.callout-tip}
+## Note pédagogique — objectif de cette partie
+L'objectif n'est pas seulement d'obtenir la formule finale, mais de faire comprendre **pourquoi un mouvement se traduit par un décalage de fréquence** (et non une simple atténuation). Le point clé à faire émerger : le retard de propagation $t_p$ **dépend du temps** puisque la cible bouge — c'est cette dépendance temporelle qui, une fois injectée dans un cosinus, se traduit par une modification de fréquence et non juste de phase.
+:::
+
+## Question 1 — Établir $f_r = f_e(1-2V/c)$
+
+**Corrigé.**
+
+Le temps de propagation aller-retour à l'instant $t$ dépend de la distance instantanée à la cible :
+$$
+t_p(t) = \frac{2L(t)}{c} = \frac{2(L_0+Vt)}{c}
+$$
+
+En injectant dans l'expression du signal reçu :
+$$
+V_r(t) = KA\cos\big(2\pi f_e (t - t_p(t))\big)
+= KA \cos\left(2\pi f_e t - \frac{4\pi f_e L_0}{c} - \frac{4\pi f_e V}{c} t\right)
+$$
+
+En regroupant les termes en $t$ :
+$$
+V_r(t) = KA \cos\left(2\pi f_e\left(1-\frac{2V}{c}\right) t - \varphi_0\right), \qquad \varphi_0 = \frac{4\pi f_e L_0}{c}
+$$
+
+La fréquence instantanée du cosinus (coefficient de $t$ divisé par $2\pi$) est donc :
+$$
+\boxed{f_r = f_e\left(1-\frac{2V}{c}\right)}
+$$
+
+::: {.callout-warning}
+## ⚠️ Erreur fréquente
+Beaucoup d'étudiants injectent $t_p$ comme une **constante** (calculée à $t=0$) au lieu de $t_p(t)$ qui dépend de $t$. Le résultat obtenu est alors un simple déphasage constant, sans décalage de fréquence — ce qui contredit la formule à démontrer. Si un groupe est bloqué, demandez : *"est-ce que le temps que met l'onde à faire l'aller-retour est le même à $t=0$ et à $t=10$s si la cible bouge ?"*
+:::
+
+## Question 2 — Relation $f_d$, $f_e$, $V$
+
+**Corrigé.**
+$$
+f_d = f_e - f_r = f_e - f_e\left(1-\frac{2V}{c}\right) = \frac{2Vf_e}{c}
+$$
+
+## Question 3 — Sens du mouvement
+
+**Corrigé.** Avec la convention adoptée ($L=L_0+Vt$, donc $V>0$ correspond à un éloignement) :
+
+- Si $V>0$ (éloignement) : $2V/c > 0$ donc $f_r = f_e(1-2V/c) < f_e$ → **la fréquence reçue diminue**.
+- Si $V<0$ (rapprochement, avec cette convention de signe) : $f_r > f_e$ → **la fréquence reçue augmente**.
+
+::: {.callout-tip}
+## Note pédagogique
+Insistez sur le fait que la **convention de signe** est arbitraire mais doit être fixée et respectée pour tout le TD (et les TD suivants). Certains étudiants inversent le signe sans s'en rendre compte en changeant de question — normalisez une convention commune à toute la classe (ex : $V>0$ = éloignement) et rappelez-la à voix haute.
+:::
+
+::: {.callout-important}
+## Valeur numérique à vérifier avec les étudiants
+Pour $V=50$ m/s et $f_e=2{,}45$ GHz :
+$$
+f_d = \frac{2 \times 50 \times 2{,}45\times10^9}{3\times10^8} \approx 817\ \text{Hz}
+$$
+C'est la valeur maximale de $f_d$ attendue dans tout le TD — gardez-la en tête, elle sert de garde-fou pour toutes les questions suivantes.
+:::
+
+# Courbe de la fréquence Doppler en fonction de la vitesse
+
+::: {.callout-tip}
+## Note pédagogique — objectif de cette partie
+Cette partie est courte mais sert à faire manipuler concrètement l'ordre de grandeur (quelques centaines de Hz) et à introduire, en douceur, le compromis de conception qui justifie le choix de 2,45 GHz dans le cahier des charges (question 2).
+:::
+
+## Question 1 — Tracer $f_d(V)$
+
+**Corrigé.** La relation $f_d = \dfrac{2f_e}{c}V$ est **linéaire** en $V$. Avec $f_e = 2450$ MHz :
+
+- pente : $\dfrac{2f_e}{c} \approx 16{,}3$ Hz par m/s (soit environ 4,5 Hz par km/h) ;
+- à $V=50$ m/s : $f_d \approx 817$ Hz.
+
+La courbe est une droite passant par l'origine, de $(0,0)$ à $(50 \text{ m/s}, 817 \text{ Hz})$.
+
+## Question 2 — Effet de la fréquence d'émission
+
+**Corrigé.**
+
+- **Augmenter $f_e$** augmente la pente $2f_e/c$ : pour une même vitesse, le décalage Doppler est plus grand, donc plus facile à mesurer précisément (meilleure résolution en vitesse). C'est ce qui justifie le choix d'une fréquence relativement élevée (2,45 GHz plutôt que, par exemple, 100 MHz).
+- **Diminuer $f_e$** réduit la sensibilité Doppler : pour détecter la même plage de vitesse (0–50 m/s), il faudrait des moyens de traitement plus fins pour distinguer des écarts de fréquence plus petits.
+
+::: {.callout-tip}
+## 🔗 Complément pour aller plus loin (si un étudiant curieux insiste)
+Le choix de 2,45 GHz n'est pas seulement lié à la sensibilité Doppler : c'est aussi une bande **ISM** (Industrial, Scientific and Medical) libre d'utilisation sans licence radio en Europe et aux USA — la même bande que le Wi-Fi 2,4 GHz ou les fours à micro-ondes. C'est un compromis coût/réglementation/sensibilité typique en conception radar. Vous pouvez mentionner ce point mais ce n'est **pas un attendu de la question**.
+:::
+
+## Question 3 — Cible immobile
+
+**Corrigé.** Si $V=0$, alors $f_d=0$ donc $f_r=f_e$ : le signal reçu a exactement la même fréquence que le signal émis. **Conséquence pratique :** un radar Doppler à onde continue (comme RaCoVa) est **incapable de distinguer une cible immobile d'une absence de cible** — sa sortie utile (la fréquence du signal Doppler) est nulle. C'est une limitation fondamentale de ce type de radar (contrairement à un radar à impulsions, qui mesure une distance même sans mouvement).
+
+# Analyse des signaux (OL, RF, FI) du mélangeur
+
+::: {.callout-tip}
+## Note pédagogique — partie la plus dense, à ne pas presser
+C'est la partie du TD qui demande le plus d'attention. L'objectif final (question 3 de l'analyse temporelle) est de faire apparaître $f_{FI} = 2Vf_e/c$ : **c'est la formule qui rendra la mesure de vitesse possible en pratique**, car $f_{FI}$ (quelques centaines de Hz) est mesurable directement par une carte son ou une clé SDR bas coût, alors que $f_r$ (2,45 GHz) ne l'est pas. Assurez-vous que ce point soit bien compris avant de passer à la partie 4 : c'est **le** point clé de toute la séance.
+:::
+
+## Analyse temporelle
+
+### Question 1 — Unité de $K_m$
+
+**Corrigé.** $V_{FI}$ est une tension (en V). $V_{OL}(t) \times V_{RF}(t)$ a pour unité $\text{V}^2$. Pour que $K_m \times \text{V}^2$ redonne des volts, $K_m$ doit avoir pour unité $\text{V}^{-1}$ (l'inverse d'une tension).
+
+::: {.callout-warning}
+## ⚠️ Erreur fréquente
+Beaucoup d'étudiants répondent "sans unité" par réflexe (car $K_m$ "ressemble" à un gain). Faites-leur écrire explicitement l'équation aux dimensions.
+:::
+
+### Question 2 — Établir la forme de $V_{FI}(t)$
+
+**Corrigé.**
+$$
+V_{FI}(t) = K_m \, \alpha\beta \, KA^2 \, \cos(2\pi f_e t)\cos(2\pi f_r t - \varphi_0)
+$$
+
+En utilisant $\cos a \cos b = \tfrac12[\cos(a-b)+\cos(a+b)]$ avec $a=2\pi f_e t$ et $b = 2\pi f_r t - \varphi_0$ :
+
+$$
+V_{FI}(t) = \frac{K_m \alpha\beta KA^2}{2}\Big[\underbrace{\cos\big(2\pi(f_e-f_r)t+\varphi_0\big)}_{\text{basse fréquence}} + \underbrace{\cos\big(2\pi(f_e+f_r)t-\varphi_0\big)}_{\text{haute fréquence} \approx 4{,}9\ \text{GHz}}\Big]
+$$
+
+La bande passante de la sortie FI est limitée à 700 MHz : le terme en $f_e+f_r$ (≈ 4,9 GHz) est donc **hors bande et filtré/atténué**. Il ne reste que le terme basse fréquence, ce qui donne (avec $\phi=-\varphi_0$, et $\cos(-x)=\cos(x)$) :
+$$
+V_{FI}(t) = K_m KA^2\frac{\alpha\beta}{2}\cos\big(2\pi(f_r-f_e)t + \phi\big)
+$$
+
+### Question 3 — $f_{FI}$ en fonction de $V$
+
+**Corrigé.**
+$$
+f_{FI} = |f_r - f_e| = f_d = \frac{2Vf_e}{c}
+$$
+
+### Question 4 — Cible immobile
+
+**Corrigé.** Si $V=0$, $f_{FI}=0$ : $V_{FI}(t)$ devient une **tension constante** (DC), $\cos(\phi)$. Sur un oscilloscope, on observerait une **ligne horizontale plate**, pas une sinusoïde. En pratique, cette composante continue correspond au retour ("clutter") des objets fixes de l'environnement (murs, sol...) ; elle est éliminée par un filtrage passe-haut ou un couplage AC en amont du traitement, pour ne garder que la partie utile liée au mouvement.
+
+## Analyse spectrale
+
+::: {.callout-warning}
+## ⚠️ Point de vigilance sur cette sous-partie
+À l'échelle du GHz, un décalage Doppler de quelques centaines de Hz est **totalement invisible** sur un spectre RF tracé à l'échelle du GHz (817 Hz sur 2,45 GHz, soit un écart relatif de $3\times10^{-7}$). C'est précisément *pourquoi* on a besoin du mélangeur : il ramène l'information utile à une fréquence FI de quelques centaines de Hz, largement mesurable. N'hésitez pas à le faire remarquer explicitement : les étudiants dessinent souvent le spectre RF avec un décalage volontairement exagéré (ce qui est acceptable graphiquement, tant qu'ils comprennent que ce n'est pas à l'échelle).
+:::
+
+### Question 1 — Spectres des signaux OL et RF
+
+**Corrigé.**
+
+- **Spectre OL :** une seule raie à $f_{OL}=2{,}45$ GHz, de niveau $P_{OL}=+7$ dBm (c'est l'exemple déjà fourni aux étudiants).
+- **Spectre RF :** une seule raie à $f_{RF}=f_r$ (donc décalée de $f_d$ par rapport à $f_{OL}$, dans un sens ou l'autre selon le mouvement — décalage non visible à l'échelle du tracé, cf. point de vigilance ci-dessus), de niveau $P_{RF}=-10$ dBm.
+
+### Question 2 — Spectre du signal FI
+
+**Corrigé.** Une seule raie utile dans la bande passante de 700 MHz, à la fréquence $f_{FI}=f_d$ (quelques centaines de Hz), de niveau :
+$$
+P_{FI} = P_{RF} - LC = -10 - 8 = -18\ \text{dBm}
+$$
+
+Le second terme en $f_e+f_r$ (≈4,9 GHz) est hors bande passante et n'apparaît pas dans le spectre FI utile.
+
+::: {.callout-tip}
+## 🔗 Complément pour le formateur
+La notion de "perte de conversion" (*conversion loss*, LC) d'un mélangeur est une caractéristique standard donnée en dB dans toute datasheet de mélangeur (typiquement 6 à 9 dB pour un mélangeur passif à diodes comme celui utilisé ici). Elle exprime que la puissance du signal FI est toujours **inférieure** à celle du signal RF d'entrée — un mélangeur passif ne peut pas amplifier. Si un étudiant demande pourquoi la puissance OL (+7 dBm) n'intervient pas dans le calcul de $P_{FI}$ : c'est parce qu'on suppose l'OL suffisamment puissant pour faire fonctionner le mélangeur dans son régime nominal (cf. "niveau LO recommandé" dans la datasheet) — au-delà de ce niveau, la perte de conversion ne dépend (quasiment) plus du niveau LO.
+:::
+
+# Extraction de l'information de vitesse
+
+::: {.callout-tip}
+## Note pédagogique
+Cette partie est la synthèse de tout le TD : elle relie la formule mathématique ($f_{FI}=2Vf_e/c$) à un traitement du signal concret (une FFT) et à un résultat numérique. 
+:::
+
+## Question 1 — Quel traitement pour obtenir $V$ ?
+
+**Corrigé.** $V_{FI}(t)$ est un signal sinusoïdal de fréquence $f_{FI}=f_d$. Il faut donc appliquer une **analyse spectrale** (transformée de Fourier, FFT en pratique) sur le signal numérisé par la clé SDR pour déterminer sa fréquence dominante, puis inverser la relation :
+$$
+V = \frac{c \cdot f_{FI}}{2f_e}
+$$
+
+## Question 2 — Vitesse pour $f_d=100$ Hz
+
+**Corrigé.**
+$$
+V = \frac{3\times10^8 \times 100}{2\times2{,}45\times10^9} \approx 6{,}12\ \text{m/s} \quad (\approx 22\ \text{km/h})
+$$
+
+::: {.callout-tip}
+## 🔗 Complément pour le formateur
+Le "détecteur vidéo" mentionné dans le cahier des charges (clé SDR, facteur de bruit 15 dB, bande de bruit équivalente 240 kHz, RSB de sortie visé > 10 dB) sera étudié en détail lors d'un TD ultérieur consacré au bilan de bruit du récepteur. Vous pouvez indiquer aux étudiants que ces caractéristiques serviront à vérifier si un signal Doppler de -18 dBm (résultat de la partie 3) est **détectable avec une marge suffisante** compte tenu du bruit du récepteur — mais ce calcul n'est pas à faire dans ce TD1.
+:::
+
+# Complément : Surface Équivalente Radar
+
+::: {.callout-tip}
+## Note pédagogique
+Rappelez que ce complément répond directement à une ligne du cahier des charges (la cible est "une sphère de rayon compris entre 1 cm et 1 m") vue en introduction — faites explicitement ce lien avant de commencer, sinon la partie paraît hors-sujet.
+:::
+
+## Question 1 — Unité de la SER et valeurs pour une sphère
+
+**Corrigé.**
+
+**Unité :** dans $P_r = \dfrac{P_eG_eG_r\lambda^2\sigma}{(4\pi)^3d^4}$, une analyse dimensionnelle montre que $\sigma$ a la dimension d'une **surface (m²)**. Par convention, on exprime souvent la SER en décibels par rapport à $1\ \text{m}^2$, notés **dBsm** (parfois maladroitement écrits "dBm²" — attention à ne pas confondre avec les dBm, qui sont une unité de puissance).
+
+**Valeurs pour $\sigma=\pi r^2$ :**
+
+| Rayon | $\sigma$ (m²) | $\sigma$ (dBsm) |
+|---|---|---|
+| 1 mm | $3{,}14\times10^{-6}$ | $-55{,}0$ |
+| 1 cm | $3{,}14\times10^{-4}$ | $-35{,}0$ |
+| 1 m | $3{,}14$ | $+5{,}0$ |
+
+::: {.callout-tip}
+## 🔗 Pourquoi 1 mm apparaît-il dans le tableau alors que le cahier des charges commence à 1 cm ?
+C'est une valeur de contrôle utile pour montrer aux étudiants l'écart de sensibilité requis entre la plus petite et la plus grande cible (**60 dB d'écart entre 1 mm et 1 m**, soit un facteur $10^6$ en puissance) — cela permet d'introduire la notion de *dynamique* du récepteur, mentionnée dans le cahier des charges.
+:::
+
+## Question 2 — SER d'une plaque métallique
+
+**Corrigé.** Avec $\sigma = \dfrac{4\pi S^2}{\lambda^2}$, $S = 0{,}20\times0{,}20 = 0{,}04\ \text{m}^2$ (plaque carrée de 20 cm de côté) :
+
+| Fréquence | $\lambda$ (m) | $\sigma$ (m²) | $\sigma$ (dBsm) |
+|---|---|---|---|
+| 2 GHz | 0,150 | 0,89 | $-0{,}5$ |
+| 8 GHz | 0,0375 | 14,3 | $+11{,}6$ |
+| 12 GHz | 0,0250 | 32,2 | $+15{,}1$ |
+| 18 GHz | 0,0167 | 72,4 | $+18{,}6$ |
+
+**Remarque attendue :** contrairement à la sphère (où $\sigma=\pi r^2$ ne dépend pas de la fréquence), la SER de la plaque **augmente très fortement avec la fréquence** (comme $1/\lambda^2$, donc comme $f^2$).
+
+::: {.callout-tip}
+## 🔗 Pour approfondir (utile si vous êtes vous-même novice sur la SER)/
+Ce contraste illustre les **régimes de la SER** en fonction du rapport taille de la cible / longueur d'onde :
+
+- **régime optique** (cible grande devant $\lambda$, ex. sphère ici) : la SER dépend peu ou pas de la fréquence, elle est dictée par la géométrie (ex. $\pi r^2$ pour une sphère) ;
+- **régime de résonance** (cible de taille comparable à $\lambda$) : la SER oscille fortement avec la fréquence ;
+- **régime de Rayleigh** (cible petite devant $\lambda$) : la SER décroît très vite avec la longueur d'onde (en $\lambda^{-4}$).
+
+La plaque plate se comporte différemment d'une sphère car sa réflexion dépend de la directivité de la surface plane (effet d'antenne équivalente), qui croît avec la fréquence pour une taille physique donnée. Si un étudiant pousse la question plus loin que ce complément ne le permet, la référence académique standard sur le sujet est l'ouvrage [*Radar Handbook*](https://ftp.idu.ac.id/wp-content/uploads/ebook/tdg/ADNVANCED%20MILITARY%20PLATFORM%20DESIGN/Radar%20Handbook.pdf) de Merrill Skolnik (chapitre sur la SER), ou plus accessible : la page anglophone Wikipedia ["Radar cross-section"](https://en.wikipedia.org/wiki/Radar_cross_section) donne de bons schémas des trois régimes.
+:::
+
+# Synthèse à faire en fin de séance (5 min)
+
+::: {.callout-tip}
+## Note pédagogique
+Reprenez le cahier des charges de l'introduction et demandez collectivement : *"Qu'avons-nous vérifié ou expliqué aujourd'hui, parmi les points du cahier des charges ?"* Réponses attendues :
+
+- Le choix de 2,45 GHz est lié à un compromis de sensibilité Doppler (partie 2).
+- La plage de vitesse 0–50 m/s donne des fréquences Doppler de quelques centaines de Hz max, mesurables via le mélangeur + la clé SDR (parties 1, 3, 4).
+- La plage de rayons de cible (1 cm à 1 m) correspond à un écart de SER de 40 dB (partie SER).
+
+Ce qui reste à voir dans les prochains TD (à annoncer aux étudiants pour donner de la perspective) : le bilan de liaison complet (portée réelle du radar), et le bilan de bruit du récepteur (SDR) pour vérifier le RSB de sortie > 10 dB du cahier des charges.
+:::
+
+# Annexe — Code Python de génération des figures
+
+::: {.callout-note}
+Le code ci-dessous est fourni **à titre de référence et de traçabilité** (pour comprendre ou modifier une figure). Il n'est pas destiné à être exécuté automatiquement lors du rendu de ce document Quarto : il s'agit d'un simple bloc de code Python, à copier dans un fichier `generate_figures.py` et à exécuter séparément avec :
+
+```bash
+pip install matplotlib
+python3 generate_figures.py
+```
+
+Les figures produites sont écrites dans un dossier `figures/`, avec les noms exacts attendus par `TD1.qmd` : `geometrie_doppler.png`, `schema_bloc_global.png`, `melangeur_bloc.png`, `spectre_exemple_OL.png`.
+:::
+
+```python
+"""
+generate_figures.py
+
+Génère toutes les figures pédagogiques utilisées dans TD1.qmd (radar RaCoVa).
+
+Usage :
+    python3 generate_figures.py
+
+Dépendances : matplotlib (pip install matplotlib)
+"""
+
+import os
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.patches import FancyArrowPatch, Rectangle, Circle, FancyBboxPatch
+
+OUTPUT_DIR = "figures"
+DPI = 170
+plt.rcParams["font.size"] = 12
+
+
+def box(ax, x, y, w, h, text, color="#eaeaf2", fontsize=11, edge="black"):
+    """Dessine une boîte arrondie avec texte centré (pour les schémas-blocs)."""
+    r = FancyBboxPatch(
+        (x, y), w, h,
+        boxstyle="round,pad=0.04,rounding_size=0.08",
+        facecolor=color, edgecolor=edge, linewidth=1.5, zorder=3,
+    )
+    ax.add_patch(r)
+    ax.text(x + w / 2, y + h / 2, text, ha="center", va="center",
+            fontsize=fontsize, zorder=4)
+
+
+def arrow(ax, x0, y0, x1, y1, color="black"):
+    """Dessine une flèche entre deux points (pour relier les boîtes)."""
+    ax.add_patch(FancyArrowPatch(
+        (x0, y0), (x1, y1), arrowstyle="-|>",
+        mutation_scale=14, color=color, lw=1.6, zorder=2,
+    ))
+
+
+def make_geometrie_doppler(path):
+    fig, ax = plt.subplots(figsize=(8, 3.2))
+    ax.set_xlim(0, 10)
+    ax.set_ylim(-1.5, 2.5)
+    ax.axis("off")
+
+    ax.add_patch(Rectangle((0.3, -0.4), 1.0, 0.8,
+                            facecolor="#4c72b0", edgecolor="black", zorder=3))
+    ax.text(0.8, -1.0, "Radar", ha="center", fontsize=12, fontweight="bold")
+
+    ax.annotate("", xy=(9.5, 0), xytext=(1.3, 0),
+                arrowprops=dict(arrowstyle="-", color="gray", lw=1, linestyle="--"))
+
+    tx0 = 4.0
+    ax.add_patch(Circle((tx0, 0), 0.35, facecolor="#c44e52", edgecolor="black", zorder=3))
+    ax.text(tx0, -1.0, "Cible à $t=0$\nposition $L_0$", ha="center", fontsize=11)
+
+    tx1 = 8.2
+    ax.add_patch(Circle((tx1, 0), 0.35, facecolor="#c44e52", alpha=0.4,
+                         edgecolor="black", zorder=3))
+    ax.text(tx1, -1.0, "Cible à $t$\nposition $L = L_0+Vt$", ha="center", fontsize=11)
+
+    ax.annotate("", xy=(tx1 - 0.5, 1.0), xytext=(tx0 + 0.5, 1.0),
+                arrowprops=dict(arrowstyle="->", color="#c44e52", lw=2))
+    ax.text((tx0 + tx1) / 2, 1.3, "$V$ (vitesse radiale)",
+            ha="center", color="#c44e52", fontsize=12)
+
+    ax.annotate("", xy=(tx0 - 0.4, 0.55), xytext=(1.4, 0.55),
+                arrowprops=dict(arrowstyle="->", color="#4c72b0", lw=1.8))
+    ax.text((1.4 + tx0) / 2, 0.75, "$V_e(t)$ émis à $f_e$",
+            color="#4c72b0", ha="center", fontsize=11)
+
+    ax.annotate("", xy=(1.4, -0.55), xytext=(tx0 - 0.4, -0.55),
+                arrowprops=dict(arrowstyle="->", color="#55a868", lw=1.8))
+    ax.text((1.4 + tx0) / 2, -0.75, "$V_r(t)$ reçu à $f_r$",
+            color="#55a868", ha="center", fontsize=11)
+
+    plt.tight_layout()
+    plt.savefig(path, dpi=DPI, transparent=True)
+    plt.close(fig)
+
+
+def make_schema_bloc_global(path):
+    fig, ax = plt.subplots(figsize=(9.5, 4.2))
+    ax.set_xlim(0, 12)
+    ax.set_ylim(0, 6)
+    ax.axis("off")
+
+    box(ax, 0.3, 3.6, 2.0, 1.0, "Émetteur\n(VCO)", color="#cfe0f3")
+
+    ax.plot([2.6, 3.1], [4.5, 5.3], color="black", lw=1.5)
+    ax.plot([3.1, 3.6], [5.3, 4.5], color="black", lw=1.5)
+    ax.text(3.1, 5.5, "Ant. Tx", ha="center", fontsize=10)
+
+    box(ax, 6.6, 4.6, 1.6, 0.8, "Cible\n(vitesse V)", color="#f2cccc")
+
+    ax.plot([2.6, 3.1], [1.9, 1.1], color="black", lw=1.5)
+    ax.plot([3.1, 3.6], [1.1, 1.9], color="black", lw=1.5)
+    ax.text(3.1, 0.85, "Ant. Rx", ha="center", fontsize=10)
+
+    box(ax, 0.3, 1.4, 2.0, 1.0, "Récepteur\n(mélangeur)", color="#cfe0f3")
+
+    arrow(ax, 2.3, 4.1, 6.6, 4.9, color="#4c72b0")
+    ax.text(4.3, 4.75, "$f_e$", color="#4c72b0", fontsize=12)
+    arrow(ax, 6.9, 4.6, 2.3, 2.0, color="#55a868")
+    ax.text(4.6, 2.9, "$f_r$", color="#55a868", fontsize=12)
+
+    box(ax, 3.4, 1.4, 2.0, 1.0, "Filtrage FI\n(mélangeur)", color="#d9ead3")
+    arrow(ax, 2.3, 1.9, 3.4, 1.9)
+
+    box(ax, 6.1, 1.4, 2.0, 1.0, "Clé SDR\n(détecteur vidéo)", color="#fff2cc")
+    arrow(ax, 5.4, 1.9, 6.1, 1.9)
+
+    box(ax, 8.8, 1.4, 2.2, 1.0, "Traitement\nnumérique -> V", color="#f4cccc")
+    arrow(ax, 8.1, 1.9, 8.8, 1.9)
+
+    ax.text(6.0, 0.2, "Chaîne complète : de l'écho radar à la vitesse mesurée",
+            ha="center", fontsize=11, style="italic", color="#555555")
+
+    plt.tight_layout()
+    plt.savefig(path, dpi=DPI, transparent=True)
+    plt.close(fig)
+
+
+def make_melangeur_bloc(path):
+    fig, ax = plt.subplots(figsize=(7, 3.6))
+    ax.set_xlim(0, 10)
+    ax.set_ylim(0, 6)
+    ax.axis("off")
+
+    cx, cy, r = 5.0, 3.0, 0.7
+    ax.add_patch(Circle((cx, cy), r, facecolor="white", edgecolor="black", lw=2, zorder=3))
+    ax.plot([cx - r * 0.6, cx + r * 0.6], [cy - r * 0.6, cy + r * 0.6],
+            color="black", lw=1.8, zorder=4)
+    ax.plot([cx - r * 0.6, cx + r * 0.6], [cy + r * 0.6, cy - r * 0.6],
+            color="black", lw=1.8, zorder=4)
+    ax.text(cx, cy - 1.15, "Mélangeur", ha="center", fontsize=12, fontweight="bold")
+
+    arrow_style = dict(arrowstyle="-|>", mutation_scale=14, color="black", lw=1.6)
+
+    ax.add_patch(FancyArrowPatch((1.0, 5.0), (cx - r * 0.75, cy + r * 0.75), **arrow_style))
+    ax.text(1.0, 5.3, "OL : $V_{OL}(t)=\\alpha V_e(t)$\n$f_{OL}=f_e$", fontsize=10)
+
+    ax.add_patch(FancyArrowPatch((1.0, 1.0), (cx - r * 0.75, cy - r * 0.75), **arrow_style))
+    ax.text(1.0, 0.55, "RF : $V_{RF}(t)=\\beta V_r(t)$\n$f_{RF}=f_r$ (écho Doppler)", fontsize=10)
+
+    ax.add_patch(FancyArrowPatch((cx + r, cy), (9.3, cy), **arrow_style))
+    ax.text(8.0, cy + 0.4, "FI : $V_{FI}(t)$", fontsize=11, ha="center")
+    ax.text(8.0, cy - 0.55, "$f_{FI}=|f_{OL}-f_{RF}|$\n(bande limitée à 700 MHz)",
+            fontsize=9.5, ha="center")
+
+    plt.tight_layout()
+    plt.savefig(path, dpi=DPI, transparent=True)
+    plt.close(fig)
+
+
+def make_spectre_exemple_OL(path):
+    fig, ax = plt.subplots(figsize=(7, 3.2))
+    f0 = 2.45  # GHz
+    p0 = 7     # dBm
+
+    ax.stem([f0], [p0], basefmt=" ", linefmt="#4c72b0", markerfmt="o")
+    ax.set_xlim(2.0, 2.9)
+    ax.set_ylim(-25, 12)
+    ax.set_xlabel("Fréquence (GHz)")
+    ax.set_ylabel("Puissance (dBm)")
+    ax.set_title("Exemple de représentation attendue : spectre du signal OL")
+    ax.annotate(f"$f_{{OL}}=2.45$ GHz\n$P_{{OL}}=+{p0}$ dBm", xy=(f0, p0),
+                xytext=(f0 + 0.12, p0 + 1), fontsize=10,
+                arrowprops=dict(arrowstyle="->", color="gray"))
+    ax.axhline(0, color="gray", lw=0.8)
+    ax.grid(alpha=0.3)
+
+    plt.tight_layout()
+    plt.savefig(path, dpi=DPI, transparent=True)
+    plt.close(fig)
+
+
+FIGURES = {
+    "geometrie_doppler.png": make_geometrie_doppler,
+    "schema_bloc_global.png": make_schema_bloc_global,
+    "melangeur_bloc.png": make_melangeur_bloc,
+    "spectre_exemple_OL.png": make_spectre_exemple_OL,
+}
+
+
+def main():
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    for filename, builder in FIGURES.items():
+        path = os.path.join(OUTPUT_DIR, filename)
+        builder(path)
+        print(f"[OK] {path}")
+
+
+if __name__ == "__main__":
+    main()
+```

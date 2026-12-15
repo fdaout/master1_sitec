@@ -1,0 +1,304 @@
+---
+title: "Fiche complémentaire — Bilan de bruit et gain de traitement"
+subtitle: "Du bruit large bande au bruit dans un bin de FFT : filtrage, décimation, intégration cohérente"
+lang: fr-FR
+author: "F. Daout"
+date: today
+date-format: long
+format:
+  html:
+    toc: false
+    toc-depth: 2
+    number-sections: false
+    theme: cosmo
+    embed-resources: true
+    fig-align: center
+---
+
+::: {.callout-note}
+## Informations pratiques
+- **Durée indicative :** 40 à 50 min
+- **Pré-requis :** avoir traité le TD1 et la fiche « Précision de la mesure de vitesse » (résolution spectrale $\Delta f = f_{ech}/N$, échantillonnage, Nyquist-Shannon)
+- **Positionnement :** le cahier des charges du radar RaCoVa (TD1) impose un rapport signal/bruit de sortie $RSB_s > 10$ dB pour le détecteur vidéo (la clé SDR), caractérisé par un facteur de bruit $NF=15$ dB et une bande de bruit équivalente $B_n=240$ kHz. Cette fiche construit le bilan de bruit complet qui permet de vérifier cette exigence.
+- **Objectif :** comprendre comment un traitement numérique (filtrage, décimation, FFT) peut réduire *la puissance de bruit utile pour la détection*, sans réduire le bruit total réellement présent dans le signal.
+:::
+
+# Contexte
+
+Le cahier des charges précise que le détecteur vidéo (la clé SDR) a un facteur de bruit $NF=15$ dB et une bande de bruit équivalente $B_n=240$ kHz — c'est la largeur de bande sur laquelle la clé SDR acquiert et numérise le signal. Le bruit thermique ramené en entrée du récepteur s'exprime par la formule classique :
+$$
+P_b\ (\text{dBm}) = -174 + 10\log_{10}(B_n) + NF
+$$
+où $-174$ dBm/Hz est la densité de puissance de bruit thermique à température ambiante ($kT_0$, avec $T_0\approx290$ K).
+
+Mais le signal Doppler utile n'occupe qu'une bande étroite (quelques centaines de Hz, cf. TD1 et la fiche « Précision »). L'idée de cette fiche est de montrer qu'un traitement numérique bien conçu — filtrage, décimation, puis FFT — permet de ne conserver, à l'étape finale de détection, que la puissance de bruit réellement associée à la largeur de bande utile, bien plus faible que $B_n$.
+
+::: {.callout-tip}
+## Rappel — Bruit blanc et densité spectrale de puissance
+Le bruit thermique est **blanc** : sa densité spectrale de puissance $N_0$ (en W/Hz, ou en dBm/Hz) est constante sur toute la bande considérée :
+$$
+N_0\ (\text{dBm/Hz}) = -174 + NF
+$$
+Cette densité étant valable sur n'importe quelle sous-bande, la puissance de bruit contenue dans une bande de largeur $B$ quelconque (pas nécessairement $B_n$) s'obtient simplement par :
+$$
+P_b(B)\ (\text{dBm}) = -174 + 10\log_{10}(B) + NF
+$$
+C'est cette propriété qui va nous permettre de recalculer la puissance de bruit après chaque étape de traitement, en remplaçant $B_n$ par la largeur de bande effective à cette étape.
+:::
+
+# Énoncé de l'exercice
+
+On considère la chaîne de traitement suivante, appliquée au signal numérisé par la clé SDR :
+
+1. **Acquisition brute** à $f_{ech,1} = B_n = 240$ kHz.
+2. **Filtrage passe-bas anti-repliement**, suivi d'une **décimation d'un facteur $M=30$**, pour ramener la fréquence d'échantillonnage à $f_{ech,2} = 8$ kHz.
+3. **FFT sur $N=8192$ points** à $f_{ech,2}=8$ kHz, pour extraire la fréquence Doppler (comme dans la fiche « Précision »).
+
+## Question 1 — Bruit total à l'acquisition
+
+Calculer la puissance de bruit totale $P_{b,1}$ reçue sur la bande d'acquisition brute $B_n=240$ kHz, avec $NF=15$ dB.
+
+## Question 2 — Pourquoi décimer plutôt que travailler directement à 240 kHz ?
+
+1. Pourquoi un filtre passe-bas est-il **indispensable avant** la décimation (et pas seulement recommandé) ?
+2. Le signal Doppler utile culmine à $f_{max}=1$ kHz (TD1, fiche « Précision »). Proposer une justification pour le choix de $M=30$ (fréquence de coupure du filtre, marge de Nyquist après décimation).
+
+::: {.callout-tip collapse="true"}
+## Indice
+Après décimation par $M$, la nouvelle fréquence d'échantillonnage est $f_{ech,2}=f_{ech,1}/M$. Le théorème de Nyquist-Shannon impose que toute fréquence supérieure à $f_{ech,2}/2$ soit éliminée par le filtre *avant* la décimation, sous peine de repliement (*aliasing*) dans la bande utile.
+:::
+
+## Question 3 — Gain de filtrage et bruit après décimation
+
+1. Établir la formule générale du gain de filtrage $G_{filtre}$ apporté par le passage de $B_n$ à la nouvelle bande $B_n/M$.
+2. Calculer $G_{filtre}$ et la puissance de bruit totale $P_{b,2}$ après décimation, pour $M=30$.
+
+## Question 4 — Résolution FFT et gain de traitement
+
+1. Calculer la résolution fréquentielle $\Delta f$ de la FFT finale ($N=8192$ points, $f_{ech,2}=8$ kHz).
+2. Calculer le gain de traitement $G_{FFT}$ apporté par cette FFT.
+3. En déduire la puissance de bruit $P_{b,bin}$ dans le bin contenant la fréquence Doppler.
+
+## Question 5 — Vérification par une méthode directe
+
+Vérifier le résultat de la question 4 en calculant directement $P_{b,bin}$ à partir de $B_n=240$ kHz, **sans passer par les étapes intermédiaires de décimation** (c'est-à-dire en considérant une FFT hypothétique directement sur les 240 kHz bruts, avec le nombre de points nécessaire pour obtenir la même résolution $\Delta f$ qu'à la question 4). Commenter.
+
+## Question 6 — Coût de calcul
+
+Le coût approximatif d'une FFT à $N$ points est proportionnel à $N\log_2(N)$. Comparer le coût de calcul de la FFT directe (question 5) à celui de la chaîne décimée (question 4). Conclure sur l'intérêt pratique de la décimation.
+
+## Question 7 — Sensibilité du récepteur
+
+Le cahier des charges impose un rapport signal/bruit de sortie $RSB_s > 10$ dB. En déduire la **sensibilité** du récepteur, c'est-à-dire la puissance minimale du signal Doppler (en sortie du mélangeur, avant la clé SDR) permettant de satisfaire cette exigence avec la chaîne de traitement décrite dans cette fiche.
+
+# Corrigé détaillé
+
+## Question 1 — Bruit total à l'acquisition
+
+$$
+P_{b,1} = -174 + 10\log_{10}(240\,000) + 15 = -174 + 53{,}80 + 15 \approx -105{,}20\ \text{dBm}
+$$
+
+## Question 2 — Pourquoi décimer plutôt que travailler directement à 240 kHz ?
+
+**1. Rôle du filtre anti-repliement.** Sans filtrage préalable, toute composante de fréquence supérieure à la nouvelle fréquence de Nyquist ($f_{ech,2}/2 = 4$ kHz) — y compris du bruit large bande présent jusqu'à 120 kHz — se **replierait** dans la bande utile (0-4 kHz) lors de la décimation, au lieu d'être éliminée. Le filtre n'est donc pas une simple précaution : sans lui, la décimation dégraderait irrémédiablement le rapport signal/bruit au lieu de l'améliorer.
+
+**2. Choix de $M=30$.** Avec $M=30$, la nouvelle fréquence d'échantillonnage est $f_{ech,2}=240/30=8$ kHz, ce qui laisse une marge confortable (facteur 8) au-dessus de $f_{max}=1$ kHz — cohérent avec la marge de suréchantillonnage déjà justifiée dans la fiche « Précision » (relâchement de la contrainte sur la raideur du filtre anti-repliement).
+
+## Question 3 — Gain de filtrage et bruit après décimation
+
+**1. Formule générale.** Comme le bruit est blanc, réduire la bande de $B_n$ à $B_n/M$ réduit la puissance de bruit totale proportionnellement :
+$$
+G_{filtre}\ (\text{dB}) = 10\log_{10}(M)
+$$
+
+**2. Application numérique.**
+$$
+G_{filtre} = 10\log_{10}(30) \approx 14{,}77\ \text{dB}
+$$
+$$
+P_{b,2} = P_{b,1} - G_{filtre} = -105{,}20 - 14{,}77 \approx -119{,}97\ \text{dBm}
+$$
+
+## Question 4 — Résolution FFT et gain de traitement
+
+**1. Résolution fréquentielle :**
+$$
+\Delta f = \frac{f_{ech,2}}{N} = \frac{8000}{8192} \approx 0{,}977\ \text{Hz}
+$$
+
+**2. Gain de traitement (intégration cohérente) :**
+$$
+G_{FFT}\ (\text{dB}) = 10\log_{10}(N) = 10\log_{10}(8192) \approx 39{,}13\ \text{dB}
+$$
+
+**3. Bruit dans le bin :**
+$$
+P_{b,bin} = P_{b,2} - G_{FFT} = -119{,}97 - 39{,}13 \approx -159{,}10\ \text{dBm}
+$$
+
+::: {.callout-important}
+## Résultat clé
+La chaîne complète (filtrage + décimation ×30 + FFT 8192 points) apporte un gain total de $G_{filtre}+G_{FFT} \approx 53{,}9$ dB par rapport au bruit large bande brut : on passe d'un bruit de $-105{,}2$ dBm sur 240 kHz à un bruit de $-159{,}1$ dBm dans le bin Doppler. C'est ce gain qui rend la détection d'un signal Doppler très faible possible.
+:::
+
+## Question 5 — Vérification par une méthode directe
+
+Pour obtenir directement la même résolution $\Delta f\approx0{,}977$ Hz à partir de $B_n=240$ kHz (sans décimation), il faudrait :
+$$
+N_{brut} = \frac{B_n}{\Delta f} = \frac{240\,000}{0{,}977} \approx 245\,760\ \text{points}
+$$
+
+Le gain de traitement correspondant serait alors $G=10\log_{10}(245\,760)\approx53{,}91$ dB, et :
+$$
+P_{b,bin} = P_{b,1} - G = -105{,}20 - 53{,}91 \approx -159{,}10\ \text{dBm}
+$$
+
+**On retrouve exactement le même résultat qu'à la question 4** (écart nul). C'est cohérent avec le rappel sur le bruit blanc : filtrer puis décimer ne fait qu'éliminer, en amont, une portion de bruit qui de toute façon n'aurait contribué à rien d'utile dans le résultat final — cela ne « triche » pas, cela évite simplement de calculer une FFT inutilement grande pour arriver au même résultat.
+
+## Question 6 — Coût de calcul
+
+$$
+N_{brut}\log_2(N_{brut}) \approx 245\,760 \times 17{,}9 \approx 4{,}40\times10^{6}
+$$
+$$
+N\log_2(N) \approx 8192 \times 13 \approx 1{,}06\times10^{5}
+$$
+
+Soit un rapport d'environ **41** : la FFT directe sur les 240 kHz bruts coûterait 41 fois plus cher en calcul (et nécessiterait 30 fois plus de mémoire pour stocker les échantillons) pour un résultat rigoureusement identique. **La décimation est donc un choix d'implémentation à la fois correct et indispensable en pratique**, en particulier sur un calculateur embarqué de faible puissance.
+
+## Question 7 — Sensibilité du récepteur
+
+Le critère du cahier des charges est $RSB_s > 10$ dB, c'est-à-dire que la puissance du signal Doppler dans le bin doit dépasser la puissance de bruit du bin d'au moins 10 dB :
+$$
+P_{signal,min} = P_{b,bin} + RSB_{s,min} = -159{,}10 + 10 \approx -149{,}10\ \text{dBm}
+$$
+
+::: {.callout-important}
+## Résultat clé — sensibilité du récepteur
+Avec cette chaîne de traitement, le radar RaCoVa peut détecter (avec 10 dB de marge) un signal Doppler en sortie du mélangeur aussi faible que **$-149$ dBm environ**. C'est la sensibilité du récepteur : la limite basse de ce que le système peut voir.
+:::
+
+::: {.callout-note}
+## Remarque — ce nombre n'est pas encore un bilan de portée complet
+Le TD1 avait calculé, dans un exercice indépendant sur le mélangeur, un exemple de puissance de signal FI de $-18$ dBm — très au-dessus de $-149$ dBm. Ne concluez pas trop vite que la marge est de $131$ dB : cette valeur de $-18$ dBm était un exemple illustratif du TD1 (niveaux RF/OL donnés arbitrairement pour l'exercice sur le mélangeur), pas le résultat d'un vrai bilan de liaison radar avec une cible réelle à une distance donnée. Établir la puissance réellement reçue pour une cible donnée nécessite de combiner cette fiche avec l'équation radar et la SER (TD1, partie complémentaire) — ce sera l'objet d'un TD ultérieur sur le bilan de portée complet.
+:::
+
+![Puissance de bruit et largeur de bande considérée à chaque étape de la chaîne de traitement](figures/cascade_bruit.png){fig-align="center" width="95%"}
+
+# Analyse pédagogique
+
+::: {.callout-tip}
+## Objectif de cette fiche pour le formateur
+Cette fiche répond à une question très concrète que peuvent se poser des étudiants qui ont bien suivi les deux fiches précédentes : *« si on numérise avec un bruit de -105 dBm sur 240 kHz, comment peut-on prétendre détecter un signal bien plus faible ? »* La réponse — le gain de traitement — est un concept transversal à tout le traitement du signal (radar, télécom, imagerie médicale, astronomie...), pas une spécificité de ce radar. C'est l'occasion d'installer cette idée solidement.
+:::
+
+::: {.callout-warning}
+## ⚠️ Erreurs fréquentes à anticiper
+- **Décimer sans filtrer (`signal[::30]` en Python sans passe-bas préalable).** C'est l'erreur d'implémentation la plus probable si un étudiant code cette chaîne lui-même : un sous-échantillonnage naïf (garder un échantillon sur 30) sans filtre anti-repliement replie tout le bruit hors-bande dans la bande utile, ce qui **dégrade** le rapport signal/bruit au lieu de l'améliorer — l'inverse de l'effet recherché. Voir le code en annexe pour la bonne pratique (`scipy.signal.decimate`, qui filtre automatiquement).
+- **Croire que le gain de traitement est gratuit et illimité.** Le gain $10\log_{10}(N)$ suppose une intégration **cohérente** sur toute la durée $T=N/f_{ech}$ : la cible doit garder une vitesse constante et la phase du signal ne doit pas dériver pendant cette durée (bruit de phase de l'oscillateur, accélération de la cible). Augmenter $N$ indéfiniment pour gagner toujours plus de dB ne fonctionne pas au-delà du temps de cohérence réel du signal — un point à garder en tête même s'il n'est pas approfondi dans cette fiche.
+- **Confondre le bruit total (large bande) et le bruit utile pour la détection (dans un bin).** C'est toute la subtilité de cette fiche : le bruit total présent dans le signal ne change pas, seule la portion de ce bruit qui se retrouve à concurrencer le signal utile dans le bin de détection diminue. Un étudiant qui répond « le bruit diminue » sans cette nuance n'a compris qu'une partie du raisonnement.
+:::
+
+# Pour aller plus loin
+
+- **Gain de traitement / intégration cohérente en radar** — rechercher « coherent processing gain radar » ou « pulse Doppler coherent integration » pour voir comment ce même principe est utilisé dans les radars à impulsions (bancs de filtres Doppler, FFT sur plusieurs impulsions successives).
+- **Décimation numérique et filtres CIC** — pour des facteurs de décimation très importants (>100), les filtres CIC (*Cascaded Integrator-Comb*) sont une alternative économe en calcul aux filtres FIR classiques ; voir la documentation de `scipy.signal.decimate` et `scipy.signal.resample_poly` pour les fonctions prêtes à l'emploi en Python.
+- **Théorème de Nyquist-Shannon et repliement de spectre (*aliasing*)** — déjà vu dans la fiche « Précision », à revoir si besoin.
+- **Sensibilité et bruit d'un récepteur radio (facteur de bruit, formule de Friis)** — pour comprendre d'où vient la formule $-174+10\log_{10}(B)+NF$ et comment le facteur de bruit d'une chaîne de composants (LNA, mélangeur, ADC...) se combine, voir la formule de Friis sur le bruit en cascade.
+
+# Annexe — Code Python
+
+::: {.callout-note}
+Deux extraits sont fournis : la génération de la figure de synthèse, et un exemple correct/incorrect de décimation en Python, pour illustrer concrètement l'erreur fréquente signalée plus haut.
+:::
+
+## Génération de la figure
+
+```python
+"""
+make_figure_bruit.py
+
+Genere la figure illustrant la cascade de reduction du bruit a travers
+la chaine de traitement (fiche complementaire "bruit").
+
+Usage :
+    python3 make_figure_bruit.py
+
+Depend de : matplotlib
+Ecrit figures/cascade_bruit.png
+"""
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+stages = [
+    ("Acquisition brute\n(240 kHz, avant traitement)", 240e3, -105.20, "#4c72b0"),
+    ("Après filtrage +\ndécimation ×30 (0-4 kHz)", 4e3, -119.97, "#55a868"),
+    ("Dans un bin de la FFT\n(N=8192, Δf≈0,98 Hz)", 0.9766, -159.10, "#c44e52"),
+]
+
+fig, axes = plt.subplots(1, 2, figsize=(11, 4.3))
+
+ax = axes[0]
+labels = [s[0] for s in stages]
+values = [s[2] for s in stages]
+colors = [s[3] for s in stages]
+ax.bar(range(3), values, color=colors, width=0.55)
+for i, v in enumerate(values):
+    ax.text(i, v + 3, f"{v:.1f} dBm", ha="center", fontsize=10, fontweight="bold")
+ax.set_xticks(range(3))
+ax.set_xticklabels(labels, fontsize=8.5)
+ax.set_ylabel("Puissance de bruit (dBm)")
+ax.set_title("Puissance de bruit à chaque étape")
+ax.set_ylim(-170, 0)
+ax.grid(axis="y", alpha=0.3)
+
+ax2 = axes[1]
+bws = [s[1] for s in stages]
+ax2.bar(range(3), bws, color=colors, width=0.55)
+ax2.set_yscale("log")
+for i, v in enumerate(bws):
+    txt = f"{v/1e3:.0f} kHz" if v >= 1000 else f"{v:.2f} Hz"
+    ax2.text(i, v * 1.3, txt, ha="center", fontsize=10, fontweight="bold")
+ax2.set_xticks(range(3))
+ax2.set_xticklabels(labels, fontsize=8.5)
+ax2.set_ylabel("Bande de bruit considérée (Hz, échelle log)")
+ax2.set_title("Largeur de bande correspondante")
+ax2.grid(axis="y", alpha=0.3, which="both")
+
+plt.tight_layout()
+plt.savefig("figures/cascade_bruit.png", dpi=170, transparent=True)
+plt.close()
+```
+
+## Décimation correcte vs incorrecte (illustration de l'erreur fréquente)
+
+```python
+"""
+Illustration : pourquoi il faut TOUJOURS filtrer avant de decimer.
+Ce script ne fait pas partie des figures du TD, il est fourni comme
+support de demonstration si un etudiant bute sur cette erreur.
+"""
+import numpy as np
+from scipy import signal
+
+fe1 = 240_000   # frequence d'echantillonnage brute
+M = 30          # facteur de decimation
+fe2 = fe1 / M   # nouvelle frequence d'echantillonnage (8 kHz)
+
+# Signal d'exemple : tonalite Doppler utile (300 Hz) + bruit blanc large bande
+t = np.arange(0, 1, 1 / fe1)
+signal_utile = 0.01 * np.cos(2 * np.pi * 300 * t)
+bruit = np.random.normal(0, 1, size=t.shape)   # bruit blanc sur toute la bande fe1
+x = signal_utile + bruit
+
+# MAUVAIS : sous-echantillonnage naif, sans filtre -> repliement du bruit
+x_dec_naif = x[::M]
+
+# BON : scipy.signal.decimate filtre automatiquement avant de sous-echantillonner
+x_dec_correct = signal.decimate(x, M, ftype="fir")
+
+# Comparer les niveaux de bruit hors bande utile pour verifier la difference
+# (a completer selon les besoins de la demonstration : DSP via scipy.signal.welch)
+```

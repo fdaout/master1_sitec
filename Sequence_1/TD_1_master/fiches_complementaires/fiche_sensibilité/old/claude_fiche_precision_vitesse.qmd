@@ -1,0 +1,250 @@
+---
+title: "Fiche complémentaire — Précision de la mesure de vitesse"
+subtitle: "Résolution spectrale, durée d'observation et sensibilité du capteur RaCoVa"
+lang: fr-FR
+author: "F. Daout"
+date: 01/15/2026
+date-format: long
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    theme: cosmo
+    embed-resources: true
+    fig-align: center
+---
+
+::: {.callout-note}
+## Informations pratiques
+- **Durée indicative :** 30 à 40 min
+- **Pré-requis :** avoir traité le TD1 (en particulier la partie « Extraction de l'information de vitesse »), notion de transformée de Fourier discrète (TFD/FFT)
+- **Positionnement :** cette fiche prolonge le TD1. On y a établi que $V = \dfrac{c \cdot f_{FI}}{2f_e}$ et qu'il faut faire une analyse spectrale du signal $V_{FI}(t)$ pour mesurer $f_{FI}$. Ici, on se demande : *avec quelle précision peut-on réellement mesurer $f_{FI}$, et donc $V$ ?*
+- **Objectif :** comprendre que la précision d'un capteur n'est jamais un absolu — elle dépend de choix de conception (durée d'observation, fréquence d'échantillonnage) que l'on peut calculer et anticiper.
+:::
+
+# Contexte
+
+Dans le TD1, on a supposé implicitement qu'on pouvait mesurer $f_{FI}$ « exactement » via une FFT. En réalité, une FFT calculée sur un nombre fini de points **ne donne accès qu'à une grille discrète de fréquences**, espacées d'un pas $\Delta f$ non nul. Deux fréquences plus proches que $\Delta f$ sont indiscernables : c'est la **résolution spectrale** de l'analyse, et elle fixe directement la précision de la vitesse mesurée.
+
+::: {.callout-warning}
+## ⚠️ Attention à la notation
+Dans cette fiche, on introduit une **fréquence d'échantillonnage** $f_{ech}$ (celle de la carte SDR/carte son qui numérise $V_{FI}(t)$), à ne pas confondre avec la fréquence d'émission du radar $f_e = 2{,}45$ GHz utilisée dans le TD1 ! Pour lever toute ambiguïté, on notera ici systématiquement :
+
+- $f_e$ = fréquence d'émission du radar (2,45 GHz) — **inchangée depuis le TD1** ;
+- $f_{ech}$ = fréquence d'échantillonnage du signal $V_{FI}(t)$ par la clé SDR (quelques kHz) — **nouvelle grandeur de cette fiche**.
+
+C'est une confusion fréquente si on utilise la même lettre pour deux grandeurs séparées de 6 ordres de grandeur.
+:::
+
+## Rappels nécessaires
+
+::: {.callout-tip}
+## Rappel — Résolution spectrale d'une FFT
+Si on échantillonne un signal à la fréquence $f_{ech}$ et qu'on en prend $N$ points, la durée du signal analysé (durée d'observation) est :
+$$
+T = \frac{N}{f_{ech}}
+$$
+La transformée de Fourier discrète de ces $N$ points ne renvoie de l'information qu'à des fréquences espacées de :
+$$
+\Delta f = \frac{1}{T} = \frac{f_{ech}}{N}
+$$
+$\Delta f$ est la plus petite variation de fréquence que l'on peut distinguer : c'est la **résolution fréquentielle**. Elle ne dépend **que de la durée d'observation $T$** — pas du nombre de points seul, ni de $f_{ech}$ seule.
+:::
+
+::: {.callout-tip}
+## Rappel — Théorème de Nyquist-Shannon
+Pour pouvoir reconstruire un signal sans ambiguïté (repliement de spectre / *aliasing*), la fréquence d'échantillonnage doit vérifier $f_{ech} \geq 2 f_{max}$, où $f_{max}$ est la fréquence la plus élevée contenue dans le signal. En pratique, on prend toujours une marge (facteur 4 à 10) au-delà du minimum théorique, notamment pour laisser au filtre anti-repliement analogique (placé avant l'échantillonneur) la place de couper progressivement sans déformer le signal utile.
+:::
+
+# Énoncé de l'exercice
+
+On souhaite numériser le signal $V_{FI}(t)$ du radar RaCoVa avec une clé SDR, puis en extraire la fréquence Doppler $f_{FI}$ par FFT.
+
+**Données :**
+
+- Fréquence maximale attendue du signal $V_{FI}(t)$ : $f_{max} = 1$ kHz (cohérent avec le TD1 : $V_{max}=50$ m/s donne $f_{FI,max}\approx 817$ Hz, on prend une marge jusqu'à 1 kHz).
+- Nombre de points de la FFT (exemple de configuration de base) : $N = 8 \times 1024 = 8192$.
+- Fréquence d'émission radar (inchangée) : $f_e = 2{,}45$ GHz.
+
+## Question 1 — Choix de $f_{ech}$
+
+Justifier pourquoi une fréquence d'échantillonnage $f_{ech}=8$ kHz est un choix raisonnable étant donné $f_{max}=1$ kHz.
+
+## Question 2 — Résolution de la configuration de base
+
+Avec $N=8192$ et $f_{ech}=8$ kHz :
+
+1. Calculer la durée d'observation $T$.
+2. En déduire la résolution fréquentielle $\Delta f$.
+3. En déduire la plus petite variation de vitesse détectable, $\Delta V$ (résolution absolue en vitesse du capteur).
+
+::: {.callout-tip collapse="true"}
+## Indice
+Utilisez la relation établie au TD1 entre $f_{FI}$ et $V$ ($V = cf_{FI}/(2f_e)$) : une variation $\Delta f$ sur la fréquence mesurée se traduit par une variation $\Delta V = c\Delta f/(2f_e)$ sur la vitesse déduite.
+:::
+
+## Question 3 — Précision relative et vitesse minimale
+
+$\Delta V$ est une résolution **absolue** (en m/s), la même quelle que soit la vitesse mesurée. Mais une même erreur absolue représente une précision **relative** très différente selon qu'on mesure une cible rapide ou une cible lente.
+
+Déterminer la vitesse $V_{lim}$ en dessous de laquelle l'erreur relative $\Delta V/V$ dépasse 10 % avec la configuration de base ($N=8192$, $f_{ech}=8$ kHz).
+
+## Question 4 — Généralisation : durée nécessaire pour 10 % de précision à une vitesse donnée
+
+1. Établir la formule générale donnant la durée d'observation $T(V)$ nécessaire pour garantir une précision relative de 10 % sur l'estimation d'une vitesse $V$ donnée.
+2. Calculer cette durée pour une cible très lente, $V=0{,}1$ m/s. Comparer à la durée de la configuration de base ($T=1{,}024$ s) et conclure.
+
+::: {.callout-tip collapse="true"}
+## Indice
+Repartez de la condition $\Delta f = 0{,}1 \times f_{FI}(V)$, avec $\Delta f = 1/T$ et $f_{FI}(V) = 2Vf_e/c$ (TD1). Isolez $T$.
+:::
+
+## Question 5 — Le revers de la médaille : cadence de mesure
+
+Le radar ne peut délivrer une nouvelle mesure de vitesse qu'une fois la durée d'observation $T$ écoulée (il faut $N$ nouveaux échantillons pour faire une nouvelle FFT). Calculer la cadence maximale de mesure (nombre de mesures de vitesse par seconde) pour la configuration de base, et commenter le compromis que cela révèle.
+
+# Corrigé détaillé
+
+## Question 1 — Choix de $f_{ech}$
+
+D'après Nyquist-Shannon, il faut $f_{ech}\geq 2f_{max} = 2$ kHz. La valeur choisie, $f_{ech}=8$ kHz, respecte largement ce minimum (facteur 8 par rapport à $f_{max}$, facteur 4 par rapport au minimum théorique de Nyquist). Cette marge est un choix d'ingénierie courant : elle **relâche fortement la contrainte sur le filtre anti-repliement** analogique placé avant l'échantillonneur — celui-ci n'a plus besoin d'une coupure très raide juste au-dessus de 1 kHz, ce qui simplifie sa réalisation (filtre d'ordre plus faible, moins coûteux).
+
+## Question 2 — Résolution de la configuration de base
+
+**1. Durée d'observation :**
+$$
+T = \frac{N}{f_{ech}} = \frac{8192}{8000} = 1{,}024\ \text{s}
+$$
+
+**2. Résolution fréquentielle :**
+$$
+\Delta f = \frac{f_{ech}}{N} = \frac{8000}{8192} \approx 0{,}977\ \text{Hz}
+$$
+
+**3. Résolution en vitesse :**
+$$
+\Delta V = \frac{c\,\Delta f}{2f_e} = \frac{3\times10^8 \times 0{,}977}{2\times2{,}45\times10^9} \approx 0{,}060\ \text{m/s} \approx 0{,}22\ \text{km/h}
+$$
+
+::: {.callout-important}
+## Résultat clé
+Avec cette configuration, le radar RaCoVa ne peut pas distinguer deux vitesses séparées de moins de **6 cm/s environ**. C'est la résolution — la « sensibilité » — du capteur, un chiffre à retenir aussi important que sa plage de mesure (0-50 m/s).
+:::
+
+## Question 3 — Précision relative et vitesse minimale
+
+La précision relative est $\Delta V/V$. Elle vaut 10 % lorsque :
+$$
+V_{lim} = \frac{\Delta V}{0{,}1} = \frac{0{,}060}{0{,}1} \approx 0{,}60\ \text{m/s} \approx 2{,}15\ \text{km/h}
+$$
+
+**Interprétation :** en dessous de 0,6 m/s, l'erreur relative sur la vitesse estimée dépasse 10 % (et devient même infinie quand $V\to0$, puisqu'une erreur absolue fixe sur une valeur qui tend vers zéro donne une erreur relative qui explose). Au-dessus de 0,6 m/s, la précision relative est meilleure que 10 %.
+
+## Question 4 — Durée nécessaire pour 10 % de précision à une vitesse donnée
+
+**1. Formule générale.** On veut $\Delta f = 0{,}1\times f_{FI}(V)$, avec $\Delta f = 1/T$ et $f_{FI}(V)=2Vf_e/c$ :
+$$
+\frac{1}{T} = 0{,}1 \times \frac{2Vf_e}{c} \quad\Longrightarrow\quad \boxed{T(V) = \frac{5c}{Vf_e}}
+$$
+
+**2. Application numérique pour $V=0{,}1$ m/s :**
+$$
+T(0{,}1) = \frac{5\times3\times10^8}{0{,}1\times2{,}45\times10^9} \approx 6{,}12\ \text{s}
+$$
+
+**Conclusion :** pour garantir 10 % de précision sur une cible six fois plus lente (0,1 m/s au lieu de 0,6 m/s), il faut observer le signal **six fois plus longtemps** (6,1 s au lieu de 1,0 s) — cohérent avec le fait que $T(V) \propto 1/V$. Mesurer précisément une vitesse lente coûte cher en temps d'observation.
+
+![Durée d'observation nécessaire pour garantir 10 % de précision relative, en fonction de la vitesse de la cible](figures/precision_duree_vitesse.png){fig-align="center" width="85%"}
+
+## Question 5 — Cadence de mesure
+
+La cadence de mesure est l'inverse de la durée d'observation :
+$$
+f_{mesure} = \frac{1}{T} = \Delta f \approx 0{,}977\ \text{mesure/s}
+$$
+
+Avec la configuration de base, le radar RaCoVa peut donc fournir **environ une mesure de vitesse par seconde**. C'est le revers de la médaille de la question 2 : améliorer la résolution en vitesse (réduire $\Delta V$) demande d'allonger $T$, ce qui réduit d'autant la cadence de rafraîchissement des mesures. **On ne peut pas avoir à la fois une très bonne résolution et une mise à jour très rapide** — c'est un compromis fondamental de conception, pas une limitation technologique contournable par un composant plus performant.
+
+# Analyse pédagogique
+
+::: {.callout-tip}
+## Objectif de cette fiche pour le formateur
+Cette fiche vise à faire comprendre que **la précision d'un capteur n'est pas une caractéristique fixe du matériel, mais le résultat d'un choix de traitement du signal** que l'on peut calculer et dimensionner. C'est une compétence transversale (on la retrouve identiquement en instrumentation, en télécom, en imagerie) au-delà du seul radar Doppler.
+:::
+
+::: {.callout-warning}
+## ⚠️ Erreurs fréquentes à anticiper
+- **Confondre $f_e$ (radar) et $f_{ech}$ (échantillonnage).** C'est l'erreur la plus probable, d'autant que le TD1 a déjà utilisé $f_e$ pour la fréquence d'émission. Insistez sur la notation dès le début de la fiche.
+- **Confondre précision absolue et relative.** Beaucoup d'étudiants s'arrêtent à la question 2 (résolution absolue $\Delta V \approx 6$ cm/s) et concluent hâtivement que « le capteur est précis à 6 cm/s près, donc très précis » sans réaliser que cette même erreur absolue représente une précision très dégradée pour une cible lente. C'est tout l'intérêt de la question 3.
+- **Penser que l'on peut améliorer la résolution en ajoutant des zéros au signal avant la FFT (*zero-padding*).** Le zero-padding interpole la FFT (rend la courbe plus lisse, plus de points affichés) mais **n'apporte aucune information supplémentaire** : la résolution réelle reste fixée par $T=N_{réel}/f_{ech}$, c'est-à-dire par la durée du signal effectivement mesuré. C'est un piège classique, y compris chez des ingénieurs expérimentés — voir le lien ci-dessous si un étudiant pose la question.
+:::
+
+::: {.callout-tip}
+## Pour ouvrir la discussion en séance
+Demandez : *« Le cahier des charges du radar RaCoVa (TD1) impose de détecter des vitesses entre 0 et 50 m/s. Est-ce que cette fiche remet en cause cet objectif ? »* Réponse attendue : non, l'objectif reste atteignable, mais on voit maintenant qu'il faut préciser **avec quelle précision** on veut mesurer chaque vitesse de cette plage, et que ce choix a un coût en temps d'observation (donc en cadence de mesure). C'est exactement le type d'arbitrage qu'un cahier des charges réel devrait, idéalement, expliciter — ce qui n'est pas le cas ici, volontairement, pour que les étudiants en prennent conscience par le calcul.
+:::
+
+# Pour aller plus loin
+
+- **Théorème de Nyquist-Shannon** — page Wikipédia « Théorème d'échantillonnage de Nyqual-Shannon », pour revoir la démonstration et les conditions de repliement de spectre.
+- **Résolution spectrale et fenêtrage (*windowing*)** — l'exercice suppose implicitement une fenêtre rectangulaire (on prend brutalement $N$ échantillons). En pratique, une fenêtre de pondération (Hann, Hamming...) est appliquée avant la FFT pour réduire les fuites spectrales (*spectral leakage*), au prix d'un léger élargissement du lobe principal. Voir la documentation `numpy.fft` et `scipy.signal.windows` pour des exemples pratiques.
+- **Zero-padding et interpolation spectrale** — pour comprendre précisément pourquoi ajouter des zéros ne change pas la résolution réelle mais améliore la lisibilité graphique du spectre, voir la documentation de `numpy.fft.fft` (paramètre `n`) et toute ressource traitant de « FFT zero-padding vs frequency resolution ».
+- **Borne de Cramér-Rao pour l'estimation de fréquence** — pour les formateurs ou étudiants curieux d'aller au-delà de la résolution « brute » $1/T$ : des techniques d'estimation plus fines (interpolation parabolique du pic FFT, estimateurs au maximum de vraisemblance) permettent d'estimer une fréquence avec une précision bien meilleure que $\Delta f$, dans la limite fixée par la borne de Cramér-Rao (qui dépend du rapport signal/bruit). C'est un sujet avancé, hors-programme de ce TD, mais qui répond à la question naturelle « peut-on faire mieux que $1/T$ ? ».
+
+# Annexe — Code Python de la figure
+
+```python
+"""
+make_figure_precision.py
+
+Genere la figure illustrant le compromis duree d'observation / precision
+relative de la vitesse mesuree (fiche complementaire "precision").
+
+Usage :
+    python3 make_figure_precision.py
+
+Depend de : matplotlib, numpy
+Ecrit figures/precision_duree_vitesse.png
+"""
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+
+c = 3e8
+fe = 2.45e9  # frequence d'emission radar (TD1), a ne pas confondre avec f_ech
+
+
+def T_needed(V, precision=0.1):
+    """Duree d'observation necessaire pour une precision relative donnee sur V."""
+    return 1 / (precision * 2 * V * fe / c)
+
+
+V = np.linspace(0.05, 3, 400)
+T = T_needed(V)
+
+fig, ax = plt.subplots(figsize=(7.5, 4.2))
+ax.plot(V, T, color="#4c72b0", lw=2.2)
+
+for Vp, label, color in [(0.1, "cible lente\n(0,1 m/s)", "#c44e52"),
+                          (0.598, "config. N=8192, fs=8kHz\n(0,6 m/s)", "#55a868")]:
+    Tp = T_needed(Vp)
+    ax.plot([Vp], [Tp], "o", color=color, zorder=5)
+    ax.annotate(f"{label}\nT={Tp:.2f} s", xy=(Vp, Tp), xytext=(Vp + 0.25, Tp + 1.3),
+                fontsize=9.5, color=color,
+                arrowprops=dict(arrowstyle="->", color=color, lw=1.2))
+
+ax.axhline(1.024, color="gray", lw=1, linestyle="--", alpha=0.6)
+ax.text(2.7, 1.15, "T = 1,024 s (config. de base)", fontsize=9, color="gray", ha="right")
+
+ax.set_xlabel("Vitesse de la cible V (m/s)")
+ax.set_ylabel("Durée d'observation T nécessaire (s)\npour 10% de précision relative")
+ax.set_title("Compromis durée d'observation / vitesse mesurable avec 10% de précision")
+ax.set_ylim(0, 8)
+ax.grid(alpha=0.3)
+
+plt.tight_layout()
+plt.savefig("figures/precision_duree_vitesse.png", dpi=170, transparent=True)
+plt.close()
+```
