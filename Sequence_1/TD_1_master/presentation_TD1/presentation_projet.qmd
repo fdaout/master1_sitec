@@ -2,8 +2,8 @@
 title: "Presentation du projet"
 lang: fr-FR
 author: "F. Daout"
-date: 01/15/2026
-date-format: long
+#date: 01/15/2026
+#date-format: long
 format:
   revealjs: 
     slide-number: true
@@ -60,9 +60,9 @@ format:
   * Calcul de la sensibilité du radar RaCoVa.
   * Détermination de la portée.
 
-::
 
-## 🥼 Aspect expérimental
+
+## Aspect expérimental
 
 :::{.callout-tip title="Séquence de TP" icon="false"}
 
@@ -88,7 +88,7 @@ format:
 
 :::
 
-### 🤔 Évaluation
+### Évaluation
 
 :::{.callout-important title="Évaluation" icon="false"}
 
