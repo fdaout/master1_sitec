@@ -217,8 +217,6 @@ L'isolateur protège le VCO et le coupleur des réflexions provenant de l'antenn
 | :--------------- | :------------- | :---- | :------------------------------ |
 | $P_{Tx}$         |                | dBm   | Puissance après isolateur     |
 | $L_{iso}$        |                | dB    | Perte d'insertion isolateur   |
-| $P_{coupled\_CC}$|                | dBm   | Puissance voie couplée avec CC |
-| $P_{coupled\_charge}$|                | dBm   | Puissance voie couplée avec charge |
 
 
 ---
@@ -332,6 +330,10 @@ Cette étape simule le signal réfléchi par une cible en rebouclant l'émetteur
 
     > ✍️ Votre réponse
 
+    **Analyses :** Comparez les tensions FI mesurées pour des atténuations de 40 dB et 30 dB. Expliquez l'évolution observée en fonction de la puissance RF appliquée au mélangeur.
+
+    > ✍️ Votre réponse
+
     
 ---
 
@@ -396,8 +398,13 @@ Cette phase est dédiée à la compréhension et à l'interprétation de vos mes
 
 ---
 
-## > ✍️ Étape 9 : Conclusion
+## > Étape 9 : Conclusion
 
-> ✍️ Votre conclusion
+* Résumer les principales étapes de l'intégration.
+* Présenter les résultats essentiels.
+* Justifier les réglages importants.
+* Identifier les difficultés rencontrées.
+* Conclure sur le fonctionnement du radar.
+
 ---
 

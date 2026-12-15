@@ -269,7 +269,7 @@ Pour s'assurer que l'amplificateur fonctionne dans son régime linéaire (et ne 
 
     > ✍️ Votre réponse
 
-    * **Isolation (S12) :** Des valeurs de S12 très faibles (ex: <-30 dB) indiquent une bonne isolation, ce qui signifie que très peu de puissance est réfléchie de la sortie vers l'entrée de l'amplificateur.
+    * **Isolation (S12) :** Des valeurs de S12 très faibles (par exemple inférieures à −30 dB) indiquent une bonne isolation inverse de l'amplificateur, c'est-à-dire une faible transmission du signal de la sortie vers l'entrée.
 
     > ✍️ Votre réponse
 

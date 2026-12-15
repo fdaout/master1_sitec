@@ -154,7 +154,7 @@ Cette étape est cruciale pour obtenir une mesure de puissance précise à la so
 
     > ✍️ Votre réponse
 
-    * **Calculez la perte du chemin vers l'analyseur de spectre :**
+    * **Calculez la perte du chemin vers le powermeter :**
         $$
         L_{PM} \text{(dB)} = P_{VCOref} - P_{PMmes}
         $$
@@ -164,11 +164,12 @@ Cette étape est cruciale pour obtenir une mesure de puissance précise à la so
 
 2.  **Relier l'analyseur de spectre au diviseur :**
     * Connectez le VCO au diviseur avec le Cordon 1.
-    * Connectez l'**autre sortie du diviseur** (celle qui ira vers l'analyseur de spectre) directement au **capteur de puissance** via un **cordon RF (Cordon 3)**. L'autre sortie du diviseur est reliée au powermeter avec un cordon.
+    * Connectez l'analyseur de spectre au diviseur de puissance via un cordon RF (cordon 3).
+    * Connectez l'autre sortie du diviseur au **capteur de puissance** via le cordon RF (cordon 2). 
 
     > ✍️ Une photographie de votre montage
 
-### Tableau de relevé des pertes des chemins :
+### Tableau de relevé des pertes du chemin :
 
 > ✍️ Remplir le tableau ci-dessous
 
@@ -179,7 +180,7 @@ Cette étape est cruciale pour obtenir une mesure de puissance précise à la so
 ## Mesure de la fréquence et de la puissance de sortie du VCO :
 
 1.  **Configuration du banc de mesure final :**
-    * Vérifier que la **sortie RF du VCO** à l'**entrée du diviseur de puissance** via le **Cordon 1**. La **première sortie du diviseur** à l'**entrée de l'analyseur de spectre** via le **cordon 2**. La **seconde sortie du diviseur** à l'**entrée du capteur de puissance** via le **cordon 3**.
+    * Vérifier que la **sortie RF du VCO** à l'**entrée du diviseur de puissance** via le **Cordon 1**. La **première sortie du diviseur** à l'**entrée de l'analyseur de spectre** via le **cordon 3**. La **seconde sortie du diviseur** à l'**entrée du capteur de puissance** via le **cordon 2**.
 
 
 2.  **Configuration de l'analyseur de spectre :**
